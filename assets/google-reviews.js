@@ -209,36 +209,75 @@
     update();
   }
 
-  function currentPage(totalPages) {
-    var raw = new URL(window.location.href).searchParams.get('page');
-    var page = raw && /^[1-9]\d*$/.test(raw) ? Number(raw) : 1;
-    return Math.max(1, Math.min(Number.isSafeInteger(page) ? page : 1, totalPages));
+  function requestedReviewPage() {
+    if (window.location.pathname !== '/reviews.html') return 1;
+    var pages = new URL(window.location.href).searchParams.getAll('page');
+    if (!pages.length) return 1;
+    return pages.length === 1 && /^[1-9]\d{0,5}$/.test(pages[0]) ? Number(pages[0]) : 0;
+  }
+
+  function updateArchiveDetails(page, start, end, data) {
+    var canonical = 'https://tokyosignaturetours.com/reviews.html?page=' + page;
+    var title = 'Tokyo Tour Guest Reviews – Page ' + page + ' | Tokyo Signature Tours';
+    var breadcrumb = 'Reviews – Page ' + page;
+    var earliest = formattedDate(data.reviews[end - 1].updatedAt, false);
+    var latest = formattedDate(data.reviews[start].updatedAt, false);
+    var dates = earliest === latest ? earliest : earliest + ' to ' + latest;
+    var description = end === start + 1
+      ? 'Read guest review ' + end + ' of ' + data.count + ' for Tokyo Signature Tours, dated ' + latest + '.'
+      : 'Read guest reviews ' + (start + 1) + '–' + end + ' of ' + data.count + ' for Tokyo Signature Tours, covering ' + dates + '.';
+    document.title = title;
+    each('link[rel="canonical"]', function (node) { node.href = canonical; });
+    each('meta[property="og:url"]', function (node) { node.content = canonical; });
+    each('meta[property="og:title"], meta[name="twitter:title"]', function (node) { node.content = title; });
+    each('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]', function (node) { node.content = description; });
+    each('#section-1-title', function (node) { node.textContent = 'Guest Reviews – Page ' + page; });
+    each('[data-review-archive-summary]', function (node) { node.textContent = description; });
+    each('[data-review-overview-only]', function (node) { node.hidden = true; });
+    each('.crumbs [aria-current="page"]', function (node) { node.textContent = breadcrumb; });
+    each('script[type="application/ld+json"]', function (script) {
+      var dataGraph;
+      try { dataGraph = JSON.parse(script.textContent); } catch (_) { return; }
+      if (!dataGraph || !Array.isArray(dataGraph['@graph'])) return;
+      var changed = false;
+      dataGraph['@graph'].forEach(function (node) {
+        if (!node) return;
+        if (node['@type'] === 'CollectionPage') {
+          node['@id'] = canonical + '#webpage';
+          node.url = canonical;
+          node.name = title;
+          node.description = description;
+          node.dateModified = data.fetchedAt;
+          node.breadcrumb = { '@id': canonical + '#breadcrumb' };
+          changed = true;
+        } else if (node['@type'] === 'BreadcrumbList' && Array.isArray(node.itemListElement)) {
+          node['@id'] = canonical + '#breadcrumb';
+          var current = node.itemListElement[node.itemListElement.length - 1];
+          if (current) { current.name = breadcrumb; current.item = canonical; }
+          changed = true;
+        }
+      });
+      if (changed) script.textContent = JSON.stringify(dataGraph);
+    });
   }
 
   function pageUrl(page) {
     return '/reviews.html' + (page > 1 ? '?page=' + page : '') + '#google-review-feed';
   }
 
-  function pageLink(page, label, className, current, changePage) {
+  function pageLink(page, label, className, current) {
     var link = element('a', className, label);
     link.href = pageUrl(page);
     link.setAttribute('aria-label', 'Review page ' + page);
     if (current) link.setAttribute('aria-current', 'page');
-    link.addEventListener('click', function (event) {
-      // Retain normal links for crawlers, new tabs, and browsers without History API.
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !window.history || !window.history.pushState) return;
-      event.preventDefault();
-      window.history.pushState(null, '', link.href);
-      changePage(page, true);
-    });
     return link;
   }
 
-  function pagination(page, totalPages, changePage) {
+  function pagination(page, totalPages) {
     var nav = element('nav', 'tst-google-reviews-pagination');
     nav.setAttribute('aria-label', 'Google review pages');
     if (page > 1) {
-      var previous = pageLink(page - 1, 'Previous', 'tst-google-reviews-page-step', false, changePage);
+      var previous = pageLink(page - 1, 'Previous', 'tst-google-reviews-page-step', false);
       previous.setAttribute('aria-label', 'Previous review page');
       previous.rel = 'prev';
       nav.appendChild(previous);
@@ -252,14 +291,14 @@
     var last = Math.min(totalPages - 1, page + 1);
     if (page <= 2) last = Math.min(totalPages - 1, 3);
     if (page >= totalPages - 1) first = Math.max(2, totalPages - 2);
-    pages.appendChild(pageLink(1, '1', 'tst-google-reviews-page-number', page === 1, changePage));
+    pages.appendChild(pageLink(1, '1', 'tst-google-reviews-page-number', page === 1));
     if (first > 2) pages.appendChild(element('span', 'tst-google-reviews-page-gap', '…'));
-    for (var number = first; number <= last; number++) pages.appendChild(pageLink(number, String(number), 'tst-google-reviews-page-number', page === number, changePage));
+    for (var number = first; number <= last; number++) pages.appendChild(pageLink(number, String(number), 'tst-google-reviews-page-number', page === number));
     if (last < totalPages - 1) pages.appendChild(element('span', 'tst-google-reviews-page-gap', '…'));
-    if (totalPages > 1) pages.appendChild(pageLink(totalPages, String(totalPages), 'tst-google-reviews-page-number', page === totalPages, changePage));
+    if (totalPages > 1) pages.appendChild(pageLink(totalPages, String(totalPages), 'tst-google-reviews-page-number', page === totalPages));
     nav.appendChild(pages);
     if (page < totalPages) {
-      var next = pageLink(page + 1, 'Next', 'tst-google-reviews-page-step', false, changePage);
+      var next = pageLink(page + 1, 'Next', 'tst-google-reviews-page-step', false);
       next.setAttribute('aria-label', 'Next review page');
       next.rel = 'next';
       nav.appendChild(next);
@@ -275,46 +314,39 @@
     container.replaceChildren();
     container.hidden = false;
     container.classList.add('tst-google-reviews');
+    var cap = Number(container.dataset.reviewLimit);
+    var limited = Number.isInteger(cap) && cap > 0;
+    var totalPages = Math.max(1, Math.ceil(data.count / PAGE_SIZE));
+    var page = limited ? 1 : requestedReviewPage();
+    if (!page || page > totalPages) {
+      container.appendChild(element('p', 'tst-google-reviews-unavailable', 'This review page does not exist.'));
+      var firstPage = element('a', 'tst-google-reviews-more', 'Go to the first review page');
+      firstPage.href = pageUrl(1);
+      container.appendChild(firstPage);
+      return;
+    }
     var meta = element('div', 'tst-google-reviews-meta');
-    meta.appendChild(element('p', 'tst-google-reviews-order', 'Latest guest reviews'));
+    meta.appendChild(element('p', 'tst-google-reviews-order', page > 1 ? 'Guest reviews' : 'Latest guest reviews'));
     meta.appendChild(sourceLink(data.sourceUrl, 'View on Google'));
     container.appendChild(meta);
-    if (!data.reviews.length) {
+    if (!data.count) {
       container.appendChild(element('p', 'tst-google-reviews-empty', 'There are no Google reviews to display yet.'));
       return;
     }
-    var cap = Number(container.dataset.reviewLimit);
-    var limited = Number.isInteger(cap) && cap > 0;
-    var reviews = limited ? data.reviews.slice(0, Math.min(cap, 3)) : data.reviews;
-    var totalPages = Math.ceil(reviews.length / PAGE_SIZE);
-    var range = element('p', 'tst-google-reviews-range');
-    range.setAttribute('role', 'status');
-    range.setAttribute('aria-live', 'polite');
-    if (!limited) container.appendChild(range);
-    var grid = element('div', 'tst-google-reviews-grid');
-    container.appendChild(grid);
-    var nav;
-    function showPage(page, focusFirst) {
-      grid.replaceChildren();
-      var first;
-      var start = limited ? 0 : (page - 1) * PAGE_SIZE;
-      var end = Math.min(start + (limited ? reviews.length : PAGE_SIZE), reviews.length);
-      for (var index = start; index < end; index++) {
-        var card = reviewCard(reviews[index]);
-        if (!first) first = card;
-        grid.appendChild(card);
-      }
-      range.textContent = 'Reviews ' + (start + 1) + '–' + end + ' of ' + data.count + ' · newest first';
-      if (nav) nav.remove();
-      if (!limited && totalPages > 1) { nav = pagination(page, totalPages, showPage); container.appendChild(nav); }
-      if (focusFirst && first) {
-        first.setAttribute('tabindex', '-1');
-        first.focus({ preventScroll: true });
-        container.scrollIntoView({ block: 'start', behavior: 'auto' });
-      }
+    var start = (page - 1) * PAGE_SIZE;
+    var end = Math.min(start + (limited ? Math.min(cap, 3) : PAGE_SIZE), data.count);
+    if (!limited) {
+      var range = element('p', 'tst-google-reviews-range', 'Reviews ' + (start + 1) + '–' + end + ' of ' + data.count + ' · newest first');
+      range.setAttribute('role', 'status');
+      range.setAttribute('aria-live', 'polite');
+      container.appendChild(range);
+      if (page > 1) updateArchiveDetails(page, start, end, data);
     }
-    showPage(limited ? 1 : currentPage(totalPages), false);
-    if (limited && data.reviews.length > reviews.length) {
+    var grid = element('div', 'tst-google-reviews-grid');
+    for (var index = start; index < end; index++) grid.appendChild(reviewCard(data.reviews[index]));
+    container.appendChild(grid);
+    if (!limited && totalPages > 1) container.appendChild(pagination(page, totalPages));
+    if (limited && data.count > end) {
       var all = element('a', 'tst-google-reviews-more', 'See all ' + data.count + ' reviews');
       all.href = pageUrl(1);
       container.appendChild(all);
@@ -423,6 +455,12 @@
   }
 
   async function start() {
+    // Keep the edge's missing-page or temporary-error response intact, even if the API recovers.
+    if (window.location.pathname === '/reviews.html' && requestedReviewPage() !== 1) {
+      var marker = document.querySelector('[data-review-rendered="true"]');
+      if (marker && (['404', '503'].includes(marker.dataset.reviewStatusCode) ||
+          document.querySelector('[data-google-review-feed] .tst-google-reviews-unavailable'))) return;
+    }
     var sourceAnchor = document.querySelector('[data-google-review-link]');
     defaultSource = sourceAnchor ? googleUrl(sourceAnchor.getAttribute('href')) : null;
     var hasServerContent = prepareServerContent();
@@ -444,12 +482,6 @@
     await refresh();
     routeLegacyReviewHash();
     window.addEventListener('hashchange', routeLegacyReviewHash);
-    window.addEventListener('popstate', function () {
-      if (!snapshot || Date.parse(snapshot.expiresAt) <= Date.now()) return;
-      each('[data-google-review-feed]', function (container) {
-        if (!container.dataset.reviewLimit) renderFeed(container, snapshot);
-      });
-    });
     if (document.readyState !== 'complete') window.addEventListener('load', routeLegacyReviewHash, { once: true });
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible') return;

@@ -612,7 +612,7 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
 .sticky-btn:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
 .sticky-btn:disabled{opacity:.55;cursor:not-allowed}
 .sticky-btn svg{width:16px;height:16px;fill:#fff}
-body.has-sticky{padding-bottom:92px}
+body.has-sticky{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 body.menu-open .sticky-buy{display:none !important}
 
 /* ============== CTA BLOCK ============== */
@@ -783,6 +783,19 @@ footer.site{
     .group-inquiry-link{grid-column:1/-1;display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-align:center;font-size:14px;line-height:1.5;text-decoration:underline;text-underline-offset:3px}
     .group-inquiry-link:hover{background:var(--bg)}
 .price-line{display:block}.price-line .pp{display:block;font-size:28px;line-height:1.2}.price-line .total{display:block;margin:6px 0 0}.sticky-price .total{flex-basis:100%;margin-left:0}.sticky-btn{box-sizing:border-box;text-align:center;white-space:normal;font-size:13px;letter-spacing:.02em;padding:10px 14px;max-width:155px}.sticky-price{font-size:22px}.sticky-price [hidden],.price-line [hidden]{display:none}
+.sticky-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.sticky-actions .sticky-email{background:var(--panel);color:var(--accent-dark);box-shadow:none}
+.sticky-actions .sticky-email:hover{background:var(--accent-soft)}
+@media (max-width:420px){
+  .sticky-buy{padding-inline:12px}
+  .sticky-inner,.sticky-actions{gap:6px}
+  .sticky-price{font-size:20px}
+  .sticky-actions .sticky-btn{min-height:44px;padding:8px;white-space:nowrap}
+  .sticky-actions .sticky-btn svg{display:none}
+}
+@media (max-width:360px){
+  body.has-sticky{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+}
 </style>
 
 <script type="application/ld+json">
@@ -1373,7 +1386,11 @@ footer.site{
         </div>
 
 <p class="family-price-note" style="font-size:14px;line-height:1.6;margin-top:16px">Traveling with children? Please include their ages in your inquiry so we can confirm the applicable guest count and final price. See our <a href="/terms.html" style="text-decoration:underline">terms</a> for the child policy.</p>
-<div class="inquiry-actions"><a id="bookingInquiry" data-cta-location="booking" class="cta whatsapp-action" href="https://wa.me/819084350822" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>Check Availability on WhatsApp</a><a id="bookingEmail" data-cta-location="booking" class="cta ghost" href="mailto:info@tokyosignaturetours.com">Check Availability by Email</a></div><p style="font-size:14px;margin-top:12px">An inquiry is not a confirmed booking. No payment is taken on this page.</p>
+          <div class="inquiry-actions">
+            <a id="bookingInquiry" data-cta-location="booking" class="cta whatsapp-action" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0AI%20would%20like%20to%20check%20availability%20for%20a%20private%20Tokyo%20tour.%0APreferred%20date%3A%20%0ATour%20length%20(4%2C%206%20or%208%20hours)%3A%20%0ANumber%20of%20guests%3A%20%0AHotel%20area%20(if%20decided)%3A%20%0AInterests%3A%20%0APlease%20confirm%20availability%20and%20the%20final%20group%20price." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>Check Availability on WhatsApp</a>
+            <!--email_off--><a id="bookingEmail" data-cta-location="booking" class="cta ghost" href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0AI%20would%20like%20to%20check%20availability%20for%20a%20private%20Tokyo%20tour.%0APreferred%20date%3A%20%0ATour%20length%20(4%2C%206%20or%208%20hours)%3A%20%0ANumber%20of%20guests%3A%20%0AHotel%20area%20(if%20decided)%3A%20%0AInterests%3A%20%0APlease%20confirm%20availability%20and%20the%20final%20group%20price.">Check Availability by Email</a><!--/email_off-->
+          </div>
+          <p style="font-size:14px;margin-top:12px">An inquiry is not a confirmed booking. No payment is taken on this page.</p>
         <div class="mini-includes" aria-label="Booking summary">
           <div class="mini-row">
             <div class="mini-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 11 11A11.01 11.01 0 0 0 12 1Zm1 11.41 3.29 3.3-1.42 1.41L11 13V6h2Z"/></svg></div>
@@ -1737,13 +1754,16 @@ footer.site{
 <div class="sticky-buy" id="stickyBuy" aria-label="Reservation summary">
   <div class="sticky-inner">
     <div class="sticky-left">
-      <div class="sticky-line1" id="stickyLine">4 Hours · 2 guests</div>
+      <div class="sticky-line1" id="stickyLine">4h · 2 guests</div>
       <div class="sticky-price">
         <span id="stickyPrice">USD 349 total</span>
         <span class="total" id="stickyTotal">USD 174.50/person</span>
       </div>
     </div>
-    <a class="sticky-btn whatsapp-action" id="bookBtn" data-cta-location="sticky" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0AI%20would%20like%20a%204-hour%20private%20Tokyo%20tour%20for%202%20guests.%0ADisplayed%20group%20total%3A%20USD%20349.%0APreferred%20date%3A%20%5BTYPE%20HERE%5D%0AHotel%20area%3A%20%5BTYPE%20HERE%5D%0AInterests%3A%20%5BTYPE%20HERE%5D%0APlease%20confirm%20availability%2C%20the%20final%20amount%20and%20payment%20details." target="_blank" rel="noopener" aria-label="Check availability on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>Check Availability</a>
+    <div class="sticky-actions">
+      <a class="sticky-btn whatsapp-action" id="bookBtn" data-cta-location="sticky" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0AI%20would%20like%20a%204-hour%20private%20Tokyo%20tour%20for%202%20guests.%0ADisplayed%20group%20total%3A%20USD%20349.%0APreferred%20date%3A%20%5BTYPE%20HERE%5D%0AHotel%20area%3A%20%5BTYPE%20HERE%5D%0AInterests%3A%20%5BTYPE%20HERE%5D%0APlease%20confirm%20availability%2C%20the%20final%20amount%20and%20payment%20details." target="_blank" rel="noopener" aria-label="Check availability on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>WhatsApp</a>
+      <!--email_off--><a class="sticky-btn sticky-email" id="stickyEmailBtn" data-cta-location="sticky" href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0AI%20would%20like%20a%204-hour%20private%20Tokyo%20tour%20for%202%20guests.%0ADisplayed%20group%20total%3A%20USD%20349.%0APreferred%20date%3A%20%5BTYPE%20HERE%5D%0AHotel%20area%3A%20%5BTYPE%20HERE%5D%0AInterests%3A%20%5BTYPE%20HERE%5D%0APlease%20confirm%20availability%2C%20the%20final%20amount%20and%20payment%20details." aria-label="Check availability by email">Email</a><!--/email_off-->
+    </div>
   </div>
 </div>
 
@@ -1892,6 +1912,7 @@ footer.site{
 
     const sticky = document.getElementById('stickyBuy');
     const bookBtn = document.getElementById('bookBtn');
+    const stickyEmailBtn = document.getElementById('stickyEmailBtn');
     const stickyLine = document.getElementById('stickyLine');
     const stickyPrice = document.getElementById('stickyPrice');
     const stickyTotal = document.getElementById('stickyTotal');
@@ -1922,7 +1943,7 @@ footer.site{
       const line = `${state.duration} Hours · ${state.guests} ${guestWord}`;
 
       if (summaryLine) summaryLine.textContent = line;
-      if (stickyLine) stickyLine.textContent = line;
+      if (stickyLine) stickyLine.textContent = `${state.duration}h · ${state.guests} ${guestWord}`;
 
       if (summaryPrice && total != null) summaryPrice.textContent = `${fmt(total)} total`;
       if (stickyPrice && total != null) stickyPrice.textContent = `${fmt(total)} total`;
@@ -1932,10 +1953,11 @@ footer.site{
         el.hidden = state.guests === 1;
       });
 
-      const message = `Hello Tokyo Signature Tours,\nI would like a ${state.duration}-hour private Tokyo tour for ${state.guests} guests.\nDisplayed group total: USD ${total}.\nPreferred date: [TYPE HERE]\nHotel area: [TYPE HERE]\nInterests: [TYPE HERE]\nPlease confirm availability, the final amount and payment details.`;
+      const message = `Hello Tokyo Signature Tours,\nI would like a ${state.duration}-hour private Tokyo tour for ${state.guests} ${guestWord}.\nDisplayed group total: USD ${total}.\nPreferred date: [TYPE HERE]\nHotel area: [TYPE HERE]\nInterests: [TYPE HERE]\nPlease confirm availability, the final amount and payment details.`;
       const url = `https://wa.me/819084350822?text=${encodeURIComponent(message)}`;
       const emailUrl = `mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&body=${encodeURIComponent(message)}`;
       if (bookBtn) bookBtn.href = url;
+      if (stickyEmailBtn) stickyEmailBtn.href = emailUrl;
       document.getElementById('bookingInquiry').href = url;
       document.getElementById('bookingEmail').href = emailUrl;
     };
