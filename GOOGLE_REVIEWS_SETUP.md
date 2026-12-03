@@ -156,6 +156,8 @@ remove the Redis snapshot, and revoke the OAuth grant if it is no longer needed.
 Disabling frontend configuration restores the explicitly dated manual fallback;
 review that fallback before using it for an extended period.
 
+The sitemap is static. When a new, edited or removed review changes the public archive, or an editorial change affects its content or navigation, update the `/reviews.html` entry in `sitemap.xml` to the date of that change. Leave the date alone when a scheduled sync retrieves unchanged content.
+
 ## Official references
 
 - [API prerequisites and approval](https://developers.google.com/my-business/content/prereqs)
