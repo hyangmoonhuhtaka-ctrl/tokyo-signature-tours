@@ -2056,21 +2056,24 @@
 .seg-btn { min-width:0; }
 
 
-    /* Compact guest story: reuse the site's card, heading and CTA styles. */
-    #guest-story{padding:18px 0}
-    #guest-story .tst-story-card{display:flex;align-items:center;gap:24px}
-    #guest-story .tst-story-copy{flex:1;min-width:0}
-    #guest-story .eyebrow{display:block;margin-bottom:6px}
-    #guest-story h2{margin-bottom:8px}
-    #guest-story .tst-story-summary{font-size:14px;line-height:1.7;margin:0 0 8px;color:var(--muted)}
-    #guest-story blockquote{font:inherit;font-size:16px;line-height:1.65;margin:0 0 6px;padding:0;border:0}
-    #guest-story .tst-story-source{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
-    #guest-story .tst-story-action{flex:0 0 230px;text-align:center}
-    #guest-story .cta{min-height:44px;box-sizing:border-box;white-space:normal;color:var(--ink)}
-    #guest-story .tst-story-destination{font-size:12px;line-height:1.5;color:var(--muted);margin:8px 0 0}
-    @media(max-width:700px){
-      #guest-story .tst-story-card{flex-direction:column;align-items:stretch;gap:14px}
-      #guest-story .tst-story-action{flex:auto;text-align:left}
+    #guest-story .eyebrow{margin-bottom:6px}
+    #guest-story h2{margin-bottom:6px}
+    .tst-story-list{display:grid;gap:18px;margin-top:20px}
+    .tst-story-card{display:grid;gap:20px;padding:clamp(20px,4vw,36px)}
+    .tst-story-publication{margin:0 0 8px;font-size:14px;font-weight:700;color:#91405d}
+    .tst-story-card h3{margin:0 0 12px;font:600 clamp(24px,3vw,34px)/1.15 Georgia,serif;color:var(--ink)}
+    .tst-story-summary{margin:0;line-height:1.7}
+    .tst-story-itinerary{padding-left:18px;border-left:2px solid #dd9eb2;align-self:center}
+    .tst-story-itinerary h4{margin:0 0 6px;font-size:15px;color:#91405d}
+    .tst-story-itinerary p{margin:0;font:clamp(18px,2vw,22px)/1.45 Georgia,serif}
+    .tst-story-disclosure{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
+    .tst-story-footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px}
+    .tst-story-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px}
+    .tst-story-actions a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+    .tst-story-actions .cta{color:var(--ink);white-space:normal}
+    .tst-story-actions .tst-story-tour{text-decoration:underline;text-underline-offset:3px}
+    @media(min-width:760px){
+      .tst-story-card{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);column-gap:clamp(24px,4vw,48px)}
     }
     /* Clear group enquiry, using the existing palette and typography. */
     .large-group-note{margin:16px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;line-height:1.7}
@@ -2100,7 +2103,7 @@
 <noscript><style>.seg-btn,.guest-grid,.step,.duration-wrap,.swipe-hint,.menu-toggle,.slider-btn{display:none!important}</style></noscript>
 <link rel="stylesheet" href="/assets/faq-search.css" />
 <script src="/assets/faq-search.js" defer></script>
-<script src="/assets/contact-tracking.js?v=20261119-consent" defer></script>
+<script src="/assets/contact-tracking.js?v=20261203-guest-stories" defer></script>
 <link rel="stylesheet" href="/assets/sample-itinerary.css?v=20261005-itineraries" />
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
 <script src="/assets/google-reviews.js?v=20261011-mobile" defer></script>
@@ -2249,18 +2252,28 @@
 
     <section id="guest-story" aria-labelledby="guest-story-title">
       <div class="container">
-        <div class="card tst-story-card">
-          <div class="tst-story-copy">
-            <span class="eyebrow">From our guests</span>
-            <h2 id="guest-story-title">A Private Tokyo Tour with Tokyo Signature Tours</h2>
-            <p class="tst-story-summary">Don &amp; Linda share their day with Taka, from Meiji Shrine to Yanaka, in a group of eight before their Japan cruise.</p>
-            <blockquote cite="https://havetimewilltravel.com/private-tokyo-tour-with-taka/">&ldquo;I would gladly recommend Taka and Tokyo Signature Tours.&rdquo;</blockquote>
-            <p class="tst-story-source">Don &amp; Linda &middot; Have Time Will Travel &middot; Article excerpt<br>The authors confirm they paid in full; their article was not sponsored.</p>
-          </div>
-          <div class="tst-story-action">
-            <a class="cta" href="https://havetimewilltravel.com/private-tokyo-tour-with-taka/" target="_blank" rel="noopener" aria-describedby="tst-story-destination">Read the guest story &nbsp;<span aria-hidden="true">&#8599;</span></a>
-            <p class="tst-story-destination" id="tst-story-destination">Guest blog &middot; Opens in a new tab</p>
-          </div>
+        <p class="eyebrow">Real Experiences &middot; Independent Stories</p>
+        <h2 id="guest-story-title">Featured Guest Stories</h2>
+        <p class="lead">Discover Tokyo Signature Tours through the eyes of our guests.</p>
+        <div class="tst-story-list">
+          <article class="card tst-story-card" aria-labelledby="tokyo-with-taka-title" data-story-id="tokyo-with-taka" data-story-placement="homepage">
+            <div>
+              <p class="tst-story-publication">Have Time Will Travel</p>
+              <h3 id="tokyo-with-taka-title">More Than a Guide: Our Unforgettable Day in Tokyo with Taka</h3>
+              <p class="tst-story-summary">Before their Japan cruise, Don and Linda’s group of eight asked Taka (Hyangmoon Huh), founder of Tokyo Signature Tours, to plan a day with manageable walks and time to rest.</p>
+            </div>
+            <div class="tst-story-itinerary">
+              <h4>From Meiji Shrine to Yanaka</h4>
+              <p>The four couples changed their afternoon plans, trading a museum visit for cherry blossoms and a walk through Yanaka.</p>
+            </div>
+            <div class="tst-story-footer">
+              <div class="tst-story-actions">
+                <a class="cta" href="https://havetimewilltravel.com/private-tokyo-tour-with-taka/" target="_blank" rel="noopener" aria-label="Read the Full Guest Story on Have Time Will Travel (opens in a new tab)" data-guest-story-link="external_story">Read the Full Guest Story&nbsp;<span aria-hidden="true">&#8599;</span></a>
+                <a class="tst-story-tour" href="/tours.html#booking" data-guest-story-link="internal_tour_cta">Explore Our Private Tokyo Tours</a>
+              </div>
+              <p class="tst-story-disclosure">Story by Don McMillan. The guests say they paid the full cost of their tour and that their story was unsponsored.</p>
+            </div>
+          </article>
         </div>
       </div>
     </section>

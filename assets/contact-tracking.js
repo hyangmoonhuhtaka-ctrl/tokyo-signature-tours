@@ -1,4 +1,4 @@
-/* Contact-link clicks only. A click is not a submitted inquiry or confirmed booking. */
+/* Consent-gated link interactions. A click is not a submitted inquiry or confirmed booking. */
 (function (window, document) {
   'use strict';
 
@@ -23,6 +23,41 @@
     '/privacy': 'privacy'
   };
   var selectionLinkIds = ['bookingWhatsappBtn', 'bookingEmailBtn', 'bookingInquiry', 'bookingEmail', 'bookBtn', 'stickyEmailBtn'];
+  var guestStories = {
+    'tokyo-with-taka': {
+      publication_name: 'have_time_will_travel',
+      article_name: 'More Than a Guide: Our Unforgettable Day in Tokyo with Taka',
+      article_url: 'https://havetimewilltravel.com/private-tokyo-tour-with-taka/'
+    }
+  };
+
+  // The Google tag in the existing GTM container consumes standard gtag commands.
+  function gtag() {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(arguments);
+  }
+
+  function trackStoryTourLink(link) {
+    // Enhanced Measurement already captures external stories as outbound "click" events.
+    if (link.getAttribute('data-guest-story-link') !== 'internal_tour_cta' ||
+        link.origin !== window.location.origin) return;
+    var card = link.closest('[data-story-id][data-story-placement]');
+    if (!card) return;
+    var id = card.getAttribute('data-story-id');
+    var placement = card.getAttribute('data-story-placement');
+    if (!Object.prototype.hasOwnProperty.call(guestStories, id) ||
+        ['homepage', 'about', 'reviews', 'private_guide'].indexOf(placement) === -1) return;
+    var story = guestStories[id];
+    gtag('event', 'guest_story_click', {
+      // Target the existing GA4 stream configured in GTM; do not configure another tag.
+      send_to: 'G-2P5MT76792',
+      publication_name: story.publication_name,
+      article_name: story.article_name,
+      article_url: story.article_url,
+      placement: placement,
+      link_type: 'internal_tour_cta'
+    });
+  }
 
   function contactMethod(link) {
     var url;
@@ -105,7 +140,10 @@
     var link = target && typeof target.closest === 'function' ? target.closest('a[href]') : null;
     if (!link) return;
     var method = contactMethod(link);
-    if (!method) return;
+    if (!method) {
+      trackStoryTourLink(link);
+      return;
+    }
 
     var pagePath = window.location.pathname;
     var pageKey = pagePath.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
