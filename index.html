@@ -2075,6 +2075,30 @@
     @media(min-width:760px){
       .tst-story-card{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);column-gap:clamp(24px,4vw,48px)}
     }
+    @media(max-width:759px){
+      #guest-story{padding-block:16px}
+      #guest-story > .container > .eyebrow,
+      #guest-story > .container > .lead{display:none}
+      .tst-story-list{margin-top:10px}
+      .tst-story-card{gap:12px;padding:14px}
+      .tst-story-publication{margin-bottom:3px}
+      .tst-story-card h3{font-size:22px;margin-bottom:8px}
+      .tst-story-summary{line-height:1.5}
+      .tst-story-itinerary{padding-left:12px}
+      .tst-story-itinerary h4{margin-bottom:2px}
+      .tst-story-itinerary p{font:inherit;line-height:1.5}
+      .tst-story-footer{padding-top:10px}
+      .tst-story-actions{
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        align-items:stretch;
+        gap:12px;
+        max-width:32rem;
+      }
+      .tst-story-actions a{justify-content:center;text-align:center;line-height:1.3}
+      .tst-story-actions .cta{padding:4px 10px}
+      .tst-story-disclosure{margin-top:4px;line-height:1.5}
+    }
     /* Clear group enquiry, using the existing palette and typography. */
     .large-group-note{margin:16px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;line-height:1.7}
     .large-group-note a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
