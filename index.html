@@ -949,17 +949,6 @@
     }
     h2{font-size:22px;margin:0 0 12px;line-height:1.25}
     section p{margin:0 0 10px}
-    .section-link{
-      margin-top:12px;
-      font-size:14px;
-      font-weight:700;
-    }
-    .section-link a{
-      text-decoration:underline;
-      text-underline-offset:3px;
-      text-decoration-thickness:1px;
-    }
-
     /* ==========================================================
        CARDS / GRIDS
        ========================================================== */
@@ -2119,8 +2108,31 @@
     a.booking-contact-btn,a.sticky-btn,a.sticky-email-btn{box-sizing:border-box;text-align:center}
     .no-script-note{padding:12px;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 
-    .group-inquiry-link{grid-column:1/-1;display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-align:center;font-size:14px;line-height:1.5;text-decoration:underline;text-underline-offset:3px}
-    .group-inquiry-link:hover{background:var(--bg)}
+    .group-pricing-links{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));
+      gap:8px;
+      margin-top:10px;
+    }
+    .group-pricing-links a{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:44px;
+      padding:6px 8px;
+      border:1px solid #eadce1;
+      border-radius:12px;
+      background:var(--bg);
+      color:#80354f;
+      font-size:14px;
+      font-weight:650;
+      line-height:1.45;
+      text-align:center;
+      text-decoration:underline;
+      text-underline-offset:3px;
+    }
+    .group-pricing-links a:hover{border-color:currentColor}
+    .group-pricing-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
     .hero h1{max-width:none;font-size:1.75rem;line-height:1.15;text-wrap:balance}
     @media(min-width:900px){.hero h1{font-size:2.375rem}}
 </style>
@@ -2432,10 +2444,12 @@
               <button class="guest-btn" type="button" data-guests="6" aria-pressed="false">
                 <div class="guest-num">6</div><div class="guest-lbl">Guests</div>
               </button>
-              <a class="group-inquiry-link" href="/contact.html"><strong>7+ guests?</strong> Check availability &amp; request a group quote</a>
             </div>
 
-            <p class="section-link"><a href="/faq.html#faq-families-children">Child pricing by age</a></p>
+            <div class="group-pricing-links">
+              <a href="/contact.html#group-quotes">Quote for 7+ guests</a>
+              <a href="/faq.html#faq-families-children">Child pricing by age</a>
+            </div>
 <div class="mini-includes" aria-label="Booking summary and inclusions">
               <div class="mini-row">
                 <div class="mini-ic" aria-hidden="true">
