@@ -2141,6 +2141,28 @@
     .group-pricing-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
     .hero h1{max-width:none;font-size:1.75rem;line-height:1.15;text-wrap:balance}
     @media(min-width:900px){.hero h1{font-size:2.375rem}}
+
+    /* Use the same sample walks as Tours, without adding a second tap target. */
+    #booking #durationScroll .seg-btn {
+      display:grid; grid-template-columns:clamp(66px, 6.1vw, 82px) minmax(0,1fr);
+      grid-template-rows:auto auto; align-content:center; align-items:center;
+      column-gap:12px; padding:10px 12px 10px 10px;
+    }
+    #durationScroll .seg-photo {
+      grid-area:1/1/3/2; display:block; width:100%; height:auto;
+      aspect-ratio:9/10; object-fit:cover; border-radius:11px;
+    }
+    #durationScroll [data-duration="4"] .seg-photo { object-position:50% 37% }
+    #durationScroll .seg-top { align-self:end }
+    #durationScroll .seg-desc { align-self:start }
+    #booking #durationScroll .seg-tag { white-space:normal; text-transform:none }
+    @media(max-width:899px) {
+      #booking #durationScroll .seg-btn { grid-template-columns:74px minmax(0,1fr); gap:0 11px; padding:8px 11px 8px 8px }
+    }
+    @media(max-width:359px) {
+      #booking #durationScroll .seg-btn { grid-template-columns:58px minmax(0,1fr); gap:0 8px; padding:7px 8px 7px 7px }
+      #booking #durationScroll .seg-tag { padding-inline:6px }
+    }
 </style>
 <noscript><style>.seg-btn,.guest-grid,.step,.duration-wrap,.swipe-hint,.menu-toggle,.slider-btn{display:none!important}</style></noscript>
 <link rel="stylesheet" href="/assets/faq-search.css" />
@@ -2419,6 +2441,7 @@
           <div class="seg-scroll" id="durationScroll" role="group" aria-describedby="inquiry-rate-label" aria-label="Tour length selector">
                 <div class="seg">
                   <button class="seg-btn" type="button" data-duration="4" aria-pressed="false">
+                    <img class="seg-photo" src="/images/tokyo/skytree-riverside-480.webp" width="480" height="720" alt="" loading="lazy" decoding="async" draggable="false">
                     <div class="seg-top">
                       <div class="seg-name">4 Hours</div>
                       <div class="seg-tag">$349</div>
@@ -2427,6 +2450,7 @@
                   </button>
 
                   <button class="seg-btn" type="button" data-duration="6" aria-pressed="false">
+                    <img class="seg-photo" src="/images/tokyo/meiji-shrine-approach-480.webp" width="480" height="640" alt="" loading="lazy" decoding="async" draggable="false">
                     <div class="seg-top">
                       <div class="seg-name">6 Hours</div>
                       <div class="seg-tag">$499</div>
@@ -2435,6 +2459,7 @@
                   </button>
 
                   <button class="seg-btn" type="button" data-duration="8" aria-pressed="false">
+                    <img class="seg-photo" src="/images/tokyo/tokyo-market-counter-480.webp" width="480" height="640" alt="" loading="lazy" decoding="async" draggable="false">
                     <div class="seg-top">
                       <div class="seg-name">8 Hours</div>
                       <div class="seg-tag">$599</div>
