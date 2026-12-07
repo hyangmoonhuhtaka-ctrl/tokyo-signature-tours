@@ -2152,13 +2152,15 @@
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
 <link rel="stylesheet" href="/assets/instagram.css?v=20261207auto" />
 <script defer src="/assets/instagram.js?v=20261207auto"></script>
-<link rel="stylesheet" href="/assets/tour-inquiry.css?v=20261207a" />
-<script src="/assets/tour-inquiry.js?v=20261207a" defer></script>
+<link rel="stylesheet" href="/assets/tour-inquiry.css?v=20261207p1" />
+<script src="/assets/tour-inquiry.js?v=20261207p1" defer></script>
 <link rel="stylesheet" href="/assets/tour-photos.css?v=20261207a" />
 <script defer src="/assets/tour-photos.js?v=20261207a"></script>
+<link rel="stylesheet" href="/assets/back-to-top.css">
+<script defer src="/assets/back-to-top.js"></script>
 </head>
 
-<body>
+<body id="tst-page-top" tabindex="-1">
   <a class="skip-link" href="#main">Skip to main content</a>
   <!-- mobile side menu -->
   <div class="menu-backdrop" aria-hidden="true"></div>
@@ -2400,7 +2402,7 @@
             <p class="booking-kicker">Private Tour Pricing</p>
            <h3 class="booking-title">Choose Your Tour Length &amp; See Your Price</h3>
 <p class="booking-sub">
-  Choose your tour length and group size, then send your date and hotel. We’ll confirm availability; no payment is required to inquire.
+  Choose your tour length and group size. Add your preferred date and interests if you like. No payment is required to inquire.
 </p>
           </div>
 
@@ -2512,6 +2514,30 @@
   Note: Transportation, meals, and admission fees are not included. Day trips such as Hakone, Kamakura, and Nikko may be available by request. Contact us to discuss timing, transportation, guide availability and a suitable route.
 </p>
 
+<div id="tour-preferences" tabindex="-1" hidden>
+  <div class="preference-heading">Personalize your tour <span>Optional</span></div>
+  <div class="preference-grid">
+    <label>Preferred date in Tokyo<input type="date" id="tour-date" aria-describedby="date-note" autocomplete="off"></label>
+    <label>Walking pace<select id="tour-pace">
+      <option value="">I’m flexible</option>
+      <option value="relaxed">Relaxed, more breaks</option>
+      <option value="minimal">Minimal walking</option>
+      <option value="active">An active day on foot</option>
+    </select></label>
+    <label>Main interest<select id="tour-interest">
+      <option value="">Open to suggestions</option>
+      <option value="food">Food and markets</option>
+      <option value="culture">History and culture</option>
+      <option value="design">Design and shopping</option>
+      <option value="family">Family activities</option>
+    </select></label>
+  </div>
+  <div id="date-note" role="status"></div>
+  <div class="tst-draft-note">Review your message before sending it in WhatsApp or email. Your choices stay in this tab until you clear them or close it.</div>
+  <details id="draft-panel"><summary>Preview your inquiry</summary>
+    <textarea id="inquiry-preview" rows="9" aria-label="Your inquiry text" readonly></textarea>
+  </details>
+</div>
 <div class="booking-contact-actions" aria-label="Contact options">
   <a class="booking-contact-btn primary whatsapp-action" id="bookingWhatsappBtn" data-cta-location="booking" data-contact-selection="false" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>
@@ -2523,9 +2549,8 @@
 </div>
 <div class="inquiry-tools">
   <button type="button" id="copy-inquiry" hidden>Copy inquiry text</button>
-  <button type="button" id="clear-inquiry" hidden>Clear selection</button>
+  <button type="button" id="clear-inquiry" hidden>Clear choices</button>
   <span id="inquiry-status" role="status"></span>
-  <textarea id="inquiry-preview" rows="8" aria-label="Your inquiry text" readonly hidden></textarea>
 </div>
             </div>
           </div>
@@ -2856,6 +2881,9 @@
       </div>
       <div>© 2026 Tokyo Signature Tours. All rights reserved.</div>
     </div>
+<div class="tst-return">
+    <a class="tst-return-link" href="#tst-page-top"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M4 9l6-6 6 6M10 3v14"/></svg>Back to top</a>
+  </div>
 </footer>
 
   <div class="sticky-buy" id="stickyBuy" aria-label="Inquiry bar">

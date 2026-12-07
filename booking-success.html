@@ -45,8 +45,10 @@
 <link rel="stylesheet" href="/assets/home-style.css?v=20261207unify" />
 <script defer src="/assets/site-menu.js?v=20261207unify"></script>
 <noscript><style>#tst-header .menu-toggle{display:none}</style></noscript>
+<link rel="stylesheet" href="/assets/back-to-top.css">
+<script defer src="/assets/back-to-top.js"></script>
 </head>
-<body>
+<body id="tst-page-top" tabindex="-1">
 <div class="menu-backdrop" aria-hidden="true"></div>
 <aside lang="en" id="mobile-menu" class="side-menu" aria-label="Mobile navigation" aria-modal="true" role="dialog" aria-hidden="true" inert>
   <div class="side-menu-head">
@@ -99,5 +101,8 @@
       Back to Home
     </a>
   </main>
+  <div class="tst-return">
+    <a class="tst-return-link" href="#tst-page-top"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M4 9l6-6 6 6M10 3v14"/></svg>Back to top</a>
+  </div>
 </body>
 </html>

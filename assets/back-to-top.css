@@ -1,0 +1,14 @@
+/* In the footer flow so the control never floats over inquiry or menu actions. */
+.tst-return { display:flex; justify-content:center; padding:18px 12px max(14px,env(safe-area-inset-bottom)); }
+body .tst-return .tst-return-link {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  box-sizing:border-box; padding:10px 20px; min-height:48px;
+  font:650 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:#222934; text-decoration:none; letter-spacing:normal;
+  border:1px solid #d6bfc9; border-radius:999px; background:#fff;
+  box-shadow:0 3px 12px rgba(85,40,62,.05);
+}
+body .tst-return .tst-return-link:hover { color:#802343; background:#fff5f9; border-color:#aa305c }
+body .tst-return .tst-return-link:focus-visible { outline:3px solid #8f2850; outline-offset:4px }
+.tst-return-link svg { flex:none; color:#9e2853; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+@media print { .tst-return { display:none } }

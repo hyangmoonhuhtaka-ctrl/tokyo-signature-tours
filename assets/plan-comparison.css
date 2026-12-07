@@ -1,0 +1,84 @@
+/* The same duration and group controls are available in the calculator below. */
+#choose-duration .plan-heading {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:8px 20px; margin-bottom:18px;
+}
+#choose-duration .plan-heading > div { flex:1 1 32rem; min-width:0 }
+#choose-duration .plan-heading p { margin-bottom:0 }
+#choose-duration .plan-size {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px;
+  font:650 15px/1.4 var(--sans);
+}
+#compare-party {
+  font:650 16px/1.5 var(--sans); background:#fff; color:#202531;
+  border:1px solid #bcaeb5; border-radius:12px; min-height:48px; padding:8px 12px;
+  min-width:9rem; max-width:100%; cursor:pointer;
+}
+#choose-duration .plan-options {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:14px;
+}
+#choose-duration .plan-option {
+  display:grid; grid-template-rows:auto 1fr auto; min-width:0; background:#fff;
+  border:1px solid #e7dbe0; border-radius:18px; box-shadow:0 4px 16px rgba(70,25,43,.04);
+}
+#choose-duration .plan-picture { position:relative; width:100%; aspect-ratio:1.52; border-radius:17px 17px 0 0; overflow:hidden }
+#choose-duration .plan-picture img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+#choose-duration .plan-option:first-child img { object-position:47% 33% }
+#choose-duration .plan-option:nth-child(2) img { object-position:50% 56% }
+#choose-duration .plan-option:last-child img { object-position:54% 50% }
+#choose-duration .plan-description { padding:10px 16px 12px; min-width:0 }
+#choose-duration .plan-rate {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:0 10px; margin-bottom:6px; color:#932449; line-height:1.45; font-variant-numeric:tabular-nums;
+}
+#choose-duration .plan-rate h3 { font-size:20px; line-height:1.3; margin:0 }
+#choose-duration .plan-option a {
+  display:inline-flex; align-items:center; min-height:44px;
+  color:inherit; text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px;
+}
+#choose-duration .plan-rate a { text-decoration-color:#bda7b0 }
+#choose-duration .plan-option a:hover { color:#8e2148; text-decoration-color:currentColor }
+#choose-duration .plan-route { display:block; line-height:1.45 }
+#choose-duration .plan-distance, #choose-duration .plan-stops {
+  display:block; font-size:15px; line-height:1.48; color:#505967; margin:5px 0 0;
+}
+#choose-duration .plan-distance { color:#383e4a; font-weight:600 }
+#choose-duration .plan-actions {
+  margin-inline:16px; padding-block:10px 12px; border-top:1px solid #ede4e8;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 8px;
+  font:650 14px/1.45 var(--sans); color:#91264d;
+}
+#choose-duration [data-compare-hours] {
+  background:#fff6f9; color:#91264d; font:inherit; cursor:pointer; padding:10px 13px;
+  border-radius:999px; border:1px solid #cf9bb0; min-height:46px;
+}
+#choose-duration [data-compare-hours]:hover { border-color:#91264d; background:#ffe6ef }
+#choose-duration .plan-option:has([aria-pressed="true"]) { border-color:#a52b56; box-shadow:0 0 0 1px #a52b56 }
+#choose-duration [aria-pressed="true"] { background:#982850; color:#fff; border-color:#982850 }
+#choose-duration [aria-pressed="true"]:hover { background:#822044 }
+#choose-duration [aria-pressed="true"]::before { content:"✓ " / "" }
+#choose-duration :is(select, button, a) { scroll-margin-block:95px 135px }
+#choose-duration :is(select, button, a):focus-visible { outline:3px solid #273852; outline-offset:3px }
+#choose-duration .source-note { font:400 14px/1.6 var(--sans) }
+@media (min-width:760px) and (max-width:980px) {
+  #choose-duration .plan-actions { flex-direction:column; align-items:stretch; text-align:center }
+  #choose-duration .plan-actions a { justify-content:center }
+  #choose-duration .plan-rate { flex-direction:column; align-items:flex-start }
+}
+@media (max-width:759px) {
+  #choose-duration .plan-options { grid-template-columns:minmax(0,1fr); gap:12px }
+  #choose-duration .plan-size { justify-content:space-between; width:100% }
+  #choose-duration .plan-option { grid-template-columns:28% minmax(0,1fr); grid-template-rows:1fr auto }
+  #choose-duration .plan-picture { aspect-ratio:auto; border-radius:17px 0 0 0 }
+  #choose-duration .plan-description { padding:8px 12px 12px }
+  #choose-duration .plan-actions { grid-column:1/-1; padding-block:8px; margin-inline:12px }
+  #choose-duration .plan-rate { margin-bottom:4px }
+  #choose-duration .plan-rate h3 { font-size:18px }
+  #choose-duration .plan-rate strong { font-size:15px }
+  #choose-duration .plan-distance, #choose-duration .plan-stops { font-size:14px }
+}
+@media (max-width:359px) {
+  #choose-duration .plan-option { grid-template-columns:minmax(0,1fr) }
+  #choose-duration .plan-picture { aspect-ratio:1.52; border-radius:17px 17px 0 0 }
+  #choose-duration .plan-actions { justify-content:center }
+}

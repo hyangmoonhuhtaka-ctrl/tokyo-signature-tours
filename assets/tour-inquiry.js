@@ -1,158 +1,202 @@
-/* Shared by the home and tours calculators and the contact page. */
+/* Tokyo Signature Tours — one local selection, never an automatic submission. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
-  const shell = byId('booking');
-  const contact = byId('inquiry-selection');
-  if (!shell && !contact) return;
-
-  // Preserve only explicit choices in this tab. Never store draft text or prices.
+  const shell = byId('booking'), contact = byId('inquiry-selection');
+  const panel = byId('tour-preferences');
+  if (!panel || (!shell && !contact)) return;
+  const date = byId('tour-date'), pace = byId('tour-pace'), interest = byId('tour-interest');
+  const compare = byId('compare-party'), lengthChoice = byId('contact-hours'), sizeChoice = byId('contact-party');
+  const preview = byId('inquiry-preview'), copy = byId('copy-inquiry'), reset = byId('clear-inquiry');
+  const durationButtons = document.querySelectorAll('#booking [data-duration]');
+  const guestButtons = document.querySelectorAll('#booking [data-guests]');
+  const cards = document.querySelectorAll('[data-compare-hours]');
   const key = 'tst.tourChoices.v1';
-  const hours = [4, 6, 8];
-  const sizes = [1, 2, 3, 4, 5, 6];
+  const hours = [4,6,8], sizes = [1,2,3,4,5,6,7];
+  const paceLabels = new Map([['relaxed','A relaxed pace with more breaks'],['minimal','As little walking as possible'],['active','An active day on foot']]);
+  const interestLabels = new Map([['culture','History and culture'],['food','Local food and markets'],['design','Design and shopping'],['family','Family-friendly discoveries']]);
   let duration, guests, draft;
-  function restore() {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(key) || '{}') || {};
-      duration = hours.includes(saved.duration) ? saved.duration : null;
-      guests = sizes.includes(saved.guests) ? saved.guests : null;
-    } catch { /* The calculator also works without storage. */ }
-    render();
+  const text = (id, value) => { const el = byId(id); if (el) el.textContent = value; };
+  const party = n => n === 7 ? '7+ guests' : n + (n === 1 ? ' guest' : ' guests');
+  const usd = n => 'USD ' + (Number.isInteger(n) ? n : n.toFixed(2));
+  const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0,10);
+  function validDate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || s < today()) return false;
+    const d = new Date(s + 'T00:00:00Z');
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === s;
   }
 
-  function save() {
-    try {
-      if (duration || guests) sessionStorage.setItem(key, JSON.stringify({duration, guests}));
-      else sessionStorage.removeItem(key);
-    } catch { /* Storage may be disabled. */ }
-    render();
-  }
-
-  // Read the published HTML table on each page. No third price list in JS.
+  // Never take amounts from a URL, session or form. Contact uses a snapshot of the published table.
   const totals = new Map();
   document.querySelectorAll('[data-price-total]').forEach(({dataset: d}) => {
     const price = Number(d.priceTotal);
     if (Number.isFinite(price) && price > 0) totals.set(d.priceDuration + '-' + d.priceGuests, price);
   });
-  const party = n => n + (n === 1 ? ' guest' : ' guests');
-  const usd = n => 'USD ' + (Number.isInteger(n) ? n : n.toFixed(2));
-  const text = (id, value) => { const el = byId(id); if (el) el.textContent = value; };
-  const durationButtons = document.querySelectorAll('#booking [data-duration]');
-  const guestButtons = document.querySelectorAll('#booking [data-guests]');
-  const preview = byId('inquiry-preview');
-  const copy = byId('copy-inquiry');
-  const reset = byId('clear-inquiry');
-  const edit = byId('edit-inquiry');
-
-  function render() {
-    const groupQuote = Boolean(contact && location.hash === '#group-quotes');
-    const n = groupQuote ? null : guests;
-    const chosen = Boolean(duration && n);
-    const sampleSize = n || 2;
-    const sampleDuration = duration || 4;
-    const total = totals.get(sampleDuration + '-' + sampleSize);
-    const quoted = Boolean(chosen && total);
-    if (shell) {
-      text('inquiry-rate-label', (n ? 'Estimated totals for ' : 'Example totals for ') + party(sampleSize) + ' (USD)');
-      durationButtons.forEach(btn => {
-        const h = Number(btn.dataset.duration);
-        btn.setAttribute('aria-pressed', String(h === duration));
-        const amount = totals.get(h + '-' + sampleSize);
-        btn.querySelector('.seg-tag').textContent = amount ? '$' + amount : 'Ask us';
+  if (contact) {
+    try {
+      const matrix = JSON.parse(byId('contact-rates').textContent);
+      for (const h of hours) matrix[h].forEach((p,i) => {
+        if (i < 6 && Number.isFinite(p) && p > 0) totals.set(h + '-' + (i+1),p);
       });
-      guestButtons.forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.guests) === n)));
-      // Omit price context from analytics until both choices were made.
-      const fields = {tourDuration: duration, groupSize: n, totalPriceUsd: quoted ? total : null,
-        pricePerPersonUsd: quoted ? Number((total / n).toFixed(2)) : null};
-      Object.entries(fields).forEach(([field, value]) => {
+    } catch { /* The request still works without an estimate. */ }
+  }
+  function restore() {
+    let prev = {};
+    try { prev = JSON.parse(sessionStorage.getItem(key) || '{}') || {}; }
+    catch { /* The page works with storage blocked. */ }
+    duration = hours.includes(prev.duration) ? prev.duration : null;
+    guests = sizes.includes(prev.guests) ? prev.guests : null;
+    if (contact && location.hash === '#group-quotes') guests = 7;
+    date.min = today();
+    date.value = typeof prev.date === 'string' && validDate(prev.date) ? prev.date : '';
+    pace.value = paceLabels.has(prev.pace) ? prev.pace : '';
+    interest.value = interestLabels.has(prev.interest) ? prev.interest : '';
+    render();
+  }
+  function save() {
+    const choices = {duration, guests};
+    if (validDate(date.value)) choices.date = date.value;
+    if (paceLabels.has(pace.value)) choices.pace = pace.value;
+    if (interestLabels.has(interest.value)) choices.interest = interest.value;
+    try {
+      if (Object.values(choices).some(Boolean)) sessionStorage.setItem(key,JSON.stringify(choices));
+      else sessionStorage.removeItem(key);
+    } catch { /* No persistence required. */ }
+    render();
+  }
+  function render() {
+    const group = guests === 7, n = guests, h = duration;
+    const sampleN = n || 2, sampleH = h || 4;
+    const total = group ? null : totals.get(sampleH + '-' + sampleN);
+    const chosen = Boolean(h && n), quoted = Boolean(chosen && total);
+    const dateOK = validDate(date.value);
+    const error = (date.value && !dateOK) || date.validity?.badInput;
+    text('date-note',error ? 'Choose today or a later date in Tokyo. This date is left out of your message.' : '');
+    date.setAttribute('aria-invalid',String(Boolean(error)));
+    if (compare) {
+      compare.value = String(sampleN);
+      cards.forEach(btn => {
+        const choice = Number(btn.dataset.compareHours);
+        btn.setAttribute('aria-pressed',String(h === choice));
+        const amount = totals.get(choice + '-' + sampleN);
+        const label = document.querySelector('[data-compare-price="' + choice + '"]');
+        label.textContent = amount ? usd(amount) + ' total' : 'Custom quote';
+      });
+    }
+    if (shell) {
+      text('inquiry-rate-label', group ? 'We’ll prepare a custom quote for your group.' : (n ? 'Estimated totals for ' : 'Example totals for ') + party(sampleN) + ' (USD)');
+      durationButtons.forEach(btn => {
+        const opt = Number(btn.dataset.duration);
+        btn.setAttribute('aria-pressed', String(opt === h));
+        const amount = totals.get(opt + '-' + sampleN);
+        btn.querySelector('.seg-tag').textContent = amount ? '$' + amount : 'Custom quote';
+      });
+      guestButtons.forEach(btn => btn.setAttribute('aria-pressed',String(Number(btn.dataset.guests) === n)));
+      const fields = {tourDuration:h,groupSize:group ? null : n,totalPriceUsd:quoted ? total : null,
+        pricePerPersonUsd:quoted ? Number((total / n).toFixed(2)) : null};
+      Object.entries(fields).forEach(([field,value]) => {
         if (value) shell.dataset[field] = String(value);
         else delete shell.dataset[field];
       });
-      text('summaryHeading', chosen ? 'Your selection' : 'Example price');
-      text('summaryLine', sampleDuration + ' hours · ' + party(sampleSize));
-      text('summaryPrice', total ? usd(total) + ' total' : 'Ask us for a quote');
-      text('stickyLine', chosen ? duration + 'h · ' + party(n) : duration ? duration + 'h · choose guests' : n ? party(n) + ' · choose hours' : '4, 6 or 8 hours');
-      text('stickyPrice', quoted ? usd(total) + ' total' : 'See prices');
-      for (const id of ['summaryTotal', 'stickyTotal']) {
+      text('summaryHeading', group || chosen ? 'Your selection' : 'Example price');
+      text('summaryLine', (group && !h ? 'Flexible duration' : sampleH + ' hours') + ' · ' + party(sampleN));
+      text('summaryPrice', total ? usd(total) + ' total' : 'Custom quote');
+      text('stickyLine', chosen ? h + 'h · ' + party(n) : h ? h + 'h · choose guests' : n ? party(n) + ' · choose hours' : '4, 6 or 8 hours');
+      text('stickyPrice', group ? 'Custom quote' : quoted ? usd(total) + ' total' : 'See prices');
+      for (const id of ['summaryTotal','stickyTotal']) {
         const el = byId(id);
         if (!el) continue;
-        el.hidden = !total || sampleSize === 1 || (id === 'stickyTotal' && !chosen);
-        el.textContent = el.hidden ? '' : usd(total / sampleSize) + '/person';
+        el.hidden = !total || sampleN === 1 || (id === 'stickyTotal' && !chosen);
+        el.textContent = el.hidden ? '' : usd(total/sampleN) + '/person';
       }
     }
     if (contact) {
-      text('inquiry-choice', [duration && duration + ' hours', groupQuote ? '7+ guests · custom quote' : n && party(n)].filter(Boolean).join(' · '));
-      contact.hidden = !duration && !n && !groupQuote;
-      edit.hidden = groupQuote;
+      lengthChoice.value = h ? String(h) : '';
+      sizeChoice.value = n ? String(n) : '';
+      text('inquiry-choice',[h && h + ' hours',n && party(n),group ? 'Custom quote' : quoted && 'Estimated ' + usd(total) + ' total'].filter(Boolean).join(' · '));
+      contact.hidden = !h && !n;
+      byId('edit-inquiry').hidden = group;
     }
-    reset.hidden = !(duration || n) || groupQuote;
+    reset.hidden = !(h || n || date.value || pace.value || interest.value);
     draft = [
-      'Hello Tokyo Signature Tours,', '',
-      groupQuote ? 'Could you check availability and provide a group quote?' : 'Could you check availability for a private Tokyo tour?',
-      'Preferred date: [add your date]',
-      'Tour length: ' + (duration ? duration + ' hours' : 'Flexible, please advise'),
-      'Group size: ' + (groupQuote ? '[enter number of guests, 7 or more]' : n ? party(n) : '[enter number of guests]'),
+      'Hello Tokyo Signature Tours,','',
+      group ? 'Could you check availability and provide a group quote for a private Tokyo tour?' : 'Could you check availability for a private Tokyo tour?',
+      ...(dateOK ? ['Preferred date in Tokyo: ' + new Date(date.value+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'})] : []),
+      'Tour length: ' + (h ? h + ' hours' : 'Flexible, please advise'),
+      ...(n ? ['Group size: ' + (group ? '7 or more guests' : party(n))] : []),
       ...(quoted ? ['Estimated group total: ' + usd(total)] : []),
-      'Hotel area and interests (optional): ', '',
-      'Please confirm the final price and next steps. Thank you!'
+      ...(paceLabels.has(pace.value) ? ['Walking pace: ' + paceLabels.get(pace.value)] : []),
+      ...(interestLabels.has(interest.value) ? ['Interests: ' + interestLabels.get(interest.value)] : []),
+      '','Please confirm the final price and next steps. Thank you!'
     ].join('\n');
-
     const body = encodeURIComponent(draft);
     document.querySelectorAll('a[href^="https://wa.me/819084350822"], a[href^="mailto:info@tokyosignaturetours.com"]').forEach(link => {
       link.href = link.protocol === 'mailto:'
         ? 'mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&body=' + body
         : 'https://wa.me/819084350822?text=' + body;
-      if (link.matches('[data-cta-location="booking"],[data-cta-location="sticky"]')) {
-        link.dataset.contactSelection = String(quoted);
-      }
+      if (link.matches('[data-cta-location="booking"],[data-cta-location="sticky"]')) link.dataset.contactSelection = String(quoted);
     });
     preview.value = draft;
-    preview.hidden = true;
-    text('inquiry-status', '');
-    copy.hidden = false;
+    text('inquiry-status','');
+    panel.hidden = copy.hidden = false;
   }
-
-  durationButtons.forEach(btn => btn.addEventListener('click', () => {
-    duration = Number(btn.dataset.duration);
-    save();
+  durationButtons.forEach(btn => btn.addEventListener('click',()=>{duration=Number(btn.dataset.duration);save()}));
+  guestButtons.forEach(btn => btn.addEventListener('click',()=>{guests=Number(btn.dataset.guests);save()}));
+  document.querySelectorAll('[data-sample-preset]').forEach(link=>link.addEventListener('click',()=>{
+    duration=Number(link.dataset.samplePreset);save();
   }));
-  guestButtons.forEach(btn => btn.addEventListener('click', () => {
-    guests = Number(btn.dataset.guests);
+  const chooseParty = el => {
+    const n = Number(el.value);
+    guests = sizes.includes(n) ? n : null;
+    if (contact && location.hash === '#group-quotes' && guests !== 7) history.replaceState(history.state,'',location.pathname + location.search);
     save();
-  }));
-  document.querySelectorAll('[data-sample-preset]').forEach(link => link.addEventListener('click', () => {
-    duration = Number(link.dataset.samplePreset);
-    save(); // Only change duration. Keep the party size from the calculator.
-  }));
-  reset.addEventListener('click', () => {
-    duration = guests = null;
-    save();
-    (durationButtons[0] || copy).focus();
+  };
+  if (compare) {
+    compare.addEventListener('change',()=>chooseParty(compare));
+    cards.forEach(btn=>btn.addEventListener('click',()=>{
+      duration=Number(btn.dataset.compareHours);
+      chooseParty(compare);
+      if (guests === 7) { location.assign('/contact.html#group-quotes'); return; }
+      panel.focus({preventScroll:true});
+      const summary=byId('summaryHeading').closest('.mini-row');
+      summary.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    }));
+  }
+  if (contact) {
+    lengthChoice.addEventListener('change',()=>{duration=Number(lengthChoice.value) || null;save()});
+    sizeChoice.addEventListener('change',()=>chooseParty(sizeChoice));
+    addEventListener('hashchange',()=>{if(location.hash==='#group-quotes'){guests=7;save()}});
+  }
+  for (const field of [date,pace,interest]) field.addEventListener('change',save);
+  date.addEventListener('input',save);
+  reset.addEventListener('click',()=>{
+    duration = null;
+    date.value = pace.value = interest.value = '';
+    byId('draft-panel').open = false;
+    chooseParty({value:''});
+    (durationButtons[0] || lengthChoice).focus();
   });
-  copy.addEventListener('click', async () => {
-    const message = draft;
+  copy.addEventListener('click',async()=>{
+    const message=draft;
     try {
       await navigator.clipboard.writeText(message);
-      if (message === draft) text('inquiry-status', 'Copied. Paste into an email to info@tokyosignaturetours.com.');
+      if (message===draft) text('inquiry-status','Copied. Paste into WhatsApp or an email to info@tokyosignaturetours.com.');
     } catch {
-      preview.hidden = false;
-      preview.focus();
-      preview.select();
-      text('inquiry-status', 'Copy the selected message and email info@tokyosignaturetours.com.');
+      byId('draft-panel').open = true;
+      preview.focus();preview.select();
+      text('inquiry-status','Copy the selected message and paste it into WhatsApp or email.');
     }
   });
-
   if (shell) {
     const desktop = matchMedia('(min-width: 900px)');
     const bar = () => {
       byId('stickyBuy').style.display = desktop.matches ? 'none' : 'block';
       document.body.classList.toggle('has-sticky', !desktop.matches);
     };
-    if (desktop.addEventListener) desktop.addEventListener('change', bar);
+    if (desktop.addEventListener) desktop.addEventListener('change',bar);
     else desktop.addListener(bar);
     bar();
   }
-  if (contact) addEventListener('hashchange', render);
-  addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  addEventListener('pageshow',event=>{if(event.persisted) restore()});
   restore();
 })();

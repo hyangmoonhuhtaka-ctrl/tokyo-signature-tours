@@ -40,3 +40,56 @@
   #stickyBuy .sticky-actions a { padding-inline: 8px; font-size: 12px }
   #stickyBuy #bookBtn svg { display: none }
 }
+
+/* Optional details are available without leaving the current quote. */
+#booking .mini-includes { grid-template-columns:minmax(0,1fr) }
+#tour-preferences[hidden], #summaryTotal[hidden], #stickyTotal[hidden] { display:none!important }
+#tour-preferences {
+  margin:14px 0; min-width:0; box-sizing:border-box; width:100%; padding:18px;
+  background:#fff8fb; border:1px solid #eadbe2; border-radius:16px;
+  color:#1e2530; font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; text-align:left;
+  scroll-margin:94px 0 126px;
+}
+#tour-preferences .preference-heading { font-size:18px; font-weight:720; display:flex; gap:4px 10px; align-items:baseline; flex-wrap:wrap }
+#tour-preferences .preference-heading span { color:#64606a; font-size:14px; font-weight:400 }
+.preference-grid { margin-top:12px; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1.25fr); gap:14px }
+.preference-grid.contact-trip { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.preference-grid label { display:flex; flex-direction:column; justify-content:flex-end; gap:5px; min-width:0; font-size:14px; font-weight:650 }
+.preference-grid :is(input,select), #draft-panel textarea {
+  color:#202735; padding:10px; border-radius:10px; border:1px solid #cfc3c9;
+  background-color:#fff; font:400 16px/1.45 system-ui,sans-serif;
+  min-height:48px; width:100%; min-width:0; max-width:100%; box-sizing:border-box; scroll-margin:96px 0 128px;
+}
+.preference-grid input::-webkit-date-and-time-value { text-align:left }
+#tour-preferences :focus-visible { outline:3px solid #8b2750; outline-offset:3px }
+#tour-preferences .tst-draft-note { font-size:14px; color:#505866; margin-top:14px }
+#tour-preferences #date-note:not(:empty) { font-size:14px; color:#902144; margin-top:10px }
+#tour-preferences #draft-panel { padding:0; border:0; background:transparent; margin:4px 0 0; box-shadow:none }
+#tour-preferences #draft-panel summary { padding:11px 0 8px; font:650 15px/1.6 system-ui,sans-serif; color:#852249; cursor:pointer; min-height:44px; scroll-margin-block:96px 130px }
+#draft-panel textarea { display:block; resize:vertical }
+#tour-preferences #draft-panel summary::after { display:none }
+#inquiry-selection { line-height:1.55; text-align:left }
+#tour-preferences + .inquiry-actions, #tour-preferences + .booking-contact-actions { margin-top:0 }
+@media(max-width:1020px) {
+  .preference-grid:not(.contact-trip) { grid-template-columns:minmax(0,1fr); gap:10px }
+}
+@media(max-width:600px) {
+  #tour-preferences { padding:14px; margin:10px 0 }
+  .preference-grid.contact-trip { grid-template-columns:minmax(0,1fr); gap:10px }
+  #booking .booking-body { padding-inline:12px }
+  #booking .inquiry-actions .cta { width:100% }
+}
+#booking .mini-row { scroll-margin-top:96px }
+#tour-preferences #draft-panel summary { display:flex; align-items:center; gap:10px; list-style:none }
+#tour-preferences #draft-panel summary::-webkit-details-marker { display:none }
+#tour-preferences #draft-panel summary::before {
+  content:""; display:block; width:7px; height:7px; flex:none;
+  border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+  transform:rotate(-45deg); margin-left:2px;
+}
+#tour-preferences #draft-panel[open] summary::before { transform:rotate(45deg) translateY(-2px) }
+#tour-preferences:not(:focus-visible) { outline:none }
+#booking .mini-row .mini-txt { min-width:0 }
+@media(min-width:1021px) {
+  #tour-preferences .preference-grid:not(.contact-trip) { grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr) minmax(0,1.25fr) }
+}
