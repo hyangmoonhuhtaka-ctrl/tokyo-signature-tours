@@ -450,7 +450,9 @@
     }
     var policy = root.querySelector('.story-policy');
     if (policy) policy.hidden = !root.querySelector('.story-quote');
-    if (pin) target.scrollIntoView({block:'start', behavior:'instant'});
+    if (pin || (firstRender && target?.matches('#guest-stories .story-review:not([hidden])'))) {
+      target.scrollIntoView({block:'start', behavior:'instant'});
+    }
   }
 
   function renderUnavailable() {

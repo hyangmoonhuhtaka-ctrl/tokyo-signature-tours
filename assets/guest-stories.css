@@ -97,3 +97,35 @@ body:has(#story-viewer[open]) { overflow:hidden }
 #guest-stories .guest-photo img { width:100%; height:100%; object-fit:cover; display:block }
 #guest-stories .guest-photo:focus-visible { outline:3px solid var(--wine); outline-offset:2px }
 #story-viewer .viewer-head button { flex-shrink:0 }
+
+/* One lead story and two individual accounts. All excerpts remain readable
+   without a carousel, autoplay or a client-side category filter. */
+#guest-stories .story-policy strong { color:#252c39; font-weight:650 }
+#guest-stories .story-policy a { text-decoration:underline; text-underline-offset:3px }
+#guest-stories .story-topics { grid-template-columns:1fr 1.25fr 1fr 1fr .75fr 1.55fr }
+#guest-stories .story { row-gap:22px }
+#guest-stories .story-more { grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px; border-top:1px solid var(--edge); padding:22px 5px 0 }
+#guest-stories .story-more:not(:has(.story-review:not([hidden]))) { display:none }
+#guest-stories .story-review { display:flow-root; min-width:0; overflow-wrap:anywhere; scroll-margin-top:100px }
+#guest-stories .story-review:target { outline:2px solid #c889a1; outline-offset:6px; border-radius:6px }
+#guest-stories .story-more .story-quote { font-size:19px; margin-bottom:12px }
+#guest-stories .story-more .story-author { font-size:15px }
+#guest-stories .story-more .story-rating { font-size:15px }
+#guest-stories .story-details:not([open]) { display:inline-block; vertical-align:middle }
+#guest-stories .story-reference { display:inline-flex; align-items:center; min-height:44px; font:600 14px/1.4 var(--sans); color:var(--copy); vertical-align:middle; padding:0 5px; margin-left:16px; text-decoration:underline; text-underline-offset:3px }
+#guest-stories .story-details[open] + .story-reference { margin:0 0 10px; padding:0 }
+#guest-stories .story-reference:hover { color:var(--wine) }
+@media(max-width:960px) {
+  #guest-stories .story-topics { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+@media(max-width:719px) {
+  #guest-stories .story-topics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #guest-stories .story { row-gap:14px }
+  #guest-stories .story-more { grid-template-columns:1fr; border:0; padding:0 4px; gap:12px }
+  #guest-stories .story-more .story-review { border-top:1px solid var(--edge); padding:18px 0 0 }
+  #guest-stories .story-more .story-quote { font-size:18px }
+}
+@media(max-width:380px) {
+  #guest-stories .story-reference { margin-left:10px; padding:0 1px }
+  #guest-stories .story-topics a { font-size:14px }
+}

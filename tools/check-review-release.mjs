@@ -5,13 +5,14 @@ import { validateSnapshot, safeReviewPhotoUrl } from '../lib/google-reviews.mjs'
 import { REVIEW_PAGE_SIZE } from '../lib/review-html.mjs';
 
 const args = process.argv.slice(2);
-if (args.length && (args.length !== 1 || args[0] !== '--preview')) {
-  console.error('Usage: node tools/check-review-release.mjs [--preview]');
+if (new Set(args).size !== args.length || args.some(a => !['--preview','--legacy-six'].includes(a))) {
+  console.error('Usage: node tools/check-review-release.mjs [--preview] [--legacy-six]');
   process.exit(2);
 }
 const production = 'https://tokyosignaturetours.com';
 const worker = 'https://tst-google-reviews.wild-glade-c11e.workers.dev';
-const site = args.length ? worker : production;
+const site = args.includes('--preview') ? worker : production;
+const slotsPerTopic = args.includes('--legacy-six') ? 1 : 3;
 const topics = ['families', 'seniors', 'first-visit', 'multi-day', 'food', 'work-and-family'];
 const count = (html, re) => html.match(re)?.length || 0;
 function check(ok, label) {
@@ -42,27 +43,44 @@ try {
 const first = overview.value || '', second = archive.value || '';
 const nav = first.match(/<nav\b[^>]*class="story-topics"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
 const stories = first.match(/<article class="story" [^>]*>[\s\S]*?<\/article>/g) || [];
-let rendered = 0, photos = 0, controls = 0;
+let rendered = 0, photos = 0, controls = 0, complete = 0;
+const expected = topics.length * slotsPerTopic;
 const noPhotos = [];
+const picks = new Set();
 for (const topic of topics) {
   const matches = stories.filter(s => s.startsWith('<article class="story" id="' + topic + '"'));
   const card = matches[0] || '';
-  const slot = card.match(/<div\b[^>]*class="story-review"[^>]*>/)?.[0] || '';
-  const ready = matches.length === 1 && slot.includes('data-story-rendered="true"') && !/\shidden\b/.test(slot)
-    && /<blockquote class="story-quote">[^<]+<\/blockquote>/.test(card) && /<p class="story-full">[^<]+<\/p>/.test(card);
+  const slots = [...card.matchAll(/<div\b[^>]*\bclass="story-review"[^>]*>/g)];
   const anchored = nav.includes('href="#' + topic + '"') && card.includes('href="#guest-stories"') &&
-    (card.includes('href="/tours.html#booking"') || card.includes('href="/contact.html"')) && card.includes('<details class="story-details"><summary>');
-  const links = [...card.matchAll(/<a class="guest-photo" href="([^"]+)"[^>]*>\s*<img\b[^>]*\ssrc="([^"]+)"[^>]*>/g)];
-  const valid = links.length === count(card,/class="guest-photo"/g) && links.every(([,href,src]) => href === src && safeReviewPhotoUrl(src));
-  if (ready) rendered++;
+    (card.includes('href="/tours.html#booking"') || card.includes('href="/contact.html"'));
   if (anchored) controls++;
-  photos += links.length;
-  if (!links.length) noPhotos.push(topic);
-  check(ready && anchored && valid, topic + ' • SSR ' + (ready ? 'yes' : 'missing') + ' • controls ' + (anchored ? 'yes' : 'missing') + ' • guest photos ' + links.length);
+  let ready = 0;
+  const counts = [];
+  for (let i = 0; i < slotsPerTopic; i++) {
+    const slot = slots[i];
+    const tag = slot?.[0] || '';
+    const section = slot ? card.slice(slot.index, slots[i+1]?.index ?? card.length) : '';
+    const key = tag.match(/data-review-pick="([^"]+)"/)?.[1];
+    const links = [...section.matchAll(/<a class="guest-photo" href="([^"]+)"[^>]*>\s*<img\b[^>]*\ssrc="([^"]+)"[^>]*>/g)];
+    const valid = links.length === count(section,/class="guest-photo"/g) && links.every(([,href,src]) => href === src && safeReviewPhotoUrl(src));
+    const ok = valid && key && !picks.has(key) && tag.includes('data-story-rendered="true"') && !/\shidden\b/.test(tag) &&
+      count(section,/<blockquote class="story-quote">[^<]+<\/blockquote>/g) === 1 &&
+      count(section,/<p class="story-full">[^<]+<\/p>/g) === 1 && section.includes('<details class="story-details"><summary>');
+    if (key) picks.add(key);
+    if (ok) ready++;
+    counts.push(ok ? links.length : 'invalid');
+    photos += links.length;
+    if (ok && !links.length) noPhotos.push(topic + '/' + (i+1));
+  }
+  const all = matches.length === 1 && slots.length === slotsPerTopic && ready === slotsPerTopic;
+  rendered += ready;
+  if (all) complete++;
+  check(all && anchored, topic + ' • SSR ' + ready + '/' + slotsPerTopic + ' • controls ' + (anchored ? 'yes' : 'missing') + ' • photos by slot [' + counts.join(', ') + ']');
 }
-check(rendered === 6 && controls === 6 && stories.length === 6 && count(first,/data-story-rendered="true"/g) === 6,
-  'Server-rendered categories ' + rendered + '/6, controls ' + controls + '/6');
-console.log('Guest photos ' + photos + ' • Categories without guest photos: ' + (noPhotos.join(', ') || 'none'));
+check(complete === topics.length && controls === topics.length && stories.length === topics.length &&
+  count(first,/data-story-rendered="true"/g) === expected && count(first,/class="story-quote"/g) === expected,
+  'Server-rendered reviews ' + rendered + '/' + expected + ', categories ' + complete + '/6, controls ' + controls + '/6');
+console.log('Guest photos ' + photos + ' • Slots without guest photos: ' + (noPhotos.join(', ') || 'none'));
 const expectedSecond = Math.min(REVIEW_PAGE_SIZE, total - REVIEW_PAGE_SIZE);
 check(first.includes('data-review-page="1"') && count(first,/class="tst-google-review-card"/g) === REVIEW_PAGE_SIZE &&
   first.includes('href="/reviews.html?page=2#google-review-feed"'), 'First page has reviews and links to page 2');

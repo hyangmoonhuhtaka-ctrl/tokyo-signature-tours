@@ -12,15 +12,18 @@ const HELP = `Review a proposed change locally. No command publishes, commits or
 Node 22+    node tools/approve-story.mjs --topic TOPIC [options]
 
 Topics: families, seniors, first-visit, multi-day, food, work-and-family
-  --select          Read display name, Tokyo date (YYYY-MM-DD), exact excerpt and
-                    original editorial headline from four lines of standard input.
+  --slot 1|2|3      Select the lead (1, default) or an additional review (2 or 3).
+  --select          Read display name, Tokyo date (YYYY-MM-DD) and exact excerpt
+                    from standard input, one per line. For slot 1 only, enter
+                    an original editorial headline on a fourth line.
                     Use this instead of shell arguments for guest information.
-  --author NAME --date DATE --excerpt TEXT --headline TITLE
-                    Non-interactive alternative. Avoid on shared or logged shells.
+  --author NAME --date DATE --excerpt TEXT [--headline TITLE]
+                    Non-interactive alternative. Supply --headline only for slot 1.
+                    Avoid on shared or logged shells.
   --preview-photos  Show matching images and their keys in a local browser page.
   --photos KEY,KEY --confirm-photo-rights
                     Replace the entire photo selection after verifying permission.
-  --clear-photos    Revoke all photo approvals for the topic, even if offline.
+  --clear-photos    Revoke all photos for the selected slot, even if offline.
   --apply           Confirm owner approval and update reviews.html locally.
                     Omit for a dry run. A new review always drops the old photos.
 
@@ -38,7 +41,7 @@ function requireThat(ok, message) { if (!ok) throw new Notice(message); }
 
 async function options() {
   const types = {};
-  for (const name of ['topic','author','date','excerpt','headline','photos']) types[name] = { type:'string' };
+  for (const name of ['topic','slot','author','date','excerpt','headline','photos']) types[name] = { type:'string' };
   for (const name of ['select','preview-photos','clear-photos','confirm-photo-rights','apply','help']) types[name] = { type:'boolean' };
   let args;
   try { args = parseArgs({ options:types, tokens:true }); }
@@ -47,7 +50,12 @@ async function options() {
   if (!process.argv.slice(2).length || o.help) return null;
   requireThat(new Set(args.tokens.map(t => t.name)).size === args.tokens.length, 'Pass each option only once.');
   requireThat(topics.includes(o.topic), 'Choose one supported --topic. See --help.');
-  const selection = ['author','date','excerpt','headline'];
+  o.slot ??= '1';
+  requireThat(/^[123]$/.test(o.slot), 'Use --slot 1, 2 or 3.');
+  o.slot = Number(o.slot);
+  requireThat(o.slot === 1 || o.headline === undefined, 'Only the lead review uses a headline.');
+  const selection = ['author','date','excerpt'];
+  if (o.slot === 1) selection.push('headline');
   const provided = selection.some(k => o[k] !== undefined);
   const preview = o['preview-photos'], clear = o['clear-photos'];
   requireThat(Number(!!preview) + Number(!!clear) + Number(o.photos !== undefined) <= 1, 'Choose only one photo action.');
@@ -63,17 +71,20 @@ async function options() {
     const lines = createInterface({input: process.stdin, terminal:false, crlfDelay:Infinity});
     const it = lines[Symbol.asyncIterator]();
     try {
-      for (const [i, label] of ['Display name','Published date in Tokyo (YYYY-MM-DD)','Exact excerpt','Original TST headline'].entries()) {
-        if (process.stdin.isTTY) process.stderr.write(label + ' > ');
-        o[selection[i]] = (await it.next()).value;
+      const prompts = { author:'Display name', date:'Published date in Tokyo (YYYY-MM-DD)', excerpt:'Exact excerpt', headline:'Original TST headline' };
+      for (const key of selection) {
+        if (process.stdin.isTTY) process.stderr.write(prompts[key] + ' > ');
+        o[key] = (await it.next()).value;
       }
     } finally { lines.close(); }
   }
   if (o.select || provided) {
-    requireThat(selection.every(k => o[k]?.trim()) && /^\d{4}-\d{2}-\d{2}$/.test(o.date), 'Review, date, exact excerpt and new headline are required.');
+    requireThat(selection.every(k => o[k]?.trim()) && /^\d{4}-\d{2}-\d{2}$/.test(o.date), 'Provide a Tokyo date (YYYY-MM-DD) and all required fields: ' + selection.join(', ') + '.');
     requireThat(o.excerpt.length <= 640, 'Choose a continuous passage of up to 640 characters.');
-    o.headline = o.headline.trim();
-    requireThat(o.headline.length <= 110 && !/[\x00-\x1f\x7f<>]|https?:\/\//i.test(o.headline), 'Enter a plain-text editorial title of up to 110 characters.');
+    if (o.slot === 1) {
+      o.headline = o.headline.trim();
+      requireThat(o.headline.length <= 110 && !/[\x00-\x1f\x7f<>]|https?:\/\//i.test(o.headline), 'Enter a plain-text editorial title of up to 110 characters.');
+    }
   } else requireThat(clear || preview || o.photos, 'Select a review or a photo action. See --help.');
   return o;
 }
@@ -125,9 +136,12 @@ async function main() {
   const selected = cards.filter(html => html.startsWith('<article class="story" id="' + o.topic + '"'));
   requireThat(selected.length === 1, 'Expected one matching story in reviews.html.');
   let card = selected[0];
-  const current = card.match(/data-review-pick="([^"]*)"/)?.[1];
-  requireThat(current && card.match(/data-review-pick="/g)?.length === 1 && card.match(/data-review-photos="/g)?.length === 1,
-    'The page must have one set of approval markers.');
+  const slotPattern = /<div\b[^>]*\bclass="story-review"[^>]*>/g;
+  const slots = card.match(slotPattern) || [];
+  requireThat([1,3].includes(slots.length) && slots[o.slot - 1] && slots.every(tag =>
+    tag.match(/data-review-pick="[^"]*"/g)?.length === 1 && tag.match(/data-review-photos="[^"]*"/g)?.length === 1),
+    'Cannot locate the selected slot and its approval markers.');
+  const current = slots[o.slot - 1].match(/data-review-pick="([^"]*)"/)[1];
   let pick = current, photos = '';
   if (!o['clear-photos']) {
     const snapshot = validateSnapshot(await getJSON('/api/google-reviews'));
@@ -137,15 +151,23 @@ async function main() {
         new Date(Date.parse(r.createdAt) + 9 * 3600000).toISOString().slice(0,10) === o.date && r.comment.includes(o.excerpt));
       requireThat(matches.length === 1, 'The supplied details do not identify exactly one current review. Verify the original wording and Tokyo date.');
       const row = matches[0];
-      const title = comparable(o.headline);
-      requireThat(!comparable(row.comment).includes(title) && !title.includes(comparable(o.excerpt)) && !title.includes(comparable(row.author)),
-        'Write an original TST heading without the reviewer’s name or copied wording.');
-      requireThat(!cards.some(c => c !== card && findPick(snapshot.reviews,c.match(/data-review-pick="([^"]*)"/)?.[1])?.review.id === row.id),
-        'This review is already featured under another topic.');
       pick = makePick(row,o.excerpt);
-      const heading = new RegExp('<h3 id="' + o.topic + '-heading">[^<]*</h3>');
-      requireThat(heading.test(card), 'Cannot safely locate the editorial headline.');
-      card = card.replace(heading, () => '<h3 id="' + o.topic + '-heading">' + escape(o.headline) + '</h3>');
+      for (const article of cards) {
+        const entries = [...article.matchAll(/data-review-pick="([^"]*)"/g)];
+        for (const [index, entry] of entries.entries()) {
+          if (article === card && index === o.slot - 1) continue;
+          requireThat(entry[1] !== pick && findPick(snapshot.reviews,entry[1])?.review.id !== row.id,
+            'This review is already featured in another slot.');
+        }
+      }
+      if (o.slot === 1) {
+        const title = comparable(o.headline);
+        requireThat(!comparable(row.comment).includes(title) && !title.includes(comparable(o.excerpt)) && !title.includes(comparable(row.author)),
+          'Write an original TST heading without the reviewer’s name or copied wording.');
+        const heading = new RegExp('<h3 id="' + o.topic + '-heading">[^<]*</h3>');
+        requireThat(heading.test(card), 'Cannot safely locate the editorial headline.');
+        card = card.replace(heading, () => '<h3 id="' + o.topic + '-heading">' + escape(o.headline) + '</h3>');
+      }
     }
     const match = findPick(snapshot.reviews,pick);
     requireThat(match && (!o.author || match.quote === o.excerpt), 'Review has changed or the selected excerpt is invalid. Verify it again.');
@@ -156,11 +178,17 @@ async function main() {
       photos = o.photos;
     }
   }
-  card = card.replace(/data-review-pick="[^"]*"/, () => 'data-review-pick="' + escape(pick) + '"')
-    .replace(/data-review-photos="[^"]*"/, () => 'data-review-photos="' + photos + '"');
+  const reviewAnchor = 'guest-' + (pick.startsWith('v2:') ? pick.split(':')[2].slice(0,24) :
+    pick.split(':')[0] + '-' + pick.split(':')[2]);
+  let slot = 0;
+  card = card.replace(slotPattern, tag => ++slot !== o.slot ? tag :
+    tag.replace(/ id="guest-[a-f0-9-]+"/, ' id="' + reviewAnchor + '"')
+      .replace(/data-review-pick="[^"]*"/, () => 'data-review-pick="' + escape(pick) + '"')
+      .replace(/data-review-photos="[^"]*"/, () => 'data-review-photos="' + photos + '"'));
   const next = original.replace(selected[0],() => card);
   if (next === original) return console.log('No changes needed.');
-  console.log(o.topic + ' • ' + (o.author ? 'replace review and headline' : 'keep review') + ' • approved photos after change: ' + (photos ? photos.split(',').length : 0));
+  const action = o.author ? (o.slot === 1 ? 'replace review and headline' : 'replace review') : 'keep review';
+  console.log(o.topic + ' • slot ' + o.slot + ' • ' + action + ' • approved photos after change: ' + (photos ? photos.split(',').length : 0));
   if (!o.apply) return console.log('Dry run. No files changed. Use --apply only after owner approval.');
   const temp = new URL('./reviews-' + randomBytes(8).toString('hex') + '.tmp',file);
   try {
