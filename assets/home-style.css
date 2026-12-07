@@ -1,0 +1,195 @@
+/* Shared homepage sizing for subpages, including the standalone documents. */
+:root {
+  --sans: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  --text: #141922;
+  --muted: #5b6470;
+  --line: rgba(0,0,0,.06);
+  --accent: #e85b8c;
+}
+body, body.legal-page {
+  margin: 0;
+  font: 16px/1.8 var(--sans);
+  color: var(--text);
+  background-color: #fff7fa;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+body.subpage .container { max-width:1080px; margin-inline:auto; padding-inline:16px }
+body.subpage main > section { padding-block:30px }
+body.subpage main > .first { padding-block:20px; border-top:0 }
+body.subpage .crumbs { margin-block:0; padding-block:16px 0; text-transform:none; letter-spacing:normal; font:13px/1.6 var(--sans); color:var(--muted) }
+body.subpage .crumbs ol { margin:0; flex-wrap:wrap; gap:4px 10px }
+body.subpage .crumbs :is(li, a, .sep) { font:inherit; padding:0; margin:0; text-transform:none; letter-spacing:normal; color:inherit }
+body.subpage .section-head { margin-bottom:16px }
+body.subpage .section-head :is(.eyebrow,.section-eyebrow),
+body.subpage main .section-eyebrow {
+  display:inline; padding:0; margin:0; border:none; background:none; box-shadow:none;
+  font:400 12px/1.8 var(--sans); color:var(--muted); letter-spacing:.16em; text-transform:uppercase;
+}
+body.subpage .section-eyebrow::before { content:none }
+body main :is(h1,h2,h3,h4), body.subpage main .card h3 {
+  color:var(--text); font-family:var(--sans); font-weight:700; letter-spacing:normal; text-wrap:balance;
+}
+body #main h1, body.subpage main .hero h1 { font-size:28px; line-height:1.15; margin:8px 0 10px }
+body #main h2, body.subpage main .section-head h2 { font-size:22px; line-height:1.25; margin:0 0 12px }
+body.legal-page #main h2 { margin-top:32px }
+body #main h3, body.subpage main .card h3 { font-size:18px; line-height:1.25; margin-bottom:10px }
+body.subpage main section p { margin-block:0 10px }
+body.subpage main p:not([class]), body.subpage main .features-list,
+body.legal-page article :is(p:not([class]),li,.legal-subclause), main.wrap p {
+  font:inherit; letter-spacing:normal;
+}
+body.subpage main p:is(.lead,.section-lead) {
+  font:400 15px/1.7 var(--sans); color:var(--muted); margin:0 0 14px;
+}
+body.subpage main .card, main.wrap {
+  border:1px solid var(--line); border-radius:16px; background:#fff;
+  box-shadow:0 8px 26px rgba(0,0,0,.045); padding:16px;
+}
+main.wrap { box-sizing:border-box; width:calc(100% - 32px); margin:40px auto; padding:28px 20px; overflow-wrap:anywhere }
+body.subpage main .hero { padding:20px 0 8px; border-top:0 }
+body.subpage main .hero-trust {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 9px; width:fit-content;
+  max-width:100%; margin-top:12px; font:13px/1.45 var(--sans); color:var(--text); text-decoration:none;
+}
+.hero-trust:hover strong { text-decoration:underline }
+.hero-trust .google-g-badge {
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  width:26px; height:26px; border:1px solid rgba(0,0,0,.08); border-radius:50%;
+  background:white; box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+.hero-trust .google-g-icon { display:block; width:18px; height:18px }
+.hero-trust .hero-trust-stars { font-size:15px; color:#f4a300; letter-spacing:.08em; white-space:nowrap }
+body.subpage main p.review-rating-checked { font:12px/1.5 var(--sans); color:var(--muted); margin:6px 0 0 }
+body.subpage main .hero-booking-flow { margin-top:10px; font-size:13px; line-height:1.55; color:var(--muted) }
+body.subpage main :is(.btn,.cta), main.wrap .btn-home {
+  font-family:var(--sans); font-weight:800; letter-spacing:normal; text-transform:none; border-radius:999px;
+}
+main.wrap .btn-home { background:var(--accent); color:var(--text) }
+
+/* Header and drawer share the same layout across the two breakpoints used on Home. */
+#tst-header, #tst-header *, #mobile-menu, #mobile-menu * { box-sizing:border-box }
+#tst-header {
+  position:sticky; top:0; z-index:40; margin:0; padding:0;
+  background:rgba(255,255,255,.92); backdrop-filter:saturate(120%) blur(12px);
+  border-bottom:1px solid var(--line); font:inherit; color:var(--text); overflow-wrap:normal;
+}
+#tst-header .nav {
+  display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between;
+  margin:0 auto; max-width:1080px; padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));
+  gap:12px; min-height:0;
+}
+#tst-header a, #mobile-menu a { color:inherit; text-decoration:none }
+#tst-header .brand {
+  display:block; font:750 13px/1.8 var(--sans); text-transform:uppercase; letter-spacing:.1em;
+  min-width:0; max-width:none; flex:0 1 auto; padding:0; margin:0; white-space:normal;
+}
+#tst-header .nav > div { flex:none }
+#tst-header nav { display:none }
+#tst-header nav a { display:inline-block; padding:8px 6px; font:inherit; letter-spacing:inherit; text-transform:inherit }
+#tst-header nav a:hover, #mobile-menu nav a:hover { text-decoration:underline; text-underline-offset:4px }
+#tst-header .cta {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap;
+  font:800 14px/1.8 var(--sans); letter-spacing:normal; text-transform:none;
+  min-height:40px; padding:0 16px; border:1px solid; border-radius:999px;
+}
+#tst-header .menu-toggle {
+  display:flex; align-items:center; justify-content:center; flex:0 0 44px;
+  width:44px; height:44px; margin:0; padding:0; color:black; background:#fff; cursor:pointer;
+  border-radius:50%; border:1px solid var(--line); box-shadow:0 6px 14px rgba(0,0,0,.06);
+}
+#tst-header .menu-toggle span, #tst-header .menu-toggle span::before, #tst-header .menu-toggle span::after {
+  display:block; position:relative; width:18px; height:2px; background:var(--text); border-radius:999px;
+}
+#tst-header .menu-toggle span::before, #tst-header .menu-toggle span::after { content:""; position:absolute; left:0; top:-6px }
+#tst-header .menu-toggle span::after { top:6px }
+body > .menu-backdrop { position:fixed; inset:0; z-index:41; background:rgba(0,0,0,.30); opacity:0; pointer-events:none }
+#mobile-menu {
+  display:flex; flex-direction:column; position:fixed; top:0; right:0; z-index:42; overflow-y:auto;
+  width:304px; max-width:88vw; height:100vh; height:100dvh; padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  background:#fff; border-radius:0; box-shadow:-14px 0 40px rgba(0,0,0,.18); font:16px/1.8 var(--sans);
+  transform:translateX(102%); visibility:hidden;
+}
+body.menu-open { overflow:hidden }
+body.menu-open > .menu-backdrop { opacity:1; pointer-events:auto }
+body.menu-open #mobile-menu { transform:none; visibility:visible }
+body.menu-open #stickyBuy { display:none !important }
+#mobile-menu :is(.side-menu-head,header) {
+  display:flex; align-items:center; position:sticky; top:0; z-index:2; background:white; border:0; padding:0 0 10px;
+}
+#mobile-menu .side-menu-title { font:900 13px/1.8 var(--sans); letter-spacing:.1em; text-transform:uppercase }
+#mobile-menu .side-menu-close { margin-left:auto; padding:6px 10px; border:0; background:none; cursor:pointer; font:26px/1 var(--sans) }
+#mobile-menu nav { display:block; margin-top:6px }
+#mobile-menu nav a { display:block; padding:12px 0; border-bottom:1px solid var(--line); font:650 14px/1.8 var(--sans); letter-spacing:normal }
+#mobile-menu .side-menu-actions { display:grid; gap:10px; margin-top:auto; padding:14px 0 10px; grid-template-columns:1fr }
+#mobile-menu .btn {
+  display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px;
+  border-radius:999px; font:850 14px/1.5 var(--sans); text-align:center;
+}
+#mobile-menu .btn.primary { background:var(--accent); color:var(--text) }
+#mobile-menu .btn svg { width:18px; height:18px; fill:currentColor }
+
+/* Keep each page's existing selected tour and contact destinations. */
+#stickyBuy {
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.92);
+  backdrop-filter:saturate(140%) blur(14px); border-top:1px solid rgba(0,0,0,.08); box-shadow:0 -14px 44px rgba(0,0,0,.12);
+}
+#stickyBuy .sticky-inner, #stickyBuy .sticky-actions { display:flex; align-items:center; gap:10px; flex-wrap:nowrap }
+#stickyBuy .sticky-inner { padding:0; justify-content:space-between }
+#stickyBuy .sticky-left { display:flex; flex:1; flex-direction:column; min-width:0; line-height:1.2; gap:2px }
+#stickyBuy .sticky-line1 { text-transform:none; font-size:12px; font-weight:800; color:var(--muted); letter-spacing:.02em }
+#stickyBuy .sticky-price { font:950 18px/1.2 var(--sans); letter-spacing:.01em; color:var(--text); white-space:normal }
+#stickyBuy .sticky-price#stickyPrice { font-size:14px; font-weight:800 }
+#stickyBuy #stickyTotal { display:none }
+#stickyBuy #bookBtn svg { display:block; order:-1; fill:currentColor }
+#stickyBuy .sticky-actions { gap:6px; flex:none }
+#stickyBuy .sticky-actions a {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:10px 12px;
+  min-height:44px; border-radius:999px; font:900 13px/1.3 var(--sans); white-space:nowrap;
+  text-decoration:none; letter-spacing:normal; border:1px solid rgba(0,0,0,.12);
+}
+#stickyBuy #stickyEmailBtn { background:white; color:var(--text); box-shadow:0 10px 22px rgba(0,0,0,.06) }
+@media (max-width:759px) {
+  body #main h1, body.subpage main .hero h1 { font-size:clamp(28px,7.5vw,36px); line-height:1.2 }
+  body #main h2, body.subpage main .section-head h2 { font-size:clamp(24px,6.4vw,30px); line-height:1.3 }
+  body.subpage main .hero { padding:20px 0 }
+  body.subpage main .card { padding:20px 18px }
+  body.subpage .grid { gap:18px }
+}
+@media (max-width:430px) {
+  #tst-header .nav { gap:8px }
+  #tst-header .brand { font-size:12px; line-height:1.35; letter-spacing:.06em }
+  #tst-header .cta { padding:8px 10px; min-height:44px; font-size:12px; line-height:1.3 }
+  #stickyBuy .sticky-actions #bookBtn { padding-inline:10px }
+  #stickyBuy .sticky-line1 { white-space:normal; overflow:visible }
+}
+@media (max-width:370px) {
+  #stickyBuy .sticky-actions a { padding-inline:8px; font-size:12px }
+  #stickyBuy .sticky-price { font-size:15px }
+  #stickyBuy .sticky-price#stickyPrice { font-size:12px }
+}
+@media (min-width:900px) {
+  body, body.legal-page { font-size:17px }
+  body.subpage .container { padding-inline:20px }
+  #tst-header nav { display:flex; gap:6px; font:400 13px/1.8 var(--sans); text-transform:uppercase; letter-spacing:.08em }
+  #tst-header .cta { min-height:44px; font-size:15px }
+  #tst-header .menu-toggle, #mobile-menu { display:none }
+  #stickyBuy { display:none !important }
+  body.subpage main .hero { padding-top:24px }
+  body #main h1, body.subpage main .hero h1 { font-size:38px }
+  body #main h2, body.subpage main .section-head h2 { font-size:26px }
+  body.subpage main p:is(.lead,.section-lead) { font-size:18px }
+  body.subpage main .hero-booking-flow { margin-top:12px; font-size:14px }
+  body.subpage main .card { padding:18px }
+  body.subpage .grid { gap:16px }
+}
+@media (min-width:960px) {
+  #tst-header .nav { padding:0 20px; gap:10px }
+}
+@media (min-width:900px) and (max-width:1049px) {
+  #tst-header nav { gap:2px; letter-spacing:normal }
+  #tst-header nav a { padding-inline:2px; white-space:nowrap }
+}
+@media print {
+  #tst-header, #mobile-menu, #stickyBuy, .menu-backdrop { display:none !important }
+}
