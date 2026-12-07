@@ -1,0 +1,20 @@
+/* Only shown when guests bring a travel style from Guest Reviews. */
+#review-trip[hidden] { display:none }
+#review-trip {
+  display:grid; grid-template-columns:minmax(200px,260px) minmax(0,1fr);
+  align-items:center; gap:12px 22px; margin:0 0 22px; padding:16px 18px;
+  border:1px solid #ebd7e0; border-radius:16px; text-align:left;
+  background:#fff8fb; color:#202735; font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+#tour-preferences #review-trip { padding:0 0 16px; border:0; border-bottom:1px solid #ebd7e0; border-radius:0; margin:12px 0 16px }
+#review-trip label { display:block; font-size:15px; font-weight:650; min-width:0 }
+#review-trip-style {
+  display:block; font:400 16px/1.4 system-ui,sans-serif; background:#fff; color:#202735;
+  border:1px solid #cfc3c9; border-radius:10px; padding:9px; min-height:46px; margin-top:5px;
+  width:100%; min-width:0; box-sizing:border-box; scroll-margin:96px 0 126px;
+}
+#review-trip-style:focus-visible { outline:3px solid #8b2750; outline-offset:3px }
+#review-trip #review-trip-hint { font:inherit; margin:0; color:#485262; text-align:left }
+@media(max-width:720px) {
+  #review-trip { grid-template-columns:minmax(0,1fr); gap:10px; padding:12px; margin-bottom:16px }
+}

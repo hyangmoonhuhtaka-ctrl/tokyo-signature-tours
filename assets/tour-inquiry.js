@@ -15,6 +15,34 @@
   const hours = [4,6,8], sizes = [1,2,3,4,5,6,7];
   const paceLabels = new Map([['relaxed','A relaxed pace with more breaks'],['minimal','As little walking as possible'],['active','An active day on foot']]);
   const interestLabels = new Map([['culture','History and culture'],['food','Local food and markets'],['design','Design and shopping'],['family','Family-friendly discoveries']]);
+  // Only a fixed travel style travels in links. No names, dates or prices enter the URL.
+  const style = byId('review-trip-style');
+  const themes = new Map([
+    ['families', ['Family time', 'Tell us what your children love and their ages so we can plan stops for everyone.', 'We’d love a day the whole family can enjoy.']],
+    ['seniors', ['A comfortable pace', 'Tell us how far you’d like to walk and where a break would be welcome.', 'We’d appreciate a route that fits our walking pace, with time for breaks.']],
+    ['first-visit', ['First visit', 'Share one place you’d love to see or something you’d like to learn on your first day.', 'I’d love a first introduction to Tokyo and some tips for exploring on my own.']],
+    ['multi-day', ['Multiple days', 'Share your dates and cities. Each estimate covers one Tokyo tour. We’ll quote the full trip separately.', 'I’m interested in a multi-day itinerary and would appreciate a quote for the full trip.']],
+    ['food', ['Local food', 'Share favorite dishes and any dietary restrictions when you send your message.', 'I’d love to include local food stops that suit my preferences.']],
+    ['work-and-family', ['Work or short stay', 'Tell us when you’re free and where you need to be afterward.', 'I’d appreciate a route that fits my schedule and ends near my next stop.']]
+  ]);
+  const incoming = new URLSearchParams(location.search).getAll('style');
+  const fromReviews = style && incoming.length === 1 && themes.has(incoming[0]);
+  const themeLinks = fromReviews ? [...document.querySelectorAll('a[href^="/contact.html"], a[href^="/tours.html"]')] : [];
+  function themedPath(path) {
+    const url = new URL(path,location.href);
+    if (themes.has(style?.value)) url.searchParams.set('style',style.value);
+    else url.searchParams.delete('style');
+    return url.pathname + url.search + url.hash;
+  }
+  function reflectTheme() {
+    if (!fromReviews) return;
+    text('review-trip-hint', themes.get(style.value)?.[1] || 'We’ll leave the choice of travel style open.');
+    for (const link of themeLinks) link.setAttribute('href',themedPath(link.href));
+  }
+  if (fromReviews) {
+    for (const [slug,[title]] of themes) style.add(new Option(title,slug));
+    byId('review-trip').hidden = false;
+  }
   let duration, guests, draft;
   const text = (id, value) => { const el = byId(id); if (el) el.textContent = value; };
   const party = n => n === 7 ? '7+ guests' : n + (n === 1 ? ' guest' : ' guests');
@@ -42,6 +70,11 @@
   }
   function restore() {
     let prev = {};
+    if (fromReviews) {
+      const slug = new URLSearchParams(location.search).get('style');
+      style.value = themes.has(slug) ? slug : '';
+      reflectTheme();
+    }
     try { prev = JSON.parse(sessionStorage.getItem(key) || '{}') || {}; }
     catch { /* The page works with storage blocked. */ }
     duration = hours.includes(prev.duration) ? prev.duration : null;
@@ -117,14 +150,17 @@
       contact.hidden = !h && !n;
       byId('edit-inquiry').hidden = group;
     }
-    reset.hidden = !(h || n || date.value || pace.value || interest.value);
+    const theme = fromReviews && themes.get(style.value);
+    const multiDay = theme && style.value === 'multi-day';
+    reset.hidden = !(h || n || date.value || pace.value || interest.value || theme);
     draft = [
       'Hello Tokyo Signature Tours,','',
       group ? 'Could you check availability and provide a group quote for a private Tokyo tour?' : 'Could you check availability for a private Tokyo tour?',
+      ...(theme ? [theme[2]] : []),
       ...(dateOK ? ['Preferred date in Tokyo: ' + new Date(date.value+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'})] : []),
       'Tour length: ' + (h ? h + ' hours' : 'Flexible, please advise'),
       ...(n ? ['Group size: ' + (group ? '7 or more guests' : party(n))] : []),
-      ...(quoted ? ['Estimated group total: ' + usd(total)] : []),
+      ...(quoted ? [(multiDay ? 'Estimated group total for one Tokyo tour: ' : 'Estimated group total: ') + usd(total)] : []),
       ...(paceLabels.has(pace.value) ? ['Walking pace: ' + paceLabels.get(pace.value)] : []),
       ...(interestLabels.has(interest.value) ? ['Interests: ' + interestLabels.get(interest.value)] : []),
       '','Please confirm the final price and next steps. Thank you!'
@@ -156,7 +192,7 @@
     cards.forEach(btn=>btn.addEventListener('click',()=>{
       duration=Number(btn.dataset.compareHours);
       chooseParty(compare);
-      if (guests === 7) { location.assign('/contact.html#group-quotes'); return; }
+      if (guests === 7) { location.assign(themedPath('/contact.html#group-quotes')); return; }
       panel.focus({preventScroll:true});
       const summary=byId('summaryHeading').closest('.mini-row');
       summary.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
@@ -169,7 +205,16 @@
   }
   for (const field of [date,pace,interest]) field.addEventListener('change',save);
   date.addEventListener('input',save);
+  function updateTheme() {
+    if (!fromReviews) return;
+    try { history.replaceState(history.state,'',themedPath(location.href)); }
+    catch { /* Editing a request also works in restricted browsers. */ }
+    reflectTheme();
+    render();
+  }
+  if (fromReviews) style.addEventListener('change',updateTheme);
   reset.addEventListener('click',()=>{
+    if (fromReviews) { style.value = ''; updateTheme(); }
     duration = null;
     date.value = pace.value = interest.value = '';
     byId('draft-panel').open = false;

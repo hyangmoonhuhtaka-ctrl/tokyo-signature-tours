@@ -1215,7 +1215,7 @@ footer.site{
 <link rel="stylesheet" href="/assets/subpages.css" />
 <link rel="stylesheet" href="/assets/sample-itinerary.css?v=20261005-itineraries" />
 <noscript><style>#booking .duration-wrap,#booking .step,#booking .guest-btn,.menu-toggle,.sticky-buy{display:none!important}</style></noscript>
-<script src="/assets/contact-tracking.js?v=20261207b" defer></script>
+<script src="/assets/contact-tracking.js?v=20261207premium" defer></script>
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
 <script src="/assets/google-reviews.js?v=20261011-mobile" defer></script>
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
@@ -1223,7 +1223,8 @@ footer.site{
 <link rel="stylesheet" href="/assets/home-style.css?v=20261207unify" />
 <link rel="stylesheet" href="/assets/plan-comparison.css?v=20261207p1" />
 <link rel="stylesheet" href="/assets/tour-inquiry.css?v=20261207p1" />
-<script src="/assets/tour-inquiry.js?v=20261207p1" defer></script>
+<link rel="stylesheet" href="/assets/review-trip.css?v=20261207premium" />
+<script src="/assets/tour-inquiry.js?v=20261207premium" defer></script>
 <link rel="stylesheet" href="/assets/tour-photos.css?v=20261207a" />
 <link rel="stylesheet" href="/assets/back-to-top.css">
 <script defer src="/assets/back-to-top.js"></script>
@@ -1369,6 +1370,14 @@ footer.site{
     <p class="booking-sub">Choose your tour length and group size to see your estimated total in USD. No payment is required to inquire.</p>
   </div>
   <div class="plan-content">
+    <div id="review-trip" hidden>
+      <label for="review-trip-style">Your travel style
+        <select id="review-trip-style" aria-describedby="review-trip-hint" autocomplete="off">
+          <option value="">No preference</option>
+        </select>
+      </label>
+      <p id="review-trip-hint" aria-live="polite"></p>
+    </div>
     <noscript><p>View all group prices below, then send us your preferred date, group size and tour length.</p></noscript>
     <div class="step"><span class="step-label">Step 1</span><span class="step-hint">Select Your Tour Length</span></div>
     <div class="duration-wrap">

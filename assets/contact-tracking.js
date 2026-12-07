@@ -132,12 +132,41 @@
     return prefix + location + '_' + method;
   }
 
+  const styles = ['families','seniors','first-visit','multi-day','food','work-and-family'];
+  function trackReview(action, style, placement) {
+    if (!window.__tstAnalyticsActive || ![...styles,'all'].includes(style)) return;
+    gtag('event','review_engagement',{
+      send_to:'G-2P5MT76792', review_action:action, travel_style:style, placement:placement
+    });
+  }
+  document.addEventListener('change', function (event) {
+    if (!event.isTrusted || !window.__tstAnalyticsActive) return;
+    if (event.target.matches('#guest-stories .style-switch select')) {
+      const value = event.target.value;
+      trackReview('filter',value === 'guest-stories' ? 'all' : value,'mobile_menu');
+    }
+  });
   document.addEventListener('click', function (event) {
     if (!window.__tstAnalyticsActive || !event.isTrusted) return;
     var target = event.target;
     if (target && typeof target.closest !== 'function') target = target.parentElement;
     var link = target && typeof target.closest === 'function' ? target.closest('a[href]') : null;
+    const topic = target?.closest('#guest-stories article.story');
+    if (topic) {
+      const control = target.closest('.story-plan, .story-reference, .guide-link, .route-shortcut, .story-details summary, .guest-photo, .story-photo');
+      const action = control?.matches('.story-plan') ? 'plan_tour' :
+        control?.matches('.story-reference') ? 'share_link_click' :
+        control?.matches('.guide-link') ? 'meet_guide' :
+        control?.matches('.route-shortcut') ? 'itinerary' :
+        control?.matches('summary') ? (control.parentElement.open ? '' : 'read_more') :
+        control?.matches('.guest-photo, .story-photo') ? 'view_photo' : '';
+      if (action) trackReview(action, topic.id, target.closest('.story-itinerary') ? 'itinerary' :
+        target.closest('.story-more') ? 'additional' : 'lead');
+    }
     if (!link) return;
+    if (link.matches('#guest-stories .story-topics a, #guest-stories .story-back')) {
+      trackReview('filter',link.hash === '#guest-stories' ? 'all' : link.hash.slice(1),'topic_link');
+    }
     var method = contactMethod(link);
     if (!method) {
       trackStoryTourLink(link);
@@ -161,6 +190,9 @@
       total_price_usd: undefined,
       price_per_person_usd: undefined
     };
+    const style = document.getElementById('review-trip-style')?.value;
+    payload.travel_style = styles.includes(style) ? style : undefined;
+    if (payload.travel_style) trackReview('contact_click',style,method);
     var selection = selectionFor(link, location);
     if (selection) {
       Object.keys(selection).forEach(function (key) { payload[key] = selection[key]; });

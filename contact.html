@@ -675,14 +675,15 @@ footer.site{
 
 <link rel="stylesheet" href="/assets/subpages.css" />
 <noscript><style>.menu-toggle,.sticky-buy{display:none!important}</style></noscript>
-<script src="/assets/contact-tracking.js?v=20261207b" defer></script>
+<script src="/assets/contact-tracking.js?v=20261207premium" defer></script>
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
 <script src="/assets/google-reviews.js?v=20261011-mobile" defer></script>
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
 <link rel="stylesheet" href="/assets/whatsapp-actions.css?v=20261119-whatsapp" />
 <link rel="stylesheet" href="/assets/home-style.css?v=20261207unify" />
 <link rel="stylesheet" href="/assets/tour-inquiry.css?v=20261207p1" />
-<script src="/assets/tour-inquiry.js?v=20261207p1" defer></script>
+<link rel="stylesheet" href="/assets/review-trip.css?v=20261207premium" />
+<script src="/assets/tour-inquiry.js?v=20261207premium" defer></script>
 <link rel="stylesheet" href="/assets/tour-photos.css?v=20261207a" />
 <link rel="stylesheet" href="/assets/back-to-top.css">
 <script defer src="/assets/back-to-top.js"></script>
@@ -747,6 +748,14 @@ footer.site{
       <div id="group-quotes"></div>
       <div id="tour-preferences" tabindex="-1" hidden>
   <div class="preference-heading">Personalize your tour <span>Optional</span></div>
+    <div id="review-trip" hidden>
+      <label for="review-trip-style">Your travel style
+        <select id="review-trip-style" aria-describedby="review-trip-hint" autocomplete="off">
+          <option value="">No preference</option>
+        </select>
+      </label>
+      <p id="review-trip-hint" aria-live="polite"></p>
+    </div>
   <div class="preference-grid contact-trip">
     <label>Tour length<select id="contact-hours"><option value="">Flexible</option><option value="4">4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option></select></label>
     <label>Group size<select id="contact-party"><option value="">To be decided</option><option value="1">1 guest</option><option value="2">2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option><option value="7">7+ guests</option></select></label>

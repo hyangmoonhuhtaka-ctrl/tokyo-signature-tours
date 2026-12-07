@@ -3,18 +3,82 @@
   const root = document.getElementById('guest-stories');
   if (!root) return;
   const topics = [...root.querySelectorAll('.story-topics a')];
-  function highlight() {
-    const article = document.getElementById(location.hash.slice(1))?.closest('#guest-stories article');
-    const active = topics.find(a => a.hash === '#' + article?.id) || topics[0];
-    topics.forEach(a => {
-      if (a === active) a.setAttribute('aria-current','location');
+  const cards = [...root.querySelectorAll('article.story')];
+  const chooser = root.querySelector('.style-switch select');
+  const status = root.querySelector('.story-status');
+  const bar = root.querySelector('.style-bar');
+  const heading = root.querySelector('.stories-header');
+  const all = root.id;
+  const byLink = () => document.getElementById(location.hash.slice(1));
+  const syncHeader = () => {
+    const height = document.getElementById('tst-header')?.getBoundingClientRect().height || 64;
+    root.style.setProperty('--header-height', Math.ceil(height) + 'px');
+    root.style.setProperty('--filters-height', Math.ceil(bar.offsetHeight) + 'px');
+  };
+  function applyFilter(scroll) {
+    const anchor = byLink();
+    const article = anchor?.closest('#guest-stories article');
+    const id = article?.id || all;
+    const matched = topics.find(a => a.hash === '#' + id) || topics[0];
+    for (const a of topics) {
+      if (a === matched) a.setAttribute('aria-current','true');
       else a.removeAttribute('aria-current');
-    });
+    }
+    for (const card of cards) card.hidden = !!article && card !== article;
+    chooser.value = id;
+    status.textContent = article ? 'Showing ' + matched.textContent + ' stories' : 'Showing all travel styles';
+    syncHeader();
+    if (scroll && anchor && (anchor === root || article)) {
+      (anchor === root ? heading : anchor).scrollIntoView({block:'start',behavior:'instant'});
+    }
   }
-  window.addEventListener('hashchange',highlight);
-  highlight();
+  function choose(id) {
+    history.pushState(null,'','#' + id);
+    applyFilter(true);
+  }
+  for (const link of topics) chooser.add(new Option(link.textContent.trim(),link.hash.slice(1)));
+  chooser.parentElement.hidden = false;
+  root.classList.add('filters-ready');
+  chooser.addEventListener('change', () => choose(chooser.value));
+  root.addEventListener('click', e => {
+    const link = e.target.closest('.story-topics a, .story-back, .route-shortcut');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    const id = link.hash.slice(1);
+    if (link.matches('.route-shortcut')) {
+      const route = document.getElementById(id);
+      route.setAttribute('tabindex','-1');
+      route.focus({preventScroll:true});
+      route.scrollIntoView({block:'start',behavior:'instant'});
+    } else {
+      choose(id);
+      if (link.matches('.story-back')) {
+        const active = chooser.offsetWidth ? chooser : topics[0];
+        active.focus({preventScroll:true});
+      }
+    }
+  });
+  // Preserve a chosen topic when moving to the archive or journal below it.
+  window.addEventListener('hashchange', () => {
+    if (!location.hash || root.contains(byLink())) applyFilter(true);
+  });
+  window.addEventListener('resize',syncHeader,{passive:true});
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(syncHeader);
+    observer.observe(bar);
+    observer.observe(document.getElementById('tst-header'));
+  }
+  applyFilter(true);
   // A reference follows one review, even if a different guest is featured later.
+  const additionalGuides = new Map([
+    ['guest-6d2b525f-abf7685a', 'Apy'],
+    ['guest-31e2fef4-b0febffd', 'Mai']
+  ]);
   function attachReferences() {
+    for (const context of root.querySelectorAll('[data-context-for]')) {
+      const lead = context.previousElementSibling;
+      context.hidden = !lead || lead.hidden || lead.id !== context.dataset.contextFor;
+    }
     for (const review of root.querySelectorAll('.story-review[id]:not([hidden])')) {
       const details = review.querySelector('.story-details');
       if (!details || review.querySelector('.story-reference')) continue;
@@ -43,6 +107,14 @@
       });
       link.setAttribute('aria-live','polite');
       details.after(link);
+      const name = additionalGuides.get(review.id);
+      if (name) {
+        const guide = document.createElement('a');
+        guide.className = 'guide-link related-guide';
+        guide.href = '/private-tokyo-tour-guide.html#guide-' + name.toLowerCase();
+        guide.textContent = 'Meet ' + name;
+        link.after(guide);
+      }
     }
   }
   attachReferences();
@@ -55,6 +127,7 @@
   let photos = [];
   const frame = dialog.querySelector('.viewer-frame');
   const position = dialog.querySelector('.viewer-nav span');
+  const caption = dialog.querySelector('.viewer-caption');
   let current = 0, start;
   function show(index) {
     if (!photos.length) return;
@@ -62,12 +135,13 @@
     const photo = photos[current];
     const image = new Image();
     image.alt = photo.querySelector('img').alt;
+    caption.textContent = photo.querySelector(':scope > span:not([aria-hidden])')?.firstChild?.textContent?.trim() || image.alt;
     image.referrerPolicy = 'no-referrer';
     image.src = photo.href;
     frame.replaceChildren(image);
     position.textContent = (current + 1) + ' / ' + photos.length;
   }
-  root.querySelectorAll('.story-photo, .guest-photo').forEach(link => {
+  document.querySelectorAll('#guest-stories .story-photo, #guest-stories .guest-photo, #guest-gallery .journal-photo').forEach(link => {
     const rail = link.closest('.guest-media-rail');
     if (rail) {
       const thumbnail = link.querySelector('img');
@@ -82,7 +156,13 @@
     link.addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button) return;
       e.preventDefault();
-      photos = rail ? [...rail.querySelectorAll('.guest-photo')] : [...root.querySelectorAll('.story-photo')];
+      const gallery = link.closest('#guest-gallery');
+      if (gallery) {
+        const play = gallery.querySelector('[data-play]');
+        if (play?.textContent === 'Pause photos') play.click();
+      }
+      photos = rail ? [...rail.querySelectorAll('.guest-photo')] : gallery ?
+        [...gallery.querySelectorAll('.journal-photo')] : [...root.querySelectorAll('article:not([hidden]) .story-photo')];
       title.textContent = rail ? 'Photos from this Google review' : 'Tokyo Signature Tours';
       dialog.setAttribute('aria-label', title.textContent);
       dialog.querySelector('.viewer-nav').hidden = photos.length < 2;

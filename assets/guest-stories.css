@@ -129,3 +129,141 @@ body:has(#story-viewer[open]) { overflow:hidden }
   #guest-stories .story-reference { margin-left:10px; padding:0 1px }
   #guest-stories .story-topics a { font-size:14px }
 }
+
+/* Travel journal. Keep the existing TST site header and archive pagination. */
+#main { --journal-wine:#902348; --ink:#232431; --journal-serif:Georgia,"Times New Roman","Noto Serif",serif }
+#main [data-review-overview-only][hidden] { display:none!important }
+#main .reviews-intro { padding-block:22px 28px }
+#main .reviews-spread:has(.reviews-cover:not([hidden])) { display:grid; grid-template-columns:1fr 1.04fr; align-items:center; gap:clamp(22px,4vw,60px) }
+#main .reviews-spread .section-head { margin:0; text-align:left; min-width:0 }
+#main .reviews-kicker, #guest-stories .route-caption { color:var(--journal-wine); font:700 12px/1.55 var(--sans); letter-spacing:.135em; text-transform:uppercase }
+#main .reviews-kicker { display:flex; flex-wrap:wrap; align-items:center; column-gap:8px }
+#main .reviews-intro h1 { font:400 clamp(38px,4.6vw,61px)/1.025 var(--journal-serif); color:var(--ink); letter-spacing:-.04em; margin:14px 0 17px; text-wrap:balance }
+#main .reviews-intro h1 em { display:block; font-weight:400; color:var(--journal-wine) }
+#main .reviews-intro .section-lead { display:block; font:400 17px/1.6 var(--sans); color:#414856; max-width:46ch; margin:0 }
+#main .reviews-intro .hero-trust { margin:16px 0 0; color:#2e2d38; font-size:16px }
+#main .reviews-intro .hero-trust-stars { color:#946019; letter-spacing:.035em }
+#main .reviews-intro .review-rating-checked { font-size:14px; color:#535867; margin:4px 0 0 }
+#main .reviews-cover { margin:0; position:relative; overflow:hidden; border-radius:20px; background:#f1e0de; min-height:330px; max-height:455px; width:100%; aspect-ratio:1.27 }
+#main .reviews-cover img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:65% 40% }
+#main .review-jumps { display:flex; gap:4px 20px; align-items:center; flex-wrap:wrap; margin-top:18px }
+#main .review-jumps a, #main .journal-layout a, #guest-stories .guide-link, #guest-stories .route-shortcut { display:inline-flex; align-items:center; gap:8px; min-height:44px; font:650 16px/1.4 var(--sans); color:var(--journal-wine); text-decoration:underline; text-underline-offset:4px; text-decoration-color:#ba8698 }
+#main .review-jumps a:first-child { text-decoration:none; border-radius:30px; background:#912349; color:white; padding:11px 21px; min-height:46px }
+#main .review-jumps a:first-child:hover { background:#701938 }
+#main .guest-journal { padding-block:12px 36px }
+#main .journal-layout { background:#f5e7e5; display:grid; grid-template-columns:minmax(235px,32%) 1fr; gap:clamp(22px,4vw,48px); align-items:center; padding:24px 36px 24px 24px; border-radius:22px; color:var(--ink) }
+#main .journal-layout figure { margin:0 }
+#main .journal-layout img { display:block; width:100%; height:auto; aspect-ratio:1.1; object-fit:cover; border-radius:13px }
+#main .journal-layout figcaption { font:400 13px/1.5 var(--sans); color:#5d5359; margin-top:7px }
+#main .journal-layout h2, #main #guest-stories h2, #main #guide-reviews-title, #main #guest-gallery-title, #main #review-planning-title { font:400 clamp(30px,3.2vw,40px)/1.14 var(--journal-serif); letter-spacing:-.03em; color:var(--ink); margin:0 }
+#main #guest-story-title, #main #guide-reviews-title, #main #review-planning-title { margin:8px 0 14px; scroll-margin-top:135px }
+#main .journal-layout p { line-height:1.65 }
+#main .journal-source { font-size:15px; font-weight:600 }
+#main .journal-layout a { margin-right:18px }
+#main a.journal-photo { display:block; color:#3e4553; text-decoration:none; cursor:zoom-in; padding:4px; border-radius:16px }
+#main .journal-photo > span { display:flex; align-items:center; justify-content:space-between; font:500 16px/1.5 var(--sans); margin:8px 3px 0 }
+#main .journal-photo > span span { color:var(--journal-wine); font-size:20px }
+#main .journal-photo:focus-visible { outline-offset:-3px }
+#main #guest-stories { padding-top:14px; --wine:var(--journal-wine); --header-height:65px; --filters-height:68px; scroll-margin-top:var(--header-height) }
+#guest-stories .stories-header { margin:0; scroll-margin-top:calc(var(--header-height) + 12px) }
+#guest-stories .style-bar { position:sticky; z-index:15; top:calc(var(--header-height) - 1px); background:rgba(255,247,250,.98); margin-inline:-6px; padding:15px 6px 12px; border-bottom:1px solid #e9dbe1 }
+#guest-stories .story-topics { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; justify-content:space-between }
+#guest-stories .story-topics a { padding:8px 13px; font-size:16px; min-height:45px; flex:1 0 auto }
+#guest-stories .story-status { position:absolute; clip-path:inset(50%); height:1px; width:1px; overflow:hidden; white-space:nowrap }
+#guest-stories .style-switch { display:none }
+#guest-stories .story-policy { font-size:16px; margin:14px 0 23px; line-height:1.55 }
+#guest-stories :is(.story,.story-itinerary,.story-review,summary) { scroll-margin-top:calc(var(--header-height) + var(--filters-height) + 14px) }
+#guest-stories .story { row-gap:24px; border-radius:21px; padding:clamp(16px,2vw,27px); box-shadow:0 8px 22px #4a162405; align-items:center }
+#guest-stories .story-more { align-items:start }
+#guest-stories .story-copy { padding:0; align-self:center }
+#guest-stories .story h3 { font:400 clamp(28px,3vw,37px)/1.13 var(--journal-serif); color:var(--ink); margin-block:7px 17px; letter-spacing:-.026em }
+#guest-stories .story-quote { letter-spacing:-.005em; color:#31333e }
+#guest-stories .story-author { font-size:16px }
+#guest-stories :is(.story-date,summary,.story-reference,.story-plan,.story-back), #guest-stories .stories-header a, #guest-stories .story-details a { font-size:16px }
+#guest-stories .story-reference { padding-inline:2px }
+#guest-stories .story-plan { min-height:48px }
+#guest-stories .guest-context { padding:11px 0 7px }
+#guest-stories .story-copy:has(.story-review[hidden]) .guest-context { display:none }
+#guest-stories .story-note { font-size:16px; margin:0; line-height:1.55 }
+#guest-stories .story-actions { justify-content:flex-start; gap:6px 19px }
+#guest-stories .story-itinerary { grid-column:1/-1; border-radius:15px; background:#fdf3f5; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px 28px; padding:22px 24px }
+#guest-stories .story-itinerary h4 { font:400 26px/1.18 var(--journal-serif); letter-spacing:-.018em; margin:5px 0 9px; color:var(--ink) }
+#guest-stories .story-itinerary p { margin:0; color:#3d414e; line-height:1.58; font-size:16px }
+#guest-stories .story-itinerary .route-tip { margin-top:8px; color:#67364a }
+#guest-stories .route-choices { display:flex; flex-direction:column; align-items:center; gap:6px; min-width:190px }
+#story-viewer img { height:calc(90vh - 200px); height:calc(90dvh - 200px) }
+#story-viewer .viewer-caption { font:400 16px/1.4 var(--sans); text-align:center; padding:0 0 6px; max-height:4.6em; overflow:auto; overflow-wrap:anywhere }
+#main #guest-gallery .tst-photos-rail img { object-position:50% 45% }
+@media (max-width:1060px) {
+  #guest-stories .story-topics { display:grid; grid-template-columns:repeat(4,1fr) }
+  #guest-stories .story-topics a { flex:none; padding:7px 6px }
+  #guest-stories .story-topics a:last-child { grid-column:span 2 }
+  #guest-stories .style-bar { position:static }
+  #guest-stories.filters-ready .style-bar { position:sticky; padding-block:9px }
+  #guest-stories.filters-ready .story-topics { display:none }
+  #guest-stories.filters-ready .style-switch { display:flex; justify-content:space-between; align-items:center; gap:9px; font:650 16px/1.4 var(--sans); color:#3c3341 }
+  #guest-stories .style-switch select { padding:9px 11px; font:600 16px/1.3 var(--sans); color:var(--wine); background:#fff; border:1px solid #b8879b; width:min(66%,320px); min-height:46px; border-radius:12px }
+  #guest-stories .story-itinerary { grid-template-columns:1fr; padding:20px }
+  #guest-stories .route-choices { flex-flow:row wrap; justify-content:space-between }
+  #main .reviews-cover { height:100%; aspect-ratio:auto; max-height:430px }
+}
+@media(max-width:719px) {
+  #main .reviews-intro { padding-block:12px 15px }
+  #main .reviews-spread:has(.reviews-cover:not([hidden])) { display:flex; flex-direction:column; align-items:stretch; gap:0 }
+  #main .reviews-spread:has(.reviews-cover:not([hidden])) .section-head { display:contents }
+  #main .reviews-kicker { font-size:11px; letter-spacing:.095em; gap:6px }
+  #main .reviews-intro h1 { font-size:clamp(35px,9.9vw,47px); line-height:1.06; margin:9px 0 12px; text-wrap:pretty }
+  #main .reviews-intro h1 em { display:inline }
+  #main .reviews-cover { order:0; width:100%; margin:1px 0 12px; min-height:0; height:auto; aspect-ratio:1.9; max-height:335px; border-radius:15px }
+  #main .reviews-cover img { object-position:50% 39% }
+  #main .reviews-intro :is(.section-lead,.hero-trust,.review-rating-checked,.review-jumps) { order:1 }
+  #main .reviews-intro .section-lead { font-size:16px; max-width:none; line-height:1.48 }
+  #main .reviews-intro .hero-trust { font-size:15px; margin-top:12px; gap:5px }
+  #main .reviews-intro .hero-trust-stars { font-size:14px }
+  #main .review-jumps { gap:2px 14px; margin-top:13px }
+  #main .review-jumps a { font-size:15px; gap:6px }
+  #main .review-jumps a:first-child { padding:9px 15px }
+  #main #guest-stories { padding-top:8px }
+  #guest-stories .story { padding:14px; row-gap:15px }
+  #guest-stories .story-copy { padding-inline:3px }
+  #guest-stories .story-more { padding:0 3px }
+  #guest-stories .story h3 { font-size:28px; margin:6px 0 13px }
+  #guest-stories .story-itinerary { padding:17px 15px 10px }
+  #guest-stories .story-itinerary h4 { font-size:24px }
+  #guest-stories .route-choices { flex-direction:column; gap:2px }
+  #guest-stories .story-plan { font-size:16px; width:100%; padding:10px 12px }
+  #guest-stories .story-actions { gap:1px; justify-content:center }
+  #guest-stories .story-policy { font-size:15px; margin:10px 0 18px }
+  #guest-stories .story-topics { grid-template-columns:1fr 1fr }
+  #guest-stories .story-topics a:last-child { grid-column:auto }
+  #guest-stories .story-topics a:first-child { grid-column:1/-1 }
+  #main .guest-journal { padding:6px 0 24px }
+  #main .journal-layout { display:block; padding:14px 16px; border-radius:18px }
+  #main .journal-layout img { aspect-ratio:1.95 }
+  #main .journal-layout figcaption { margin:5px 0 14px }
+  #main .journal-layout a { margin-right:12px }
+  #main .journal-layout p { font-size:16px }
+  #main #guest-gallery .tst-photos-head h2 { margin-bottom:6px }
+}
+@media(max-width:370px) {
+  #main .reviews-intro .hero-trust { font-size:14px }
+  #main .reviews-intro .hero-trust .google-g-badge { display:none }
+  #guest-stories .story-reference { font-size:15px; margin-left:9px }
+  #guest-stories .style-switch { flex-wrap:wrap }
+  #guest-stories .style-switch select { width:100% }
+  #guest-stories .style-switch > span { display:none }
+  #main .review-jumps { gap:2px 12px }
+  #main .review-jumps a:first-child { padding-inline:11px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes journal-appear { from { opacity:.65; transform:translateY(4px) } to { opacity:1; transform:none } }
+  #guest-stories .story:target, #main .reviews-cover { animation:journal-appear .32s ease-out }
+  #main .journal-photo img { transition:filter .25s }
+  #main .journal-photo:hover img { filter:brightness(.93) }
+}
+@media print {
+  #guest-stories.filters-ready .style-bar,#guest-stories .story-actions,#guest-stories .route-choices,.review-jumps { display:none!important }
+}
+
+#guest-stories .related-guide { display:flex; width:fit-content }
+#guest-stories .guest-context[hidden] { display:none }

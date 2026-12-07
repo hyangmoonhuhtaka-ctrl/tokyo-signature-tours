@@ -12,7 +12,8 @@ if (new Set(args).size !== args.length || args.some(a => !['--preview','--legacy
 const production = 'https://tokyosignaturetours.com';
 const worker = 'https://tst-google-reviews.wild-glade-c11e.workers.dev';
 const site = args.includes('--preview') ? worker : production;
-const slotsPerTopic = args.includes('--legacy-six') ? 1 : 3;
+const legacy = args.includes('--legacy-six');
+const slotsPerTopic = legacy ? 1 : 3;
 const topics = ['families', 'seniors', 'first-visit', 'multi-day', 'food', 'work-and-family'];
 const count = (html, re) => html.match(re)?.length || 0;
 function check(ok, label) {
@@ -43,6 +44,13 @@ try {
 const first = overview.value || '', second = archive.value || '';
 const nav = first.match(/<nav\b[^>]*class="story-topics"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
 const stories = first.match(/<article class="story" [^>]*>[\s\S]*?<\/article>/g) || [];
+if (!legacy) {
+  const intro = first.match(/<section class="first reviews-intro"[\s\S]*?<\/section>/)?.[0] || '';
+  check(count(first, /<h1\b/g) === 1 && intro.includes('id="section-1-title"') &&
+    intro.includes('class="reviews-cover"') && intro.includes('href="#guest-stories"') &&
+    intro.includes('href="#guest-story-title"') && first.includes('id="guest-story-title"') &&
+    nav.includes('href="#guest-stories"'), 'Review cover, guest stories, all styles and journal links');
+}
 let rendered = 0, photos = 0, controls = 0, complete = 0;
 const expected = topics.length * slotsPerTopic;
 const noPhotos = [];
@@ -51,8 +59,17 @@ for (const topic of topics) {
   const matches = stories.filter(s => s.startsWith('<article class="story" id="' + topic + '"'));
   const card = matches[0] || '';
   const slots = [...card.matchAll(/<div\b[^>]*\bclass="story-review"[^>]*>/g)];
+  const direct = topic === 'multi-day' || topic === 'work-and-family';
+  const destination = legacy ? (direct ? '/contact.html' : '/tours.html#booking') :
+    (direct ? '/contact.html?style=' + topic : '/tours.html?style=' + topic + '#booking');
+  const actions = [...card.matchAll(/<a\b[^>]*\bclass="story-plan"[^>]*>/g)];
+  const itinerary = card.indexOf('class="story-itinerary" id="idea-' + topic + '"');
+  const linked = actions.length === (legacy ? 1 : 2) &&
+    actions.every(action => action[0].includes(' href="' + destination + '"'));
   const anchored = nav.includes('href="#' + topic + '"') && card.includes('href="#guest-stories"') &&
-    (card.includes('href="/tours.html#booking"') || card.includes('href="/contact.html"'));
+    linked && (legacy || (actions[0].index > slots[0]?.index && actions[0].index < slots[1]?.index &&
+      card.includes('href="#idea-' + topic + '"') && itinerary > slots[2]?.index &&
+      card.slice(itinerary).includes('class="route-caption"') && actions[1].index > itinerary));
   if (anchored) controls++;
   let ready = 0;
   const counts = [];
