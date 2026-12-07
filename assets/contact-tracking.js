@@ -1,4 +1,4 @@
-/* Consent-gated link interactions. A click is not a submitted inquiry or confirmed booking. */
+/* GA4 contact and guest story events. A click is not a submitted inquiry or confirmed booking. */
 (function (window, document) {
   'use strict';
 
@@ -133,8 +133,7 @@
   }
 
   document.addEventListener('click', function (event) {
-    // Do not queue pre-consent clicks for later replay when analytics is enabled.
-    if (!window.TSTConsent || !window.TSTConsent.isAnalyticsAllowed()) return;
+    if (!window.__tstAnalyticsActive || !event.isTrusted) return;
     var target = event.target;
     if (target && typeof target.closest !== 'function') target = target.parentElement;
     var link = target && typeof target.closest === 'function' ? target.closest('a[href]') : null;
