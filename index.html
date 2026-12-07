@@ -2142,27 +2142,6 @@
     .hero h1{max-width:none;font-size:1.75rem;line-height:1.15;text-wrap:balance}
     @media(min-width:900px){.hero h1{font-size:2.375rem}}
 
-    /* Use the same sample walks as Tours, without adding a second tap target. */
-    #booking #durationScroll .seg-btn {
-      display:grid; grid-template-columns:clamp(66px, 6.1vw, 82px) minmax(0,1fr);
-      grid-template-rows:auto auto; align-content:center; align-items:center;
-      column-gap:12px; padding:10px 12px 10px 10px;
-    }
-    #durationScroll .seg-photo {
-      grid-area:1/1/3/2; display:block; width:100%; height:auto;
-      aspect-ratio:9/10; object-fit:cover; border-radius:11px;
-    }
-    #durationScroll [data-duration="4"] .seg-photo { object-position:50% 37% }
-    #durationScroll .seg-top { align-self:end }
-    #durationScroll .seg-desc { align-self:start }
-    #booking #durationScroll .seg-tag { white-space:normal; text-transform:none }
-    @media(max-width:899px) {
-      #booking #durationScroll .seg-btn { grid-template-columns:74px minmax(0,1fr); gap:0 11px; padding:8px 11px 8px 8px }
-    }
-    @media(max-width:359px) {
-      #booking #durationScroll .seg-btn { grid-template-columns:58px minmax(0,1fr); gap:0 8px; padding:7px 8px 7px 7px }
-      #booking #durationScroll .seg-tag { padding-inline:6px }
-    }
 </style>
 <noscript><style>.seg-btn,.guest-grid,.step,.duration-wrap,.swipe-hint,.menu-toggle,.slider-btn{display:none!important}</style></noscript>
 <link rel="stylesheet" href="/assets/faq-search.css" />
@@ -2180,6 +2159,8 @@
 <script defer src="/assets/tour-photos.js?v=20261207a"></script>
 <link rel="stylesheet" href="/assets/back-to-top.css">
 <script defer src="/assets/back-to-top.js"></script>
+<link rel="stylesheet" href="/assets/booking-panel.css?v=20261207c">
+<script defer src="/assets/booking-panel.js?v=20261207c"></script>
 </head>
 
 <body id="tst-page-top" tabindex="-1">
@@ -2416,131 +2397,88 @@
 
     <section id="tours" aria-labelledby="tours-title">
       <div class="container">
-        <h2 id="tours-title">Customized Private Tokyo Tour Experiences</h2>
-        <noscript><p class="no-script-note">View all group prices below, then contact us with your preferred duration, group size and date.</p></noscript>
-
-        <div class="booking-shell" id="booking" tabindex="-1" aria-label="Tour booking module">
-          <div class="booking-head">
-            <p class="booking-kicker">Private Tour Pricing</p>
-           <h3 class="booking-title">Choose Your Tour Length &amp; See Your Price</h3>
-<p class="booking-sub">
-  Choose your tour length and group size. Add your preferred date and interests if you like. No payment is required to inquire.
-</p>
-          </div>
-
-          <div class="booking-body">
-            <div class="step">
-              <div class="step-left">
-                <div class="step-label">Step 1</div>
-                <div class="step-hint">Select tour length</div>
-              </div>
-            </div>
-
-            <div class="duration-wrap">
+        <div class="booking-shell tst-plan" id="booking" tabindex="-1" aria-labelledby="tours-title">
+  <div class="plan-intro">
+    <span class="plan-kicker">Private Tour Pricing</span>
+    <h2 class="booking-title" id="tours-title">Plan Your Private Tokyo Tour</h2>
+    <p class="booking-sub">Choose your tour length and group size to see your estimated total in USD. No payment is required to inquire.</p>
+  </div>
+  <div class="plan-content">
+    <noscript><p>View all group prices below, then send us your preferred date, group size and tour length.</p></noscript>
+    <div class="step"><span class="step-label">Step 1</span><span class="step-hint">Select Your Tour Length</span></div>
+    <div class="duration-wrap">
               <p id="inquiry-rate-label">Example totals for 2 guests (USD)</p>
           <div class="seg-scroll" id="durationScroll" role="group" aria-describedby="inquiry-rate-label" aria-label="Tour length selector">
                 <div class="seg">
                   <button class="seg-btn" type="button" data-duration="4" aria-pressed="false">
                     <img class="seg-photo" src="/images/tokyo/skytree-riverside-480.webp" width="480" height="720" alt="" loading="lazy" decoding="async" draggable="false">
-                    <div class="seg-top">
-                      <div class="seg-name">4 Hours</div>
-                      <div class="seg-tag">$349</div>
-                    </div>
-                    <div class="seg-desc">A shorter introduction to two or three nearby areas.</div>
+                    <span class="seg-top">
+                      <span class="seg-name">4 Hours</span>
+                      <span class="seg-tag">$349</span>
+                    </span>
+                    <span class="seg-desc">A shorter introduction to two or three nearby areas.</span>
                   </button>
 
                   <button class="seg-btn" type="button" data-duration="6" aria-pressed="false">
                     <img class="seg-photo" src="/images/tokyo/meiji-shrine-approach-480.webp" width="480" height="640" alt="" loading="lazy" decoding="async" draggable="false">
-                    <div class="seg-top">
-                      <div class="seg-name">6 Hours</div>
-                      <div class="seg-tag">$499</div>
-                    </div>
-                    <div class="seg-desc">Neighborhoods, culture and time for lunch.</div>
+                    <span class="seg-top">
+                      <span class="seg-name">6 Hours</span>
+                      <span class="seg-tag">$499</span>
+                    </span>
+                    <span class="seg-desc">Neighborhoods, culture and time for lunch.</span>
                   </button>
 
                   <button class="seg-btn" type="button" data-duration="8" aria-pressed="false">
                     <img class="seg-photo" src="/images/tokyo/tokyo-market-counter-480.webp" width="480" height="640" alt="" loading="lazy" decoding="async" draggable="false">
-                    <div class="seg-top">
-                      <div class="seg-name">8 Hours</div>
-                      <div class="seg-tag">$599</div>
-                    </div>
-                    <div class="seg-desc">A full day of landmarks and quieter streets.</div>
+                    <span class="seg-top">
+                      <span class="seg-name">8 Hours</span>
+                      <span class="seg-tag">$599</span>
+                    </span>
+                    <span class="seg-desc">A full day of landmarks and quieter streets.</span>
                   </button>
                 </div>
               </div>
             </div>
-
-            <div class="step" style="margin-top:16px;">
-              <div class="step-left">
-                <div class="step-label">Step 2</div>
-                <div class="step-hint">Choose your group size</div>
-              </div>
-            </div>
-
-            <div class="guest-grid" role="group" aria-label="Group size selector">
+    <div class="step"><span class="step-label">Step 2</span><span class="step-hint">Select Your Group Size</span></div>
+    <div class="guest-grid" role="group" aria-label="Group size selector">
               <button class="guest-btn" type="button" data-guests="1" aria-pressed="false">
-                <div class="guest-num">1</div><div class="guest-lbl">Guest</div>
+                <span class="guest-num">1</span><span class="guest-lbl">Guest</span>
               </button>
               <button class="guest-btn" type="button" data-guests="2" aria-pressed="false">
-                <div class="guest-num">2</div><div class="guest-lbl">Guests</div>
+                <span class="guest-num">2</span><span class="guest-lbl">Guests</span>
               </button>
               <button class="guest-btn" type="button" data-guests="3" aria-pressed="false">
-                <div class="guest-num">3</div><div class="guest-lbl">Guests</div>
+                <span class="guest-num">3</span><span class="guest-lbl">Guests</span>
               </button>
               <button class="guest-btn" type="button" data-guests="4" aria-pressed="false">
-                <div class="guest-num">4</div><div class="guest-lbl">Guests</div>
+                <span class="guest-num">4</span><span class="guest-lbl">Guests</span>
               </button>
               <button class="guest-btn" type="button" data-guests="5" aria-pressed="false">
-                <div class="guest-num">5</div><div class="guest-lbl">Guests</div>
+                <span class="guest-num">5</span><span class="guest-lbl">Guests</span>
               </button>
               <button class="guest-btn" type="button" data-guests="6" aria-pressed="false">
-                <div class="guest-num">6</div><div class="guest-lbl">Guests</div>
+                <span class="guest-num">6</span><span class="guest-lbl">Guests</span>
               </button>
             </div>
-
-            <div class="group-pricing-links">
-              <a href="/contact.html#group-quotes">Quote for 7+ guests</a>
-              <a href="/faq.html#faq-families-children">Child pricing by age</a>
-            </div>
-<div class="mini-includes" aria-label="Booking summary and inclusions">
-              <div class="mini-row">
-                <div class="mini-ic" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 11 11A11.01 11.01 0 0 0 12 1Zm1 11.41 3.29 3.3-1.42 1.41L11 13V6h2Z"/></svg>
-                </div>
-                <div class="mini-txt" role="status" aria-atomic="true">
-              <p class="mini-title" id="summaryHeading">Example price</p>
-                  <p class="mini-sub" id="summaryLine">4 Hours • 2 guests</p>
-                  <p class="summary-price" id="summaryPrice">USD 349 total</p>
-                  <p class="summary-total" id="summaryTotal">USD 174.50/person</p>
-                </div>
-              </div>
-
-              <div class="mini-row">
-                <div class="mini-ic" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M12 2 1 7l11 5 9-4.09V17h2V7Zm-7 9.27V17a2 2 0 0 0 1.11 1.79l5 2.5a2 2 0 0 0 1.78 0l5-2.5A2 2 0 0 0 20 17v-5.73l-8 3.64Z"/></svg>
-                </div>
-                <div class="mini-txt">
-                  <p class="mini-title">What you get</p>
-                  <p class="mini-sub">Private bilingual guide, itinerary planning, local navigation, and flexible pacing.</p>
-                </div>
-              </div>
-
-              <div class="mini-row">
-                <div class="mini-ic" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M20 6H4V4h16Zm0 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Zm-2 4H6v2h12Z"/></svg>
-                </div>
-                <div class="mini-txt">
-                  <p class="mini-title">Quick inquiry</p>
-<p class="mini-sub">Send us your preferred tour details by WhatsApp or email. We will confirm availability and next steps.</p>
-</div>
-</div>
-
-<p style="margin:2px 4px 0;color:rgba(91,100,112,.95);font-size:12.5px;line-height:1.7;">
-  Note: Transportation, meals, and admission fees are not included. Day trips such as Hakone, Kamakura, and Nikko may be available by request. Contact us to discuss timing, transportation, guide availability and a suitable route.
-</p>
-
-<div id="tour-preferences" tabindex="-1" hidden>
-  <div class="preference-heading">Personalize your tour <span>Optional</span></div>
+    <div class="plan-help">
+      <a href="/contact.html#group-quotes">Quote for 7+ guests</a>
+      <details class="plan-child">
+        <summary>Child pricing by age</summary>
+        <div class="child-copy">Use each child’s age on the tour date. On standard tours, ages 0–1 are free and don’t count toward the group size. For ages 2–5, tell us their ages so we can confirm any fee and how to count them before you book. Count ages 6 and up as adults. <a href="/faq.html#faq-families-children">Family FAQ</a></div>
+      </details>
+    </div>
+    <div class="mini-row plan-quote" role="status" aria-atomic="true">
+      <div class="plan-choice">
+        <span id="summaryHeading">Example price</span>
+        <span id="summaryLine">4 hours · 2 guests</span>
+      </div>
+      <div class="plan-amount">
+        <span id="summaryPrice">USD 349 total</span>
+        <span id="summaryTotal">USD 174.50/person</span>
+      </div>
+    </div>
+    <div id="tour-preferences" tabindex="-1" hidden>
+  <div class="preference-heading">Personalize Your Tour <span>Optional</span></div>
   <div class="preference-grid">
     <label>Preferred date in Tokyo<input type="date" id="tour-date" aria-describedby="date-note" autocomplete="off"></label>
     <label>Walking pace<select id="tour-pace">
@@ -2563,31 +2501,31 @@
     <textarea id="inquiry-preview" rows="9" aria-label="Your inquiry text" readonly></textarea>
   </details>
 </div>
-<div class="booking-contact-actions" aria-label="Contact options">
-  <a class="booking-contact-btn primary whatsapp-action" id="bookingWhatsappBtn" data-cta-location="booking" data-contact-selection="false" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" target="_blank" rel="noopener">
+    <div class="plan-contact" role="group" aria-label="Contact options">
+  <a class="plan-action whatsapp-action" id="bookingWhatsappBtn" data-cta-location="booking" data-contact-selection="false" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>
     Check Availability on WhatsApp
   </a>
-  <a class="booking-contact-btn secondary" id="bookingEmailBtn" data-cta-location="booking" data-contact-selection="false" href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A">
+  <!--email_off--><a class="plan-action plan-email" id="bookingEmailBtn" data-cta-location="booking" data-contact-selection="false" href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A">
     Check Availability by Email
-  </a>
+  </a><!--email_off-->
 </div>
-<div class="inquiry-tools">
+    <div class="inquiry-tools">
   <button type="button" id="copy-inquiry" hidden>Copy inquiry text</button>
   <button type="button" id="clear-inquiry" hidden>Clear choices</button>
   <span id="inquiry-status" role="status"></span>
 </div>
-            </div>
-          </div>
-        </div>
-
-        <details class="all-prices" id="tour-options">
-          <summary>View all group prices (USD)</summary>
-          <div class="price-table-wrap">
-            <table class="price-table">
-              <caption>Private Tokyo tours · estimated total per group in USD</caption>
-              <thead><tr><th scope="col">Group size</th><th scope="col">4 hours</th><th scope="col">6 hours</th><th scope="col">8 hours</th></tr></thead>
-              <tbody>
+    <div class="plan-facts">
+      <div><h3>What’s Included</h3><p>A private English- and Japanese-speaking guide, a customized itinerary and a pace tailored to your group.</p></div>
+      <div><h3>Additional Costs</h3><p>Transportation, meals, drinks and admission tickets are extra. Tips are optional.</p></div>
+    </div>
+    <details class="all-prices plan-rates" id="tour-options">
+      <summary id="group-prices-title">View All Group Prices (USD)</summary>
+      <div class="plan-table">
+        <table aria-describedby="group-prices-note">
+          <caption>Private Tokyo tours · estimated total per group in USD</caption>
+          <thead><tr><th scope="col">Group size</th><th scope="col">4 hours</th><th scope="col">6 hours</th><th scope="col">8 hours</th></tr></thead>
+          <tbody>
                 <tr><th scope="row">1 guest</th><td data-price-duration="4" data-price-guests="1" data-price-total="269">$269</td><td data-price-duration="6" data-price-guests="1" data-price-total="399">$399</td><td data-price-duration="8" data-price-guests="1" data-price-total="499">$499</td></tr>
                 <tr><th scope="row">2 guests</th><td data-price-duration="4" data-price-guests="2" data-price-total="349">$349</td><td data-price-duration="6" data-price-guests="2" data-price-total="499">$499</td><td data-price-duration="8" data-price-guests="2" data-price-total="599">$599</td></tr>
                 <tr><th scope="row">3 guests</th><td data-price-duration="4" data-price-guests="3" data-price-total="399">$399</td><td data-price-duration="6" data-price-guests="3" data-price-total="549">$549</td><td data-price-duration="8" data-price-guests="3" data-price-total="649">$649</td></tr>
@@ -2595,10 +2533,13 @@
                 <tr><th scope="row">5 guests</th><td data-price-duration="4" data-price-guests="5" data-price-total="499">$499</td><td data-price-duration="6" data-price-guests="5" data-price-total="659">$659</td><td data-price-duration="8" data-price-guests="5" data-price-total="749">$749</td></tr>
                 <tr><th scope="row">6 guests</th><td data-price-duration="4" data-price-guests="6" data-price-total="549">$549</td><td data-price-duration="6" data-price-guests="6" data-price-total="709">$709</td><td data-price-duration="8" data-price-guests="6" data-price-total="799">$799</td></tr>
               </tbody>
-            </table>
-          </div>
-          <p>Prices are for your entire private group. Meals, drinks, transportation and admission tickets are extra; tips are optional. Confirm availability and the final price before payment.</p>
-        </details>
+        </table>
+      </div>
+      <p id="group-prices-note">Prices are billed in USD for your entire group. Per-person estimates are rounded to the nearest cent. We’ll confirm availability and the final total before sending a secure payment link.</p>
+      <p>For groups of seven or more, or day trips to Hakone, Kamakura, Nikko or Mt. Fuji, please <a href="/contact.html">request a separate quote</a>. See our <a href="/faq.html">booking FAQ</a> and <a href="/terms.html">cancellation policy</a>.</p>
+    </details>
+  </div>
+</div>
 
         <aside class="sample-teaser" aria-labelledby="sample-teaser-title">
           <div>
@@ -2851,7 +2792,7 @@
 
     <section id="contact" aria-labelledby="contact-title">
       <div class="container">
-        <h2 id="contact-title">Plan Your Private Tokyo Tour</h2>
+        <h2 id="contact-title">How to Book Your Tour</h2>
         <p>Start with your date, group size, hotel and interests. Your private English-speaking guide and itinerary will be arranged around your trip.</p>
         <p><strong><a href="/contact.html#booking-steps" style="text-decoration:underline;text-underline-offset:3px;">How booking works</a></strong></p>
         <ol style="padding-left:20px;margin-top:6px;margin-bottom:14px;font-size:14px;">

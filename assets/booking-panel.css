@@ -1,0 +1,151 @@
+/* One booking panel for Home and Tours. Keep the shared inquiry and tracking hooks. */
+#booking.tst-plan {
+  --ink:#181e29; --copy:#485262; --wine:#91264d; --rose:#fff4f8; --rule:#e9dfe3;
+  --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --inset:clamp(14px,2.1vw,25px);
+  margin:0 auto; padding:0; width:100%; max-width:1040px;
+  border:1px solid var(--rule); border-radius:22px; overflow:hidden;
+  background:#fff; color:var(--ink); text-align:left; font:400 16px/1.55 var(--ui);
+  box-shadow:0 12px 34px rgba(50,24,37,.065); scroll-margin-top:86px;
+}
+#booking *, #booking { box-sizing:border-box }
+#booking .plan-intro { padding:22px var(--inset) 19px; background:linear-gradient(170deg,#fff 0%,#fff6f9 100%); border-bottom:1px solid var(--rule) }
+#booking .plan-kicker, #booking .step-label {
+  display:inline-flex; align-items:center; width:fit-content; flex:none; margin:0;
+  border-radius:99px; color:var(--wine); background:var(--rose); padding:5px 11px;
+  font:700 12px/1.45 var(--ui); letter-spacing:.13em; text-transform:uppercase;
+}
+#booking .plan-kicker { border:1px solid #f1d0dd; font-weight:650; letter-spacing:.15em }
+#booking h2.booking-title {
+  margin:9px 0 6px; color:var(--ink); font:750 27px/1.2 var(--ui);
+  letter-spacing:-.02em; text-wrap:balance; text-transform:none;
+}
+#booking p.booking-sub { margin:0; color:var(--copy); font:400 16px/1.55 var(--ui); letter-spacing:normal }
+#booking .plan-content { padding:20px var(--inset) 12px }
+#booking .step { display:flex; gap:10px; align-items:center; justify-content:flex-start; margin:0; padding:0 }
+#booking .step-hint { font:650 19px/1.32 var(--ui); color:var(--ink); letter-spacing:normal }
+#booking .duration-wrap { margin:0 0 22px; padding:0; min-width:0 }
+#booking #inquiry-rate-label { margin:7px 0 9px; color:var(--copy); font:400 15px/1.45 var(--ui) }
+#booking #durationScroll { display:block; margin:0; padding:0; overflow:visible }
+#booking .seg { margin:0; padding:0; width:100%; gap:12px; align-items:stretch }
+#booking .seg-btn, #booking .guest-btn {
+  appearance:none; text-transform:none; letter-spacing:normal; cursor:pointer;
+  background:white; color:var(--ink); border:1px solid #dedde2;
+  border-radius:16px; box-shadow:0 2px 6px rgba(30,30,42,.03); margin:0;
+  transition:border-color .15s,background-color .15s; transform:none;
+}
+#booking #durationScroll .seg-btn {
+  display:grid; grid-template-columns:clamp(66px,6vw,82px) minmax(0,1fr);
+  grid-template-rows:auto auto; align-content:center; align-items:center;
+  gap:0 11px; padding:10px; text-align:left; white-space:normal; height:auto;
+}
+#booking .seg-photo { grid-area:1/1/3/2; display:block; width:100%; height:auto; aspect-ratio:9/10; object-fit:cover; border-radius:10px }
+#booking [data-duration="4"] .seg-photo { object-position:50% 37% }
+#booking [data-duration="6"] .seg-photo { object-position:50% 70% }
+#booking .seg-top { display:flex; align-items:center; justify-content:space-between; align-self:end; margin:0; gap:4px; flex-wrap:wrap }
+#booking .seg-name { color:var(--ink); font:750 17px/1.25 var(--ui); letter-spacing:normal }
+#booking .seg-btn .seg-tag {
+  font:700 16px/1.2 var(--ui); border:1px solid #e4dfe3; color:#262d3b;
+  background:#fff; border-radius:30px; padding:4px 8px; white-space:normal; text-transform:none;
+}
+#booking .seg-desc { display:block; align-self:start; font:400 14px/1.42 var(--ui); margin:5px 0 0; color:var(--copy) }
+#booking .guest-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin:12px 0 0; padding:0; gap:10px }
+#booking .guest-btn { width:100%; min-width:0; min-height:72px; padding:10px 3px; text-align:center; border-radius:14px }
+#booking .guest-num { display:block; font:650 23px/1.1 var(--ui); color:var(--ink) }
+#booking .guest-lbl { display:block; font:600 11px/1.4 var(--ui); color:var(--copy); text-transform:uppercase; letter-spacing:.12em; margin-top:5px }
+#booking :is(.seg-btn,.guest-btn):hover { border-color:#c36a8b }
+#booking :is(.seg-btn,.guest-btn)[aria-pressed=true] { border-color:#aa305c; background:var(--rose); box-shadow:inset 0 0 0 1px #aa305c }
+#booking .seg-btn[aria-pressed=true] .seg-tag { color:#812245; border-color:#ebbed0; background:#fff }
+#booking .plan-help { --help-gap:10px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--help-gap); margin:10px 0 16px; align-items:start }
+#booking :is(.plan-child,.plan-rates) { margin:0; padding:0; border:none; background:none; box-shadow:none; border-radius:0; min-width:0; scroll-margin-top:95px }
+#booking .plan-help > a, #booking .plan-child > summary, #booking .plan-rates > summary {
+  align-items:center; justify-content:center; display:flex; min-height:44px; cursor:pointer;
+  text-align:center; list-style:none; color:var(--wine); text-decoration:none; background:#fff8fa;
+  border:1px solid #efdae3; border-radius:12px; padding:8px 10px; gap:8px;
+  font:650 15px/1.4 var(--ui); letter-spacing:normal; scroll-margin-block:96px 126px;
+}
+#booking :is(.plan-child,.plan-rates) > summary::-webkit-details-marker { display:none }
+#booking :is(.plan-child,.plan-rates) > summary::before { display:none }
+#booking :is(.plan-child,.plan-rates) > summary::after {
+  content:""; display:block; position:static; width:7px; height:7px; margin:0 1px 3px 0;
+  flex:none; border:0; border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+  background:none; transform:rotate(45deg); border-radius:0;
+}
+#booking :is(.plan-child,.plan-rates)[open] > summary::after { transform:rotate(225deg); margin:3px 1px 0 0 }
+#booking .plan-help > a:hover, #booking :is(.plan-child,.plan-rates) summary:hover { background:#fcecf3 }
+/* Expand the text across both columns without moving the open/close control. */
+#booking .child-copy { margin:10px 4px 0 calc(-100% - var(--help-gap) + 4px); font:400 15px/1.55 var(--ui); color:var(--copy) }
+#booking .plan-quote {
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  border:1px solid #e5dde1; border-radius:16px; padding:17px 20px; margin:0;
+  background:#fff; scroll-margin-top:96px; box-shadow:0 3px 10px rgba(30,24,36,.035);
+}
+#booking .plan-quote span { display:block; margin:0; color:var(--ink); font-style:normal; letter-spacing:normal }
+#booking #summaryHeading { font:700 13px/1.45 var(--ui); text-transform:uppercase; color:var(--wine); letter-spacing:.09em }
+#booking #summaryLine { font:550 17px/1.5 var(--ui); margin-top:3px }
+#booking .plan-amount { text-align:right }
+#booking #summaryPrice { font:730 28px/1.25 var(--ui); letter-spacing:-.025em; font-variant-numeric:tabular-nums }
+#booking #summaryTotal { font:400 16px/1.5 var(--ui); margin-top:2px; color:var(--copy) }
+#booking #tour-preferences { margin:14px 0; padding:18px; background:#fff8fb }
+#booking #tour-preferences .preference-heading { font:700 18px/1.4 var(--ui); letter-spacing:normal }
+#booking #tour-preferences .tst-draft-note { font:400 14px/1.5 var(--ui) }
+#booking .plan-contact { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+#booking .plan-contact a {
+  display:flex; align-items:center; justify-content:center; gap:8px; border-radius:99px;
+  margin:0; padding:11px 15px; min-height:50px; text-decoration:none; text-align:center;
+  color:var(--ink); font:700 16px/1.35 var(--ui); letter-spacing:normal;
+  border:1px solid #d4c6ce; background:white; box-shadow:0 4px 12px rgba(47,24,34,.055);
+}
+#booking .plan-contact .plan-email:hover { border-color:#ab4770; background:#fff8fb }
+#booking .plan-contact svg { width:18px; height:18px; flex:none; fill:currentColor }
+#booking .inquiry-tools { margin:5px 0 12px; text-align:left }
+#booking .inquiry-tools button { border-radius:0; margin:0 16px 0 0; font:600 15px/1.5 var(--ui); color:#384353 }
+#booking .plan-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:16px 0; gap:16px 28px; border-top:1px solid var(--rule) }
+#booking .plan-facts h3 { font:700 17px/1.4 var(--ui); color:var(--ink); margin:0 0 4px; letter-spacing:normal }
+#booking .plan-facts p, #booking .plan-rates p { font:400 15px/1.55 var(--ui); color:var(--copy); margin:0; letter-spacing:normal }
+#booking .plan-rates p { margin:10px 0 }
+#booking :is(.plan-rates,.child-copy) a { color:var(--wine); text-decoration:underline; text-underline-offset:3px }
+#booking .plan-rates > summary { font-size:16px; min-height:50px; background:#fff; border-color:#e4d6dc; margin-bottom:6px }
+#booking .plan-table table { width:100%; border-collapse:collapse; table-layout:fixed; margin:0; min-width:0; font:400 16px/1.45 var(--ui) }
+#booking .plan-table caption { padding:12px 0; font:600 15px/1.45 var(--ui); color:var(--copy); text-align:left }
+#booking .plan-table :is(th,td) { font:inherit; padding:10px 6px; text-align:right; border-bottom:1px solid var(--rule); white-space:normal; color:var(--ink); background:white }
+#booking .plan-table th { font-weight:650 }
+#booking .plan-table thead th { background:var(--rose) }
+#booking .plan-table tr > :first-child { width:30%; text-align:left }
+#booking :is(summary,a,button):focus-visible { outline:3px solid #842044; outline-offset:3px }
+@media(max-width:899px) {
+  #booking #durationScroll .seg-btn { grid-template-columns:74px minmax(0,1fr); gap:0 11px; padding:8px 11px 8px 8px }
+  #booking .seg { gap:8px }
+  #booking .seg-desc { margin-top:2px }
+}
+@media(max-width:639px) {
+  #booking.tst-plan { --inset:13px; border-radius:18px }
+  #booking .plan-intro { padding:16px var(--inset) }
+  #booking h2.booking-title { font-size:25px }
+  #booking .plan-content { padding-top:16px }
+  #booking .step { gap:8px }
+  #booking .step-label { font-size:11px; padding:4px 8px }
+  #booking .step-hint { font-size:17px }
+  #booking .duration-wrap { margin-bottom:18px }
+  #booking .guest-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px }
+  #booking .guest-btn { min-height:68px; padding:8px 2px }
+  #booking .plan-help { --help-gap:8px; margin-bottom:12px }
+  #booking .plan-help > a, #booking .plan-child > summary { font-size:14px; padding:8px 5px; gap:5px; min-height:54px }
+  #booking .plan-quote { display:block; padding:14px 16px }
+  #booking .plan-choice { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px; justify-content:space-between }
+  #booking #summaryLine { font-size:15px; margin-top:0 }
+  #booking #summaryPrice { font-size:25px; margin-top:6px }
+  #booking .plan-amount { text-align:left }
+  #booking #summaryTotal { font-size:15px }
+  #booking #tour-preferences { padding:14px; margin:12px 0 }
+  #booking .plan-contact, #booking .plan-facts { grid-template-columns:minmax(0,1fr); gap:10px }
+  #booking .plan-table table { font-size:14px }
+  #booking .plan-table :is(th,td) { padding:9px 2px }
+  #booking .plan-contact a { padding-inline:9px; font-size:15px }
+}
+@media(max-width:359px) {
+  #booking #durationScroll .seg-btn { grid-template-columns:58px minmax(0,1fr); gap:0 8px; padding:7px }
+  #booking .seg-btn .seg-tag { padding-inline:6px }
+  #booking .plan-table table { font-size:13px }
+  #booking .step { flex-wrap:wrap }
+}
