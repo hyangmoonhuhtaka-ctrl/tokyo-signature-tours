@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-<script src="/assets/analytics.js?v=20261207b" defer></script>
+<script src="/assets/analytics.js?v=20261207c" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Private Tokyo Tours &amp; English-Speaking Guides | Tokyo Signature Tours</title>
 <link rel="canonical" href="https://tokyosignaturetours.com/" />
@@ -1819,12 +1819,6 @@
     .instagram-header svg{width:16px;height:16px;fill:currentColor}
     .instagram-intro{font-size:13px;color:var(--muted);margin-bottom:10px}
     .instagram-embed{border-radius:14px;overflow:hidden;position:relative}
-    .instagram-embed blockquote.instagram-media{
-      max-width:100% !important;width:100% !important;margin:0 auto !important;border:0 !important;
-    }
-    .instagram-embed iframe{
-      width:100% !important;max-width:100% !important;border:0;display:block;margin-top:-24px;
-    }
 
     footer{
       border-top:1px solid var(--line);
@@ -2156,7 +2150,8 @@
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
 <script src="/assets/google-reviews.js?v=20261011-mobile" defer></script>
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
-<link rel="stylesheet" href="/assets/instagram.css?v=20261207restore" />
+<link rel="stylesheet" href="/assets/instagram.css?v=20261207auto" />
+<script defer src="/assets/instagram.js?v=20261207auto"></script>
 </head>
 
 <body>
@@ -2793,12 +2788,10 @@
           <p class="instagram-intro">
             See recent tour photos and behind-the-scenes stories on Instagram.
           </p>
-          <div class="tst-instagram-choice"><p id="tst-instagram-notice">Loading this post connects to Instagram (Meta), which may receive information about your visit and use its own cookies.</p><button type="button" data-tst-instagram-load aria-describedby="tst-instagram-notice" hidden>Load Instagram post</button></div>
-<div class="instagram-embed">
-            <blockquote class="instagram-media"
-              data-instgrm-permalink="https://www.instagram.com/p/DR5uvPaE1JJ/?igsh=d3N0eGYxNTlpMG9m"
-              data-instgrm-version="14"
-              style="background:#fff; border:0; margin:0 auto; max-width:540px; width:100%;"></blockquote>
+          <div class="instagram-embed">
+            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DR5uvPaE1JJ/" data-instgrm-version="14">
+              <a href="https://www.instagram.com/p/DR5uvPaE1JJ/" target="_blank" rel="noopener">View this post on Instagram</a>
+            </blockquote>
           </div>
         </div>
       </div>
@@ -3229,11 +3222,5 @@ if (bookingEmailBtn) bookingEmailBtn.href = emailUrl;
     })();
   </script>
 
-  <script>
-  </script>
-
-  <script>
-    // Instagram loads only after its explicit Load Instagram post button is selected.
-  </script>
 </body>
 </html>

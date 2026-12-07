@@ -4,30 +4,6 @@
   if (window.__tstAnalyticsInstalled) return;
   window.__tstAnalyticsInstalled = true;
 
-  // Loading third-party media remains a separate, explicit visitor action.
-  document.querySelectorAll('[data-tst-instagram-load]').forEach(button => {
-    button.hidden = false;
-    button.addEventListener('click', () => {
-      if (button.disabled) return;
-      button.disabled = true;
-      const notice = document.getElementById(button.getAttribute('aria-describedby'));
-      if (notice) notice.textContent = 'Loading Instagram content…';
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://www.instagram.com/embed.js';
-      script.onload = () => {
-        button.textContent = 'Instagram content loaded';
-        if (notice) notice.textContent = 'This embedded post is provided by Instagram (Meta).';
-      };
-      script.onerror = () => {
-        button.disabled = false;
-        if (notice) notice.textContent = 'The post could not load. You can try again or use the Instagram link.';
-        script.remove();
-      };
-      document.body.appendChild(script);
-    });
-  });
-
   if (location.origin !== 'https://tokyosignaturetours.com') return;
   const pages = new Map([
     ['', 'home'], ['/index', 'home'], ['/about', 'about'], ['/contact', 'contact'],
@@ -127,7 +103,6 @@
     const button = target.closest('button, [role="button"], summary');
     if (!button) return 'other';
     if (button.matches('.menu-toggle, .side-menu-close')) return 'menu';
-    if (button.matches('[data-tst-instagram-load]')) return 'instagram';
     if (button.closest('[data-review-carousel], .tst-google-reviews, .guide-review-card')) return 'review';
     if (button.closest('#gallery')) return 'gallery';
     if (button.closest('[data-faq-item]')) return 'faq';

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<script src="/assets/analytics.js?v=20261207b" defer></script>
+<script src="/assets/analytics.js?v=20261207c" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>About Taka &amp; Our Local Guides | Tokyo Signature Tours</title>
 <link rel="canonical" href="https://tokyosignaturetours.com/about.html" />
@@ -502,7 +502,7 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
 .instagram-header a{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent-dark);font-family:var(--sans);font-weight:600;letter-spacing:.10em;text-transform:uppercase}
 .instagram-header svg{width:16px;height:16px;fill:currentColor}
 .instagram-intro{font-size:16px;color:var(--text-soft);margin-bottom:14px;line-height:1.7}
-.instagram-embed{border-radius:var(--radius);overflow:hidden;position:relative;min-height:220px;background:rgba(0,0,0,.02)}
+.instagram-embed{border-radius:var(--radius);overflow:hidden;position:relative;background:rgba(0,0,0,.02)}
 
 /* ============== FOOTER ============== */
 footer.site{
@@ -740,7 +740,8 @@ footer.site{
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
 <script src="/assets/google-reviews.js?v=20261011-mobile" defer></script>
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
-<link rel="stylesheet" href="/assets/instagram.css?v=20261207restore" />
+<link rel="stylesheet" href="/assets/instagram.css?v=20261207auto" />
+<script defer src="/assets/instagram.js?v=20261207auto"></script>
 <link rel="stylesheet" href="/assets/whatsapp-actions.css?v=20261119-whatsapp" />
 <link rel="stylesheet" href="/assets/home-style.css?v=20261207unify" />
 </head>
@@ -961,9 +962,10 @@ footer.site{
         </a>
       </div>
       <p class="instagram-intro">Photos, moments from recent tours, and quiet stories from the city we love.</p>
-      <div class="tst-instagram-choice"><p id="tst-instagram-notice">Loading this post connects to Instagram (Meta), which may receive information about your visit and use its own cookies.</p><button type="button" data-tst-instagram-load aria-describedby="tst-instagram-notice" hidden>Load Instagram post</button></div>
-<div class="instagram-embed">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DR5uvPaE1JJ/" data-instgrm-version="14" style="background:#fff;border:0;margin:0 auto;max-width:540px;width:100%;"></blockquote>
+      <div class="instagram-embed">
+        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DR5uvPaE1JJ/" data-instgrm-version="14">
+          <a href="https://www.instagram.com/p/DR5uvPaE1JJ/" target="_blank" rel="noopener">View this post on Instagram</a>
+        </blockquote>
       </div>
     </div>
   </div>
@@ -1144,8 +1146,6 @@ footer.site{
     wrap.addEventListener('mouseenter', ()=>clearInterval(timer));
     wrap.addEventListener('mouseleave', ()=>{ timer = setInterval(()=>go(index+1), 7000); });
   })();
-
-  // Instagram loads only after its explicit Load Instagram post button is selected.
 
 })();
 
