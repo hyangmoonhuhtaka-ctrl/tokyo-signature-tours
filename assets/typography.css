@@ -1,149 +1,165 @@
-/* Shared across the home page, tour pages, articles and payment status.
-   Latin fonts are served locally. Japanese glyphs use native typefaces. */
+/* Shared type for editorial pages, booking controls and service documents.
+   Both Latin families are self-hosted. Native fonts supply Japanese glyphs. */
 @font-face {
-  font-family: Esteban;
-  src: url("./fonts/esteban-latin.woff2?v=20261207b") format("woff2");
+  font-family: "Source Serif 4";
+  src: url("./fonts/source-serif-4-latin.woff2?v=20261207c") format("woff2");
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Geist;
-  src: url("./fonts/geist-latin.woff2?v=20261207b") format("woff2");
+  font-family: "Source Sans 3";
+  src: url("./fonts/source-sans-3-latin.woff2?v=20261207c") format("woff2");
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 200 900;
   font-display: swap;
-}
-@font-face {
-  font-family: "Esteban fallback";
-  src: local("Times New Roman");
-  size-adjust: 109.05%;
-  ascent-override: 90.24%;
-  descent-override: 26.59%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Geist fallback";
-  src: local("Arial");
-  size-adjust: 104.76%;
-  ascent-override: 95.94%;
-  descent-override: 28.16%;
-  line-gap-override: 0%;
 }
 :root {
-  --serif: Esteban, "Esteban fallback", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
-  --sans: Geist, "Geist fallback", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+  --serif: "Source Serif 4", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --sans: "Source Sans 3", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, Arial, sans-serif;
 }
 body, body.legal-page, button, input, select, textarea, .sample-button {
   font-family: var(--sans);
 }
-body:not(.legal-page) {
-  font-size: 1rem;
-  line-height: 1.65;
+body:not(.legal-page) { font-size: 1.0625rem; line-height: 1.6; }
+
+/* The original wordmark keeps each template's own weight, spacing and case. */
+body > header .nav .brand {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
+@media (min-width: 431px) {
+  body > header:not(.site) .nav .brand { line-height: 1.8; }
+}
+.legal-page header {
+  font-family: system-ui, -apple-system, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+}
+body > header .container.nav { padding-block: 12px; }
+header .nav nav, header .nav nav a, header.site nav.primary a, .side-menu nav a {
+  font: 550 .96875rem/1.45 var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+header .nav nav a { white-space: nowrap; padding-inline: 0; }
+header .nav nav { gap: clamp(10px, 1.3vw, 18px); }
+.side-menu nav a { font-size: 1.0625rem; }
+.side-menu .side-menu-title {
+  font: 650 .875rem/1.4 var(--sans);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* A restrained display scale keeps the introduction and booking action together. */
 main :is(h1, h2), .legal-page :is(h1, h2), .hero h1,
-main .card h3, main .booking-title, .guide-review-card h3,
+main .tst-story-card h3, main .booking-title, .guide-review-card h3,
 .review-recent-cover blockquote, .tst-story-itinerary p,
 .guide-review-card blockquote p, .guide-review-archive > blockquote.review p.quote {
   font-family: var(--serif);
-  font-weight: 400;
-  letter-spacing: -.02em;
-  font-synthesis: none;
+  font-weight: 470;
+  letter-spacing: -.025em;
 }
 main :is(h1, h2, h3) { text-wrap: balance; }
 main h1, .subpage .hero h1 {
-  font-size: clamp(2.15rem, 4.1vw, 3.35rem);
-  line-height: 1.08;
+  font-size: clamp(2rem, 3.55vw, 2.875rem);
+  line-height: 1.15;
 }
 body:not(.subpage) .hero h1 {
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
-  line-height: 1.03;
-  margin-block: .22em .28em;
+  font-size: clamp(1.95rem, 9.1vw, 3.25rem);
+  line-height: 1.12;
+  margin-block: .22em .3em;
+  letter-spacing: -.035em;
 }
 main h2 {
-  font-size: clamp(1.875rem, 3.25vw, 2.75rem);
-  line-height: 1.12;
+  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
+  line-height: 1.2;
 }
-main .details-section h2, main .booking-title, main .card h3 {
-  font-size: clamp(1.4rem, 1.95vw, 1.7rem);
-  line-height: 1.18;
+main .details-section h2, main h3.booking-title, main .tst-story-card h3 {
+  font-size: clamp(1.4rem, 2.1vw, 1.75rem);
+  line-height: 1.25;
 }
-main .tst-story-card h3 { font-size: clamp(1.55rem, 2.6vw, 2.125rem); }
-main h3, main .fact-card :is(h2, h3) {
+main h3, main .card:not(.tst-story-card) h3, main .fact-card :is(h2, h3) {
   font-family: var(--sans);
-  font-size: 1.1rem;
-  font-weight: 550;
-  line-height: 1.35;
-  letter-spacing: -.01em;
+  font-size: clamp(1.125rem, 1.5vw, 1.28rem);
+  font-weight: 625;
+  line-height: 1.3;
+  letter-spacing: -.012em;
 }
+main .guide-review-card h3 { font-family: var(--serif); font-weight: 470; }
 main p.lead, main .section-lead {
-  font-size: clamp(1.02rem, 1.25vw, 1.125rem);
-  line-height: 1.6;
+  font-size: clamp(1.1rem, 1.4vw, 1.2rem);
+  line-height: 1.53;
+  color: #384452;
+  max-width: 66ch;
+  text-wrap: pretty;
 }
 main .card p:not(.tst-story-disclosure), main .features-list {
-  line-height: 1.65;
+  font-size: 1.03rem;
+  line-height: 1.58;
 }
-header .brand, header.site .brand, .legal-page .legal-brand, .side-menu-title {
-  font: 400 1.35rem/1.1 var(--serif);
-  text-transform: none;
-  letter-spacing: -.025em;
-  text-wrap: balance;
+main .hero-booking-flow, main .hero-points, main .hero-trust {
+  font-size: .96875rem;
+  line-height: 1.5;
+  color: #404956;
 }
-header .nav nav, header .nav nav a, header.site nav.primary a,
-.side-menu nav a {
-  font: 500 .91rem/1.45 var(--sans);
-  text-transform: none;
-  letter-spacing: -.01em;
+/* The home header already identifies the company above the opening title. */
+body:not(.subpage) .hero-wrap > div > .eyebrow { display: none; }
+main .hero-booking-flow { margin-top: .95rem; text-wrap: pretty; }
+main .hero-booking-flow strong { display: block; font-weight: 650; color: var(--ink); text-wrap: balance; }
+main .hero-booking-flow span + span { margin-top: .25rem; }
+main .hero-points strong, main .hero-trust strong, main p strong { font-weight: 650; }
+main .hero-trust { margin-top: 1.05rem; }
+main .hero-points li { text-wrap: pretty; }
+.eyebrow, .section-eyebrow, footer h4 {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: .1em;
 }
-header .nav nav a { white-space: nowrap; padding-inline: 0; }
-header .nav nav { gap: clamp(10px, 1.35vw, 18px); }
-.side-menu nav a { font-size: 1rem; }
+main .eyebrow, main .section-eyebrow { font-size: .8125rem; }
 :is(.cta, .btn, .btn-home, .sticky-btn, .sticky-email-btn, .booking-contact-btn, .sample-button),
 header.site .cta, .side-menu-actions .btn {
   font-family: var(--sans);
-  font-weight: 550;
-  letter-spacing: -.01em;
+  font-weight: 625;
+  letter-spacing: 0;
   text-transform: none;
 }
 .hero .cta {
   max-width: 100%;
   white-space: normal;
+  font-size: 1.025rem;
   line-height: 1.35;
   text-align: center;
-  padding-block: .7em;
+  padding: .72em 1.25em;
 }
-.eyebrow, .section-eyebrow, footer h4 {
-  font-family: var(--sans);
-  font-weight: 550;
-  letter-spacing: .1em;
-}
-.price-table, .sticky-price, .guest-num, .price-line {
+.price-table, .tour-comparison, .sticky-price, .guest-num, .price-line, .summary-price {
   font-family: var(--sans);
   font-variant-numeric: tabular-nums;
 }
-.legal-page h1, main.wrap h1 { font-size: clamp(1.85rem, 3.3vw, 2.65rem); line-height: 1.2; }
-.legal-page h2 { font-size: clamp(1.35rem, 2.2vw, 1.65rem); line-height: 1.35; }
+.tour-comparison tr > :first-child, .tour-comparison td:last-child { white-space: nowrap; }
+.tour-comparison { overflow-wrap: normal; }
+.sticky-price :is(.total, #stickyPrice) { font-family: var(--sans); font-style: normal; }
+.sticky-buy .sticky-price, .booking-shell :is(.seg-name, .guest-num, .summary-price, .mini-title),
+.sticky-buy .sticky-line1, .booking-shell .step-label, main .review-name {
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.booking-shell .seg-desc { font-size: .875rem; line-height: 1.45; }
+.booking-shell .seg-btn[aria-pressed="true"] .seg-tag { color: #8b264b; }
+.legal-page h1, main.wrap h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.23; }
+.legal-page h2 { font-size: clamp(1.3rem, 2vw, 1.55rem); line-height: 1.35; }
+.legal-page:lang(en) :is(p, li) { font-size: 1.05rem; line-height: 1.68; }
 .legal-page:lang(ja) :is(h1, h2) { line-height: 1.55; letter-spacing: .015em; }
 .legal-page:lang(ja) :is(p, li) { line-height: 1.9; }
 main.wrap { overflow-wrap: anywhere; }
 @media (max-width: 1050px) {
   header .nav nav, header.site nav.primary { gap: 10px; }
-  header .nav nav a, header.site nav.primary a { font-size: .825rem; }
-  header .brand, header.site .brand { font-size: 1.2rem; }
+  header .nav nav a, header.site nav.primary a { font-size: .9rem; }
+}
+@media (min-width: 900px) and (max-width: 1080px) {
+  body:not(.subpage) .hero h1 { font-size: 4.75vw; }
 }
 @media (max-width: 600px) {
-  header .brand, header.site .brand { font-size: clamp(1.05rem, 4.8vw, 1.25rem); max-width: 11rem; }
-  main .card h3 { font-size: 1.4rem; }
-  .hero .cta { font-size: .925rem; }
-}
-
-/* Keep the wordmark and price labels legible at narrow breakpoints. */
-body > header .nav .brand { letter-spacing: -.025em; line-height: 1.1; }
-body > header .container.nav { padding-block: 12px; }
-.tour-comparison tr > :first-child, .tour-comparison td:last-child { white-space: nowrap; }
-.tour-comparison { overflow-wrap: normal; }
-.sticky-price :is(.total, #stickyPrice) { font-family: var(--sans); font-style: normal; }
-@media (max-width: 600px) {
-  body > header .nav .brand { font-size: clamp(1.05rem, 4.8vw, 1.25rem); }
   body > header .container.nav { padding-block: 10px; }
+  .hero .cta { font-size: 1rem; }
+  main .hero-booking-flow, main .hero-points, main .hero-trust { font-size: .94rem; }
+  main .hero-trust { gap: 5px 7px; }
+  main .hero-trust-stars { letter-spacing: .02em; }
 }
