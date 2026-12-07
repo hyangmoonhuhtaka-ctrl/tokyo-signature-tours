@@ -353,7 +353,84 @@
     }
   }
 
+  // Approved story references only. Never put review text, names or photos in the repository.
+  // Topic, fingerprint of Tokyo publication day + "|" + author, word count, excerpt fingerprint.
+  // These checksums are editorial match keys, not security credentials.
+  var features = [
+    ["families","5e60cfb",19,"37711034"],
+    ["seniors","b276ed97",18,"2f42a607"],
+    ["first-visit","48b6d210",13,"d78c263b"],
+    ["multi-day","28d14b92",19,"33f39fa3"],
+    ["food","6c12f36d",11,"adde8e97"],
+    ["work-and-family","b5e40f8a",18,"6b760e8c"]
+  ];
+
+  function keyFor(text) {
+    var hash = 2166136261;
+    for (var i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+    return (hash >>> 0).toString(16);
+  }
+
+  function approvedPassage(comment, size, key) {
+    var words = Array.from(comment.matchAll(/\S+/g));
+    for (var i = 0; i + size <= words.length; i++) {
+      var end = words[i + size - 1];
+      var passage = comment.slice(words[i].index, end.index + end[0].length);
+      if (keyFor(passage.replace(/\s+/g, ' ')) === key) return passage;
+    }
+    return null;
+  }
+
+  function showFeatures(data) {
+    var root = document.getElementById('guest-stories');
+    if (!root || requestedReviewPage() !== 1) return;
+    var firstRender = !root.querySelector('.story-quote');
+    var target = document.getElementById(window.location.hash.slice(1));
+    var pin = firstRender && target && (target.matches('#guest-stories article, #guide-reviews, #google-review-feed')) &&
+      Math.abs(target.getBoundingClientRect().top - 85) < 60;
+    var matches = new Map();
+    if (data) data.reviews.forEach(function (review) {
+      // A new edit needs a new approval. Do not substitute another review automatically.
+      if (Date.parse(review.updatedAt) !== Date.parse(review.createdAt)) return;
+      var day = new Date(Date.parse(review.createdAt) + 9 * HOUR).toISOString().slice(0,10);
+      var key = keyFor(day + '|' + review.author.trim());
+      matches.set(key, matches.has(key) ? null : review);
+    });
+    features.forEach(function (rule) {
+      var tile = root.querySelector('#' + rule[0] + ' .story-review');
+      if (!tile) return;
+      var review = matches.get(rule[1]);
+      var quote = review && approvedPassage(review.comment, rule[2], rule[3]);
+      if (!quote) {
+        tile.hidden = true;
+        tile.replaceChildren();
+        return;
+      }
+      var existing = tile.querySelector('.story-full');
+      if (existing && existing.textContent === review.comment) return;
+      var excerpt = element('blockquote', 'story-quote', '“' + quote + '”');
+      var author = element('div', 'story-author');
+      var rating = element('span', 'story-rating', stars(review.rating));
+      rating.setAttribute('role', 'img');
+      rating.setAttribute('aria-label', review.rating + ' out of 5 stars');
+      author.append(rating, element('span', 'story-name', review.author));
+      var date = element('time', 'story-date', 'Google review excerpt · ' + formattedDate(review.createdAt, true));
+      date.dateTime = review.createdAt;
+      var details = element('details', 'story-details');
+      var summary = document.createElement('summary');
+      summary.append(element('span', 'story-read', 'Read full review'), element('span', 'story-less', 'Show less'));
+      var full = element('p', 'story-full', review.comment);
+      details.append(summary, full, sourceLink(data.sourceUrl, 'See all reviews on Google'));
+      tile.replaceChildren(excerpt, author, date, details);
+      tile.hidden = false;
+    });
+    var policy = root.querySelector('.story-policy');
+    if (policy) policy.hidden = !root.querySelector('.story-quote');
+    if (pin) target.scrollIntoView({block:'start', behavior:'instant'});
+  }
+
   function renderUnavailable() {
+    showFeatures(null);
     serverSnapshot = null;
     updateSummary(null);
     each('[data-google-review-feed]', function (container) {
@@ -399,6 +476,7 @@
     each('[data-google-review-feed]', function (container) { renderFeed(container, data); });
     updateStatus(data);
     expireAt(data.expiresAt);
+    showFeatures(data);
   }
 
   async function fetchJson(url, maxBytes) {

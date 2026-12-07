@@ -1,0 +1,90 @@
+/* Guest stories stay separate from the paginated archive. */
+#main .reviews-intro { padding-bottom:14px }
+#main .reviews-intro .section-head { max-width:none; margin:0 }
+#main .reviews-intro h1 { margin:0 0 8px; letter-spacing:-.025em }
+#main .reviews-intro .section-lead { margin:0; max-width:none }
+#main .reviews-intro .hero-trust { font-size:15px }
+#main .reviews-intro .review-rating-checked { font-size:13px }
+#guest-stories { --wine:#982851; --copy:#445165; --edge:#e8dbe0; scroll-margin-top:82px }
+#main #guest-stories { padding:18px 0 34px }
+#guest-stories[hidden], #guest-stories [hidden], #story-viewer:not([open]) { display:none!important }
+#guest-stories .stories-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 18px; margin:0 0 12px }
+#guest-stories .stories-header h2 { font-size:clamp(25px,3vw,32px); letter-spacing:-.025em; margin:0 }
+#guest-stories a { text-decoration:none; color:var(--wine) }
+#guest-stories .stories-header a, #guest-stories .story-back { display:inline-flex; gap:5px; align-items:center; font:650 15px/1.45 var(--sans); min-height:44px }
+#guest-stories :is(.stories-header a,.story-back,summary):hover { text-decoration:underline; text-underline-offset:4px }
+#guest-stories .story-topics { position:static; width:auto; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.28fr); gap:9px; background:none; border:none; box-shadow:none }
+#guest-stories .story-topics a { display:flex; justify-content:center; align-items:center; min-height:46px; padding:8px 5px; background:#fff; text-align:center; color:#192030; border:1px solid #ddcdd4; border-radius:40px; font:650 16px/1.35 var(--sans) }
+#guest-stories .story-topics a:hover { border-color:var(--wine); color:var(--wine) }
+#guest-stories .story-topics a[aria-current] { background:var(--wine); color:white; border-color:var(--wine) }
+#guest-stories .story-policy { margin:14px 0 21px; color:var(--copy); font:400 15px/1.6 var(--sans) }
+#guest-stories .story-list { display:grid; gap:24px }
+#guest-stories .story { position:relative; min-width:0; padding:22px; display:grid; grid-template-columns:minmax(0,38%) minmax(0,1fr); gap:clamp(22px,3vw,38px); align-items:start; background:#fff; border:1px solid var(--edge); box-shadow:0 8px 28px #48203308; border-radius:22px; scroll-margin-top:85px; outline-offset:3px }
+#guest-stories .story:target { border-color:#c889a1 }
+#guest-stories figure { margin:0; padding:0; min-width:0 }
+#guest-stories .story-photo { position:relative; display:block; width:100%; aspect-ratio:1.06; border-radius:15px; background:#f6f0ee; overflow:hidden; cursor:zoom-in }
+#guest-stories .story-photo img { position:absolute; inset:0; width:100%; height:100%; display:block; max-width:none; object-fit:cover; object-position:50% 49% }
+#guest-stories .story-photo span { position:absolute; bottom:10px; right:10px; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:#fff; background:#151924c9 }
+#guest-stories figcaption { margin-top:8px; color:#596274; font:400 13px/1.5 var(--sans) }
+#guest-stories .story-copy { min-width:0; padding:5px 6px 1px 0; overflow-wrap:anywhere; align-self:center }
+#guest-stories .story-topic { display:block; color:var(--wine); font:700 13px/1.45 var(--sans); text-transform:uppercase; letter-spacing:.12em }
+#guest-stories .story h3 { font:730 clamp(23px,2.2vw,28px)/1.22 var(--sans); letter-spacing:-.025em; margin:7px 0 16px }
+#guest-stories .story-quote { margin:0 0 14px; background:none; border:0; padding:0; font:400 21px/1.5 Georgia,"Noto Serif",serif; color:#202433; letter-spacing:0; white-space:pre-line }
+#guest-stories .story-author { display:flex; gap:5px 12px; align-items:center; flex-wrap:wrap; font:700 16px/1.45 var(--sans) }
+#guest-stories .story-rating { color:#946019; font:400 17px/1.3 var(--sans); letter-spacing:.06em }
+#guest-stories .story-date { display:block; color:var(--copy); font:400 14px/1.5 var(--sans); margin-top:4px }
+#guest-stories details { margin:0; border:0; padding:0; background:none; box-shadow:none }
+#guest-stories summary { display:flex; gap:8px; align-items:center; width:fit-content; min-height:44px; cursor:pointer; color:var(--wine); font:650 15px/1.5 var(--sans); list-style:none; padding:0; scroll-margin-top:95px }
+#guest-stories summary::-webkit-details-marker { display:none }
+#guest-stories summary::after { content:''; width:7px; height:7px; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg); margin-top:-3px }
+#guest-stories details[open] summary::after { transform:rotate(225deg); margin-top:4px }
+#guest-stories details[open] .story-read, #guest-stories details:not([open]) .story-less { display:none }
+#guest-stories .story-full { white-space:pre-wrap; color:#252c39; font:400 16px/1.72 var(--sans); margin:4px 0 14px }
+#guest-stories .story-note { color:var(--copy); font:400 15px/1.6 var(--sans); margin:0 0 15px }
+#guest-stories .story-actions { display:flex; gap:6px 15px; flex-wrap:wrap; align-items:center; justify-content:space-between }
+#guest-stories .story-plan { display:inline-flex; gap:9px; justify-content:center; align-items:center; min-height:46px; padding:10px 19px; border-radius:40px; background:var(--wine); color:white; font:700 15px/1.45 var(--sans) }
+#guest-stories .story-plan:hover { background:#782044 }
+#guest-stories :is(a,button,summary):focus-visible { outline:3px solid #842044; outline-offset:3px }
+#story-viewer { width:min(900px,96vw); max-width:96vw; max-height:96vh; max-height:96dvh; padding:12px 16px; border:0; border-radius:18px; color:white; background:#131925; box-shadow:0 20px 70px #0005 }
+#story-viewer::backdrop { background:#0c1019dd }
+body:has(#story-viewer[open]) { overflow:hidden }
+#story-viewer :is(.viewer-head,.viewer-nav) { display:flex; justify-content:space-between; align-items:center; gap:8px; font:600 15px/1.4 var(--sans) }
+#story-viewer .viewer-frame { margin:10px 0; touch-action:pan-y pinch-zoom }
+#story-viewer img { width:100%; height:calc(90vh - 145px); height:calc(90dvh - 145px); object-fit:contain; display:block }
+#story-viewer button { display:inline-flex; gap:6px; align-items:center; justify-content:center; background:#fff; color:#151925; border:0; border-radius:30px; min-width:46px; min-height:46px; padding:6px 14px; cursor:pointer; font:650 15px/1 var(--sans) }
+#story-viewer button span, #story-viewer .viewer-nav button { font-size:22px }
+@media(max-width:900px) {
+  #guest-stories .story-topics { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #guest-stories .story { padding:16px }
+  #guest-stories .story-photo { aspect-ratio: .8 }
+  #guest-stories .story-quote { font-size:19px }
+}
+@media(max-width:719px) {
+  #main .reviews-intro .hero-trust { font-size:13px; gap:6px }
+  #main .reviews-intro .section-lead { display:none }
+  #main #guest-stories { padding:16px 0 22px }
+  #guest-stories .story { grid-template-columns:minmax(0,1fr); gap:14px; padding:13px; border-radius:18px }
+  #guest-stories .stories-header { margin-bottom:4px }
+  #guest-stories .stories-header a { font-size:14px }
+  #guest-stories .story-topics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+  #guest-stories .story-topics a { min-height:44px; font-size:15px }
+  #guest-stories .story-policy { margin:12px 0 16px; font-size:14px }
+  #guest-stories .story-photo { aspect-ratio:1.76; border-radius:12px }
+  #guest-stories .story-photo img { object-position:50% 47% }
+  #guest-stories #first-visit img { object-position:50% 42% }
+  #guest-stories .story-copy { padding:0 4px 4px }
+  #guest-stories .story h3 { margin:6px 0 12px }
+  #guest-stories figcaption { font-size:12px; margin-top:6px }
+  #guest-stories .story-actions { gap:4px 8px }
+  #guest-stories .story-plan { padding:10px 15px; font-size:14px }
+  #guest-stories .story-back { font-size:14px }
+  #guest-stories .story-list { gap:16px }
+}
+@media(max-width:360px) {
+  #guest-stories .story-topics a { font-size:14px }
+  #guest-stories .story-actions { justify-content:center }
+  #guest-stories .story-plan { width:100% }
+  #guest-stories .story { scroll-margin-top:95px }
+}
+#guest-stories .story-details a { display:inline-flex; align-items:center; min-height:44px; font:650 14px/1.5 var(--sans); text-decoration:underline; text-underline-offset:3px; margin-bottom:8px }
+#guest-stories .story-policy[hidden] + .story-list { margin-top:20px }
