@@ -83,7 +83,17 @@ main p.lead, main .section-lead {
 main .card p:not(.tst-story-disclosure), main .features-list {
   line-height: 1.65;
 }
-header .brand, header.site .brand, .legal-page .legal-brand, .side-menu-title {
+/* Preserve the wordmark's original font, weight, case and responsive sizing. */
+body > header .nav .brand {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (min-width: 431px) {
+  body > header:not(.site) .nav .brand { line-height: 1.8; }
+}
+.legal-page header {
+  font-family: system-ui, -apple-system, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+}
+.side-menu-title {
   font: 400 1.35rem/1.1 var(--serif);
   text-transform: none;
   letter-spacing: -.025em;
@@ -129,21 +139,115 @@ main.wrap { overflow-wrap: anywhere; }
 @media (max-width: 1050px) {
   header .nav nav, header.site nav.primary { gap: 10px; }
   header .nav nav a, header.site nav.primary a { font-size: .825rem; }
-  header .brand, header.site .brand { font-size: 1.2rem; }
 }
 @media (max-width: 600px) {
-  header .brand, header.site .brand { font-size: clamp(1.05rem, 4.8vw, 1.25rem); max-width: 11rem; }
   main .card h3 { font-size: 1.4rem; }
   .hero .cta { font-size: .925rem; }
 }
 
-/* Keep the wordmark and price labels legible at narrow breakpoints. */
-body > header .nav .brand { letter-spacing: -.025em; line-height: 1.1; }
+/* Keep prices legible at narrow breakpoints. */
 body > header .container.nav { padding-block: 12px; }
 .tour-comparison tr > :first-child, .tour-comparison td:last-child { white-space: nowrap; }
 .tour-comparison { overflow-wrap: normal; }
 .sticky-price :is(.total, #stickyPrice) { font-family: var(--sans); font-style: normal; }
 @media (max-width: 600px) {
-  body > header .nav .brand { font-size: clamp(1.05rem, 4.8vw, 1.25rem); }
   body > header .container.nav { padding-block: 10px; }
+}
+
+/* Phone typography. Keep the header, sticky actions and scrollable tables
+   independent of the wider reading margins. */
+@media (max-width: 759px) {
+  body:not(.legal-page) {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  main > section > .container, main > .container, footer.site > .container {
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
+  }
+  main > section { padding-block: 40px; }
+  main > section.hero { padding-block: 38px 32px; }
+  main .hero-wrap, main .grid, main .grid-2 { gap: 24px; }
+  /* Avoid repeating the full header wordmark immediately above the title. */
+  body:not(.subpage) .hero-wrap > div > .eyebrow { display: none; }
+  body:not(.subpage) .hero h1 {
+    font-size: 2.75rem;
+    line-height: .96;
+    letter-spacing: -.02em;
+    margin-block: 0 24px;
+  }
+  .subpage main h1, .subpage .hero h1, main.wrap h1 {
+    font-size: 1.65rem;
+    line-height: 1.08;
+    margin-block: 12px 20px;
+  }
+  main h2 {
+    font-size: 2rem;
+    line-height: 1.08;
+    letter-spacing: -.02em;
+    margin-bottom: 20px;
+  }
+  main :is(.details-section, .booking-head, .tst-story-card) :is(h2, h3),
+  main .card h3, main .booking-title {
+    font-size: 1.35rem;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  main #why-choose-us .card h3, main .fact-card :is(h2,h3) {
+    font: 525 1.05rem/1.25 var(--sans);
+    letter-spacing: 0;
+    margin-bottom: 12px;
+  }
+  main p.lead, main .section-lead, main > section > .container > p:not([class]) {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: #384452;
+    text-wrap: pretty;
+  }
+  main p.lead, main .section-lead { margin-block: 0 24px; }
+  main .card p:not(.tst-story-disclosure), main .features-list,
+  main .hero-booking-flow, main .hero-points, main .booking-sub {
+    font-size: .92rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  main .hero .cta {
+    font-size: .95rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0;
+    padding: 14px clamp(14px, 5.8vw, 28px);
+  }
+  main .hero-booking-flow, main .hero-points {
+    margin-top: 20px;
+    color: #414c59;
+  }
+  main .hero-booking-flow strong {
+    display: block;
+    text-wrap: balance;
+    font-weight: 625;
+    color: var(--ink);
+  }
+  main .hero-booking-flow span + span { margin-top: 8px; }
+  main .hero-points li { text-wrap: pretty; margin-bottom: 8px; }
+  main .hero-points strong, main .hero-trust strong { font-weight: 600; }
+  main .hero-trust { margin-top: 20px; gap: 6px 8px; }
+  main .hero-trust-stars { letter-spacing: .02em; }
+  .booking-shell :is(.seg-name,.guest-num,.mini-title,.summary-price), .sticky-buy .sticky-price {
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+  .booking-shell .seg-btn[aria-pressed="true"] .seg-tag { color: #8b264b; }
+  .legal-page:lang(en) :is(p, li) { font-size: 1rem; line-height: 1.6; }
+  .legal-page:lang(en) h1 { font-size: 1.65rem; line-height: 1.15; }
+  .legal-page:lang(en) h2 { font-size: 1.35rem; line-height: 1.22; }
+}
+@media (max-width: 359px) {
+  main > section > .container, main > .container, footer.site > .container {
+    padding-inline: 18px;
+  }
+  main .hero .cta { padding-inline: 12px; }
+  main .hero-trust { column-gap: 5px; font-size: .76rem; }
+  main .hero-trust-stars { font-size: .8125rem; }
+  main .booking-body, main .booking-head { padding-inline: 14px; }
 }
