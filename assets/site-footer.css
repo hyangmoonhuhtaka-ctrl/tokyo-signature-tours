@@ -1,0 +1,229 @@
+/* Shared static footer and inquiry section. The booking panel has a different scope. */
+footer.tst-footer, #main section.tst-plan {
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --wine: #90294f;
+  --ink-footer: #20242d;
+  --copy-footer: #434956;
+  --rule-footer: #eadce2;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--rule-footer);
+  color: var(--copy-footer);
+  font: 400 15px/1.65 var(--sans);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.tst-footer *, #main section.tst-plan * { box-sizing: border-box }
+.tst-footer-inner, .tst-plan-inner {
+  width: 100%;
+  max-width: 1080px;
+  padding-inline: 20px;
+  margin-inline: auto;
+}
+#main section.tst-plan {
+  padding: clamp(40px,5vw,64px) 0;
+  background: #fff3f7;
+  text-align: center;
+  scroll-margin-top: 100px;
+}
+#main section.tst-plan h2, #main section.tst-plan #review-planning-title {
+  margin: 0;
+  padding: 0;
+  font: 650 clamp(27px,3vw,36px)/1.2 var(--sans,system-ui);
+  letter-spacing: -.035em;
+  color: var(--ink-footer);
+  text-wrap: balance;
+}
+#main .tst-plan-inner p.tst-plan-description {
+  margin: 14px auto 0;
+  max-width: 640px;
+  color: var(--copy-footer);
+  font: 400 17px/1.65 var(--sans,system-ui);
+  text-wrap: balance;
+}
+#main .tst-plan-inner h3 {
+  margin: 32px 0 20px;
+  font: 650 17px/1.5 var(--sans,system-ui);
+}
+#main .tst-plan-inner a, .tst-footer a {
+  color: var(--wine);
+  font: inherit;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-underline-offset: 4px;
+  scroll-margin-block: 110px;
+}
+#main .tst-plan-inner a:hover, .tst-footer a:hover { text-decoration: underline }
+#main .tst-plan-inner ol {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: clamp(20px,3vw,40px);
+  text-align: left;
+  list-style: none;
+  counter-reset: step;
+}
+#main .tst-plan-inner li {
+  position: relative;
+  margin: 0;
+  padding: 18px 0 0;
+  border-top: 1px solid #dcb9c8;
+  counter-increment: step;
+  font: inherit;
+  color: var(--copy-footer);
+}
+#main .tst-plan-inner li strong {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--ink-footer);
+  font: 650 17px/1.5 var(--sans,system-ui);
+}
+#main .tst-plan-inner li strong::before {
+  content: counter(step, decimal-leading-zero);
+  font: 600 14px/1.3 var(--sans,system-ui);
+  color: var(--wine);
+  margin-right: 10px;
+  letter-spacing: .05em;
+}
+.tst-plan-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+#main .tst-plan-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 26px;
+  min-height: 52px;
+  min-width: 162px;
+  max-width: 100%;
+  border: 1px solid var(--wine);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--wine);
+  font: 650 16px/1.4 var(--sans,system-ui);
+  text-decoration: none;
+}
+#main .tst-plan-actions a.tst-message { color: white; background: #10734e; border-color: #10734e }
+#main .tst-plan-actions a:hover { background: #fce5ee; text-decoration: none }
+#main .tst-plan-actions a.tst-message:hover { background: #095b3c }
+.tst-socials svg, .tst-plan-actions svg { display: block; fill: currentColor; flex: none }
+#main .tst-plan-inner .tst-steps-link {
+  display: inline-block;
+  margin: 12px auto -8px;
+  padding: 9px 4px;
+  font-weight: 600;
+}
+.tst-plan-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  justify-content: center;
+  margin: 22px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule-footer);
+}
+#main .tst-plan-related a { padding-block: 6px; font-size: 14px; text-decoration: underline }
+footer.tst-footer { background: #fff; padding: 48px 0 10px; text-align: left }
+body.legal-page { padding-bottom: 0 }
+.legal-page footer.tst-footer { margin-top: 36px }
+.tst-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.84fr) minmax(146px, .94fr) minmax(236px,1.32fr) minmax(148px,.9fr);
+  gap: clamp(20px, 2.6vw, 36px);
+  align-items: start;
+}
+.tst-footer-grid > * { min-width: 0 }
+/* Home and Guide also have legacy unscoped rules for the header navigation. */
+.tst-footer .tst-footer-grid nav { display: block; font: inherit; text-transform: none; letter-spacing: normal }
+.tst-footer .tst-footer-grid h2 {
+  font: 700 13px/1.5 var(--sans,system-ui);
+  text-transform: uppercase;
+  color: var(--ink-footer);
+  letter-spacing: .105em;
+  padding: 0;
+  border: 0;
+  margin: 0 0 14px;
+}
+.tst-footer .tst-footer-grid p { margin: 0; font: inherit; color: var(--copy-footer) }
+.tst-footer .tst-footer-grid :is(ul,li) { padding: 0; margin: 0; list-style: none; font: inherit; color: inherit }
+.tst-footer .tst-footer-grid ul { margin-block: -5px }
+.tst-footer .tst-footer-grid li a {
+  display: inline-block;
+  padding: 5px 0;
+  line-height: 1.55;
+  color: var(--copy-footer);
+  max-width: 100%;
+}
+.tst-footer .tst-reservations li:last-child a, .tst-footer .tst-footer-grid li a:hover { color: var(--wine) }
+.tst-footer .tst-reservations p { font-size: 14px; line-height: 1.65; margin-top: 16px; color: #555c66 }
+.tst-socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px }
+.tst-footer .tst-socials a {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5d4db;
+  border-radius: 50%;
+  color: var(--wine);
+}
+.tst-footer .tst-socials a[href^="https://wa.me/"] { color: #10734e }
+.tst-footer .tst-socials a:hover { background: #fff3f7; border-color: currentColor }
+.tst-footer .tst-footer-inner p.tst-copyright {
+  border-top: 1px solid var(--rule-footer);
+  padding-top: 22px;
+  margin: 34px 0 0;
+  text-align: center;
+  text-wrap: balance;
+  color: #585f6b;
+  font: 400 14px/1.6 var(--sans,system-ui);
+}
+.tst-copyright span { display: inline-block }
+@media (min-width: 640px) {
+  .tst-plan-description span { display: block }
+}
+#main section.tst-plan a:focus-visible, footer.tst-footer a:focus-visible {
+  outline: 3px solid var(--wine);
+  outline-offset: 4px;
+}
+@media (max-width: 899px) {
+  body.has-sticky:has(.tst-footer) { padding-bottom: 0 }
+  body.has-sticky .tst-footer { padding-bottom: calc(82px + env(safe-area-inset-bottom)) }
+}
+@media (max-width: 979px) {
+  .tst-footer-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 32px 38px }
+}
+@media (max-width: 760px) {
+  #main .tst-plan-inner ol { grid-template-columns: 1fr; gap: 16px; max-width: 500px; margin: auto }
+  #main .tst-plan-inner li { padding: 14px 0 0 34px }
+  #main .tst-plan-inner li strong::before { position: absolute; left: 0; top: 18px }
+  #main .tst-plan-inner li strong { margin-bottom: 3px }
+  #main .tst-plan-inner h3 { margin: 24px 0 14px }
+  #main .tst-plan-inner p.tst-plan-description { font-size: 16px; text-wrap: pretty }
+  .tst-footer .tst-footer-grid li a { padding-block: 8px }
+  .tst-footer .tst-footer-grid ul { margin-block: -8px }
+  .tst-footer .tst-footer-grid h2 { margin-bottom: 12px }
+}
+@media (max-width: 620px) {
+  .tst-footer-inner, .tst-plan-inner { padding-inline: clamp(16px,5.2vw,24px) }
+  .tst-plan-actions { display: grid; grid-template-columns: minmax(0, 360px); gap: 12px }
+  #main .tst-plan-actions a { min-width: 0; padding-inline: 12px }
+  footer.tst-footer { padding-top: 34px }
+  .tst-footer-grid { grid-template-columns: minmax(0,1fr); gap: 28px }
+  .tst-footer-grid nav:first-of-type ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px }
+  .tst-footer-grid nav:last-of-type ul { display: flex; flex-wrap: wrap; column-gap: 18px }
+  .tst-footer .tst-reservations p { margin-top: 12px }
+  .tst-footer .tst-footer-inner p.tst-copyright { margin-top: 22px; font-size: 13px; padding-top: 18px }
+  .tst-plan-related { flex-direction: column }
+}
+@media (max-width: 365px) {
+  .tst-footer-grid nav:first-of-type ul { grid-template-columns: 1.12fr 1fr; column-gap: 6px }
+  .tst-footer-grid nav:first-of-type a { font-size: 14px }
+}
+@media print { #main section.tst-plan, footer.tst-footer { display: none } }

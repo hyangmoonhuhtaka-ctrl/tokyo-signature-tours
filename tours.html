@@ -656,27 +656,6 @@ body.menu-open .sticky-buy{display:none !important}
 .icon-btn:hover{border-color:var(--accent);color:var(--accent-dark);transform:translateY(-1px)}
 .icon{width:18px;height:18px;fill:currentColor}
 
-/* ============== FOOTER ============== */
-footer.site{
-  border-top:1px solid var(--line-soft);
-  background:rgba(255,255,255,.95);
-  padding:48px 0 32px;margin-top:32px;
-  font-size:15px;color:var(--text-soft);font-family:var(--sans);
-}
-.footer-grid{display:grid;grid-template-columns:1fr;gap:32px;text-align:center}
-.footer-col h4{
-  margin:0 0 14px;font-family:var(--sans);font-size:13px;
-  letter-spacing:.18em;text-transform:uppercase;color:var(--ink);font-weight:700;
-}
-.footer-col p{font-size:15px;line-height:1.75;margin:0 0 12px}
-.footer-col a{display:block;padding:6px 0;color:var(--text-soft);font-size:15px;letter-spacing:.01em}
-.footer-col a:hover{color:var(--accent-dark)}
-.footer-bottom{
-  margin-top:32px;padding-top:22px;border-top:1px solid var(--line-soft);
-  text-align:center;font-size:13px;color:var(--muted);letter-spacing:.04em;
-}
-.footer-socials{display:flex;gap:12px;justify-content:center;margin-top:14px}
-
 /* ============== BREADCRUMBS ============== */
 .crumbs{
   font-family:var(--sans);font-size:13px;color:var(--muted);
@@ -712,8 +691,8 @@ footer.site{
   .details-section{padding:44px 38px}
   .features-list{font-size:18px}
   section{padding:72px 0}
-  .footer-grid{grid-template-columns:1.4fr 1fr 1fr 1fr;text-align:left;gap:40px}
-  .footer-socials{justify-content:flex-start}
+
+
   .booking-head{padding:38px 38px 28px}
   .booking-body{padding:32px 34px 38px}
   .booking-title{font-size:32px}
@@ -747,10 +726,6 @@ footer.site{
 }
 
 
-/* Crawlable page directory and readable group pricing. */
-.site-directory { padding:24px 0; border-top:1px solid rgba(80,60,60,.15); }
-.site-directory .container { display:flex; flex-wrap:wrap; gap:12px 22px; }
-.site-directory a { text-decoration:underline; text-underline-offset:3px; font-size:15px; }
 .price-table-wrap { overflow-x:auto; margin:20px 0; }
 .price-table { width:100%; border-collapse:collapse; font-size:15px; min-width:570px; }
 .price-table th,.price-table td { padding:12px; text-align:left; border-bottom:1px solid rgba(80,60,60,.18); white-space:nowrap; }
@@ -1230,6 +1205,7 @@ footer.site{
 <script defer src="/assets/back-to-top.js"></script>
 <link rel="stylesheet" href="/assets/booking-panel.css?v=20261207c">
 <script defer src="/assets/booking-panel.js?v=20261207c"></script>
+<link rel="stylesheet" href="/assets/site-footer.css?v=20261207">
 </head>
 <body id="tst-page-top" tabindex="-1" class="subpage">
 
@@ -1825,13 +1801,22 @@ footer.site{
       </ul>
     </div>
 
-    <div class="notice-box" style="margin-top:30px;" role="region" aria-label="Business hours notice">
-      <h2>Business Hours Notice</h2>
-      <p>We operate on an advance reservation basis, with tour schedules arranged based on each guest's itinerary and preferences. For bookings, please contact us in advance to confirm availability.</p>
-    </div>
   </div>
 </section>
 
+<!-- shared:plan -->
+<section class="tst-plan" aria-labelledby="plan-title" data-cta-location="contact">
+  <div class="tst-plan-inner">
+    <h2 id="plan-title">Plan Your Private Tour</h2>
+    <p class="tst-plan-description">Tell us your travel dates, group size, and interests. <span>We'll help you create a personalized experience in Tokyo and beyond.</span></p>
+    <div class="tst-plan-actions">
+      <a href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" target="_blank" rel="noopener noreferrer" class="tst-message"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>Contact Us on WhatsApp</a>
+      <!--email_off--><a href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" class="tst-email"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>Email Us</a><!--/email_off-->
+    </div>
+    <a class="tst-steps-link" href="/#contact">How booking works <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+<!-- /shared:plan -->
 </main>
 
 <div class="sticky-buy" id="stickyBuy" aria-label="Reservation summary">
@@ -1851,60 +1836,57 @@ footer.site{
 </div>
 
 
-<nav class="site-directory" aria-label="Explore Tokyo Signature Tours"><div class="container"><a href="/">Home</a><a href="/tours.html">Tours &amp; Prices</a><a href="/private-tokyo-tour-guide.html">Private Tour Guides</a><a href="/about.html">About TST</a><a href="/reviews.html">Guest Reviews</a><a href="/faq.html">FAQ</a><a href="/contact.html">Contact</a></div></nav>
-<footer class="site" role="contentinfo">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-col">
-        <h4>Tokyo Signature Tours</h4>
-        <p>Private, customized walking tours in Tokyo for international travelers — designed by carefully selected bilingual local guides. By advance reservation only.</p>
-        <div class="footer-socials">
-          <a class="icon-btn" href="https://www.instagram.com/tokyosignaturetours/" target="_blank" rel="noopener" aria-label="Instagram">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.5-.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>
-          </a>
-          <a class="icon-btn" href="https://www.facebook.com/profile.php?id=61580978236755" target="_blank" rel="noopener" aria-label="Facebook">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.1l.9-3H13v-1.5c0-.28.22-.5.5-.5z"/></svg>
-          </a>
-          <a class="icon-btn whatsapp-action" href="https://wa.me/819084350822" target="_blank" rel="noopener" aria-label="WhatsApp">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>
-          </a>
-          <a class="icon-btn" href="mailto:info@tokyosignaturetours.com" aria-label="Email">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          </a>
+<!-- shared:footer -->
+<footer class="tst-footer" lang="en">
+  <div class="tst-footer-inner">
+    <div class="tst-footer-grid">
+      <div class="tst-identity">
+        <h2>Tokyo Signature Tours</h2>
+        <p>Tokyo Signature Tours is a Tokyo-based private tour company offering personalized tours in Tokyo and across Japan with carefully selected English-speaking local guides. Each experience is tailored to your interests, pace, and travel style.</p>
+        <div class="tst-socials">
+          <a href="https://www.instagram.com/tokyosignaturetours/" target="_blank" rel="noopener noreferrer" aria-label="Tokyo Signature Tours on Instagram"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.5-.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61580978236755" target="_blank" rel="noopener noreferrer" aria-label="Tokyo Signature Tours on Facebook"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.1l.9-3H13v-1.5c0-.28.22-.5.5-.5z"/></svg></a>
+          <a href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" target="_blank" rel="noopener noreferrer" aria-label="Contact Tokyo Signature Tours on WhatsApp"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg></a>
+          <!--email_off--><a href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" aria-label="Email Tokyo Signature Tours"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></a><!--/email_off-->
         </div>
       </div>
-      <div class="footer-col">
-        <h4>Explore</h4>
-        <a href="/">Home</a>
-        <a href="/tours.html">Tours &amp; Prices</a>
-        <a href="/private-tokyo-tour-guide.html">Private Tour Guides</a>
-        <a href="/about.html">About TST</a>
-        <a href="/reviews.html">Guest Reviews</a>
-        <a href="/faq.html">FAQ</a>
-        <a href="/contact.html">Contact</a>
+      <nav aria-label="Footer explore">
+        <h2>Explore</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/tours.html">Tours &amp; Prices</a></li>
+          <li><a href="/private-tokyo-tour-guide.html">Private Tour Guides</a></li>
+          <li><a href="/about.html">About TST</a></li>
+          <li><a href="/reviews.html">Guest Reviews</a></li>
+          <li><a href="/faq.html">FAQ</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="tst-reservations">
+        <h2>Reservations</h2>
+        <ul>
+          <li><a href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" target="_blank" rel="noopener noreferrer">WhatsApp: +81-90-8435-0822</a></li>
+          <li><!--email_off--><a href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A">info@tokyosignaturetours.com</a><!--/email_off--></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Tokyo%20Signature%20Tours&amp;query_place_id=ChIJg_xaZIlt5yoR4SWajdB3iJY" target="_blank" rel="noopener noreferrer">Find Us on Google Maps <span aria-hidden="true">↗</span></a></li>
+        </ul>
+        <p>By advance reservation only.<br>Tour schedules are tailored to each guest's itinerary.</p>
       </div>
-      <div class="footer-col">
-        <h4>Reservations</h4>
-        <a href="https://wa.me/819084350822" target="_blank" rel="noopener">WhatsApp · +81-90-8435-0822</a>
-        <a href="mailto:info@tokyosignaturetours.com">info@tokyosignaturetours.com</a>
-        <a href="https://share.google/rSQ56F9cOzpPe06sC" target="_blank" rel="noopener" data-google-review-link>Google Listing</a>
-        <p style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6;">By advance reservation only. Tour schedules arranged per guest.</p>
-      </div>
-      <div class="footer-col">
-        <h4>Legal</h4>
-        <a href="/terms.html">Terms of Use</a>
-        <a href="/privacy.html">Privacy Policy</a>
-        <a href="/legal.html">Legal Notice (Japan)</a>
-      </div>
+      <nav aria-label="Footer legal">
+        <h2>Legal</h2>
+        <ul>
+          <li><a href="/terms.html">Terms of Use</a></li>
+          <li><a href="/privacy.html">Privacy Policy</a></li>
+          <li><a href="/legal.html">Legal Notice (Japan)</a></li>
+        </ul>
+      </nav>
     </div>
-    <div class="footer-bottom">
-      © 2026 Tokyo Signature Tours · All rights reserved · Based in Tokyo, Japan
+    <p class="tst-copyright">© 2026 Tokyo Signature Tours · <span>All rights reserved</span> · <span>Based in Tokyo, Japan</span></p>
+    <div class="tst-return">
+      <a class="tst-return-link" href="#tst-page-top"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M4 9l6-6 6 6M10 3v14"/></svg>Back to top</a>
     </div>
-  </div>
-<div class="tst-return">
-    <a class="tst-return-link" href="#tst-page-top"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M4 9l6-6 6 6M10 3v14"/></svg>Back to top</a>
   </div>
 </footer>
+<!-- /shared:footer -->
 <script>
 /* =========================================================
    Tokyo Signature Tours — v4.0 JavaScript
