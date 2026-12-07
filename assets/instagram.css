@@ -1,6 +1,0 @@
-.tst-instagram-choice{padding:16px;text-align:center;border:1px solid #c8d7dc;border-radius:10px;background:#f4f8f8;color:#183038;margin:12px 0}
-.tst-instagram-choice p{font-size:14px;line-height:1.6;margin:8px 0}
-.tst-instagram-choice button{min-height:44px;padding:10px 16px;border:2px solid #15565d;border-radius:7px;background:#15565d;color:#fff;font:600 15px/1.4 var(--sans);cursor:pointer}
-.tst-instagram-choice button[hidden]{display:none}
-.tst-instagram-choice button:focus-visible{outline:3px solid #b36d12;outline-offset:3px}
-.tst-instagram-choice button:disabled{cursor:default;opacity:.8}
