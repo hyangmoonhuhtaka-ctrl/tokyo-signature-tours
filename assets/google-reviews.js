@@ -353,17 +353,7 @@
     }
   }
 
-  // Approved story references only. Never put review text, names or photos in the repository.
-  // Topic, fingerprint of Tokyo publication day + "|" + author, word count, excerpt fingerprint.
-  // These checksums are editorial match keys, not security credentials.
-  var features = [
-    ["families","5e60cfb",19,"37711034"],
-    ["seniors","b276ed97",18,"2f42a607"],
-    ["first-visit","48b6d210",13,"d78c263b"],
-    ["multi-day","28d14b92",19,"33f39fa3"],
-    ["food","6c12f36d",11,"adde8e97"],
-    ["work-and-family","b5e40f8a",18,"6b760e8c"]
-  ];
+  var featureGeneration = 0;
 
   function keyFor(text) {
     var hash = 2166136261;
@@ -381,7 +371,15 @@
     return null;
   }
 
-  function showFeatures(data) {
+  async function isCurrentRevision(row, expected) {
+    var fields = [row.id, row.author, row.rating, row.createdAt, row.updatedAt, row.comment];
+    var bytes = new TextEncoder().encode(JSON.stringify(fields));
+    var digest = await window.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('') === expected;
+  }
+
+  async function showFeatures(data) {
+    var generation = ++featureGeneration;
     var root = document.getElementById('guest-stories');
     if (!root || requestedReviewPage() !== 1) return;
     var firstRender = !root.querySelector('.story-quote');
@@ -390,32 +388,58 @@
       Math.abs(target.getBoundingClientRect().top - 85) < 60;
     var matches = new Map();
     if (data) data.reviews.forEach(function (review) {
-      // A new edit needs a new approval. Do not substitute another review automatically.
-      if (Date.parse(review.updatedAt) !== Date.parse(review.createdAt)) return;
       var day = new Date(Date.parse(review.createdAt) + 9 * HOUR).toISOString().slice(0,10);
       var key = keyFor(day + '|' + review.author.trim());
-      matches.set(key, matches.has(key) ? null : review);
+      if (!matches.has(key)) matches.set(key, []);
+      matches.get(key).push(review);
     });
-    features.forEach(function (rule) {
-      var tile = root.querySelector('#' + rule[0] + ' .story-review');
-      if (!tile) return;
-      var review = matches.get(rule[1]);
-      var quote = review && approvedPassage(review.comment, rule[2], rule[3]);
-      if (!quote) {
+    for (const tile of root.querySelectorAll('.story-review[data-review-pick]')) {
+      var pick = tile.dataset.reviewPick;
+      var legacy = /^([a-f0-9]{1,8}):([1-9][0-9]?):([a-f0-9]{1,8})$/.exec(pick);
+      var exact = /^v2:([a-f0-9]{1,8}):([a-f0-9]{64}):(\d{1,6}):(\d{1,3})$/.exec(pick);
+      var candidates = matches.get((legacy || exact || [])[1]) || [];
+      var quote = null, review = null;
+      if (legacy) {
+        candidates = candidates.filter(r => Date.parse(r.updatedAt) === Date.parse(r.createdAt));
+        if (candidates.length === 1) {
+          review = candidates[0];
+          quote = approvedPassage(review.comment, Number(legacy[2]), legacy[3]);
+        }
+      } else if (exact && candidates.length) {
+        try {
+          var flags = await Promise.all(candidates.map(row => isCurrentRevision(row, exact[2])));
+          if (generation !== featureGeneration) return;
+          candidates = candidates.filter((row,i) => flags[i]);
+          var start = Number(exact[3]), size = Number(exact[4]);
+          if (candidates.length === 1 && size > 0 && size <= 640 && start + size <= candidates[0].comment.length) {
+            review = candidates[0];
+            quote = review.comment.slice(start, start + size);
+          }
+        } catch (_) {
+          if (generation !== featureGeneration) return;
+          if (tile.dataset.storyRendered && document.body.dataset.reviewFetchedAt === data.fetchedAt) continue;
+        }
+      }
+      if (!quote || !quote.trim()) {
         tile.hidden = true;
         tile.replaceChildren();
-        return;
+        continue;
       }
+      // Never retain attached photos from a previous synchronization.
+      if (document.body.dataset.reviewFetchedAt !== data.fetchedAt) tile.querySelector('.guest-media')?.remove();
       var existing = tile.querySelector('.story-full');
-      if (existing && existing.textContent === review.comment) return;
+      if (existing && existing.textContent === review.comment.replace(/\r\n?/g,'\n') &&
+          tile.querySelector('.story-quote')?.textContent === '“' + quote.replace(/\r\n?/g,'\n') + '”' &&
+          tile.querySelector('.story-name')?.textContent === review.author) continue;
       var excerpt = element('blockquote', 'story-quote', '“' + quote + '”');
       var author = element('div', 'story-author');
       var rating = element('span', 'story-rating', stars(review.rating));
       rating.setAttribute('role', 'img');
       rating.setAttribute('aria-label', review.rating + ' out of 5 stars');
       author.append(rating, element('span', 'story-name', review.author));
-      var date = element('time', 'story-date', 'Google review excerpt · ' + formattedDate(review.createdAt, true));
-      date.dateTime = review.createdAt;
+      var label = review.createdAt === review.updatedAt ? '' : 'Updated ';
+      var date = element('time', 'story-date', 'Google review excerpt · ' + label + formattedDate(review.updatedAt, true));
+      date.dateTime = review.updatedAt;
       var details = element('details', 'story-details');
       var summary = document.createElement('summary');
       summary.append(element('span', 'story-read', 'Read full review'), element('span', 'story-less', 'Show less'));
@@ -423,7 +447,7 @@
       details.append(summary, full, sourceLink(data.sourceUrl, 'See all reviews on Google'));
       tile.replaceChildren(excerpt, author, date, details);
       tile.hidden = false;
-    });
+    }
     var policy = root.querySelector('.story-policy');
     if (policy) policy.hidden = !root.querySelector('.story-quote');
     if (pin) target.scrollIntoView({block:'start', behavior:'instant'});

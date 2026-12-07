@@ -1,4 +1,4 @@
-/* Each topic has a stable address. Photos belong to TST, not the reviewers. */
+/* Keep each reviewer’s photos separate from the illustrative TST gallery. */
 (() => {
   const root = document.getElementById('guest-stories');
   if (!root) return;
@@ -14,28 +14,53 @@
   highlight();
   const dialog = root.querySelector('dialog');
   if (!dialog?.showModal) return;
-  const photos = [...root.querySelectorAll('.story-photo')];
+  const title = dialog.querySelector('.viewer-head > span');
+  let photos = [];
   const frame = dialog.querySelector('.viewer-frame');
   const position = dialog.querySelector('.viewer-nav span');
   let current = 0, start;
   function show(index) {
+    if (!photos.length) return;
     current = (index + photos.length) % photos.length;
     const photo = photos[current];
     const image = new Image();
     image.alt = photo.querySelector('img').alt;
+    image.referrerPolicy = 'no-referrer';
     image.src = photo.href;
     frame.replaceChildren(image);
     position.textContent = (current + 1) + ' / ' + photos.length;
   }
-  photos.forEach((link,i) => {
+  root.querySelectorAll('.story-photo, .guest-photo').forEach(link => {
+    const rail = link.closest('.guest-media-rail');
+    if (rail) {
+      const thumbnail = link.querySelector('img');
+      function unavailable() {
+        link.remove();
+        if (!rail.childElementCount) rail.closest('.guest-media')?.remove();
+      }
+      thumbnail.addEventListener('error', unavailable, {once:true});
+      if (thumbnail.complete && !thumbnail.naturalWidth) return unavailable();
+    }
     link.setAttribute('aria-haspopup','dialog');
     link.addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button) return;
       e.preventDefault();
-      show(i);
+      photos = rail ? [...rail.querySelectorAll('.guest-photo')] : [...root.querySelectorAll('.story-photo')];
+      title.textContent = rail ? 'Photos from this Google review' : 'Tokyo Signature Tours';
+      dialog.setAttribute('aria-label', title.textContent);
+      dialog.querySelector('.viewer-nav').hidden = photos.length < 2;
+      show(photos.indexOf(link));
       dialog.showModal();
     });
   });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    photos = [];
+    frame.replaceChildren();
+  });
+  new MutationObserver(() => {
+    if (dialog.open && photos.some(photo => !photo.isConnected)) dialog.close();
+  }).observe(root, {childList:true, subtree:true});
   dialog.querySelector('[data-prev]').onclick = () => show(current-1);
   dialog.querySelector('[data-next]').onclick = () => show(current+1);
   dialog.querySelector('[data-close]').onclick = () => dialog.close();

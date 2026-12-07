@@ -1,0 +1,63 @@
+# Tokyo Signature Tours 口コミ特集の公開と承認
+
+## PC版Codexへの作業依頼
+
+`hyangmoonhuhtaka-ctrl/tokyo-signature-tours` の最新の main を確認し、下記の手順で既存の Cloudflare Worker `tst-google-reviews` に口コミ特集を公開してください。既存サイトのルート、ドメイン、秘密情報、Cron、料金プランを維持してください。ゲスト情報や認証情報はチャット、Git、ログに出さず、結果はカテゴリー数、写真枚数、動作確認、復旧に使えるバージョンIDで報告してください。
+
+### 1. 公開前の確認
+
+作業中のファイルを上書きしないように、必要なら最新の origin/main から別の作業ツリーを作成します。Node.js 22以降を使い、リポジトリ直下で実行します。
+
+```sh
+node --test tests/guest-stories.test.mjs
+node --check assets/guest-stories.js
+node --check assets/google-reviews.js
+npx wrangler@4 whoami
+npx wrangler@4 deployments list
+```
+
+認証が切れている場合は `npx wrangler@4 login` を使用し、本人がブラウザでログインします。既存環境の Worker 名、アカウント、現在配信中のバージョンIDと配信比率を照合し、復旧用に控えます。新規 Worker は作成しません。既存の共有設定は [Google reviews integration](GOOGLE_REVIEWS_SETUP.md) を参照してください。現在の本番で `GOOGLE_REVIEWS_SITE_ENABLED=true` と `GOOGLE_REVIEWS_SYNC_ENABLED=true` が維持され、互換フラグが `nodejs_compat`、毎日の実行が UTC 00:17 であることを確認します。既に6件のサーバー表示が稼働している場合はバージョンを照合し、同じコードの再公開を避けます。
+
+### 2. 既存の Worker のコードを更新
+
+```sh
+npx wrangler@4 versions upload --keep-vars --message "TST approved guest stories and review photos"
+```
+
+アップロードした版で既存の環境変数やシークレットの名前が維持されていることを確認します。バージョンIDを次の NEW_VERSION_ID に代入して配信します。通常の単一バージョン配信を想定しています。配信実験が進行中なら、その設定を勝手に上書きしないでください。
+
+```sh
+npx wrangler@4 versions deploy "NEW_VERSION_ID@100%"
+node tools/check-review-release.mjs --preview
+node tools/check-review-release.mjs
+```
+
+- チェックは JavaScript 実行前のHTMLを読みます。6件の抜粋、全文、問い合わせ導線、2ページ目の移動、公開JSONに添付写真情報がないことを確認します。表示されない項目は原文の編集や削除がないか確認します。古い文章で埋め戻さないでください。
+- [公開ページ](https://tokyosignaturetours.com/reviews.html#guest-stories) を幅390pxと1440pxで確認します。カテゴリー移動、全文開閉、写真の拡大・左右移動・閉じる操作、予約ボタンを確認します。送信や予約は行いません。
+- 既存キャッシュには添付写真がありません。初回の通常同期（毎日日本時間09:17）後にも上記チェックを行い、実画像の読み込みを確認します。同期の重複防止を解除したりキャッシュを削除したりしません。Googleが当該口コミに画像を返さない場合、写真欄は非表示です。画像が0枚でもHTMLテストだけは通るため、写真の実測値を別に報告してください。
+- Worker のエラー率、CPU時間、同期の成否を確認します。公開による障害時は控えた旧版に戻し、既存の一覧を確認します。旧版が単一バージョンなら `npx wrangler@4 versions deploy "OLD_VERSION_ID@100%"` を使います。
+
+## 次回以降の承認
+
+毎日10時のAIチェックはチャットで最大2件の候補を提示します。星の数だけで選ばず、ゲストが実際に経験したことを重視します。Takaさんが候補番号と「本文承認」「写真も許可済み」「見送り」を返信します。承認後、担当者またはCodexが最新の原文、抜粋、見出し、写真の範囲を再確認して差分を公開します。AIチェック単独では公開しません。
+
+対象は `families`、`seniors`、`first-visit`、`multi-day`、`food`、`work-and-family` です。以下は families の例です。
+
+```sh
+node tools/approve-story.mjs --topic families --select
+node tools/approve-story.mjs --topic families --select --apply
+git diff -- reviews.html
+```
+
+Google公開名、初回投稿日（日本時間 YYYY-MM-DD）、原文中の連続した抜粋、独自の英語見出しを順に入力します。1回目は確認のみ、2回目は承認済みの内容をローカルに保存します。差し替え時は前の写真の許可が解除されます。本文編集や削除で一致しなくなった場合、次の同期後に特集の引用は非表示になります。
+
+### 写真の個別掲載と取り下げ
+
+当初の6件については2026年12月7日にTakaさんが添付写真の掲載許可を確認済みです。新規掲載は別途確認します。初回6件用の `approved-original` を新しいレビューに指定しないでください。既存の `CRON_SECRET` が安全に提供された管理PC上でのみ、以下のプレビューを使います。キーの値や写真URLを共有しないでください。
+
+```sh
+node tools/approve-story.mjs --topic families --preview-photos
+node tools/approve-story.mjs --topic families --photos PHOTO_KEY --confirm-photo-rights --apply
+```
+
+ローカルプレビューは5分間だけ有効です。PHOTO_KEY を許可を確認した画像の識別子に置き換えます。複数指定時はカンマで区切ります。写真の一括取り下げには `node tools/approve-story.mjs --topic families --clear-photos --apply` を使用します。変更後は内容を確認し、通常のサイト公開手順で reviews.html のみを反映します。通常の選定変更では Worker の再公開は不要です。

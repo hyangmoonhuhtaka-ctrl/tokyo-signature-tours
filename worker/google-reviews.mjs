@@ -1,3 +1,4 @@
+import { findPick, photoKey } from '../lib/story-keys.mjs';
 import { allowedOrigin, authorized, createRedis, readSnapshot, syncReviews } from '../lib/google-reviews.mjs';
 import { createReviewPageModel, rewriteReviewPage } from '../lib/review-html.mjs';
 
@@ -148,6 +149,26 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
         // Manual setup/repair endpoint. No browser CORS grant or public trigger.
         return sync(request.method, request.headers.get('Authorization'), env);
       }
+      // Owner-only, read-only preview. Never include candidate media in public JSON.
+      if (path === '/api/review-photo-candidates') {
+        const denied = { 'X-Robots-Tag':'noindex', 'Cross-Origin-Resource-Policy':'same-origin' };
+        if (request.method !== 'POST') return json(405, { error:'POST required' }, { ...denied, Allow:'POST' });
+        if (!authorized(request.headers.get('Authorization'), env.CRON_SECRET)) return json(401, { error:'Unauthorized' }, denied);
+        if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json') ||
+            Number(request.headers.get('Content-Length')) > 512) return json(400, {error:'Invalid request'}, denied);
+        let pick;
+        try { ({pick} = await request.json()); } catch { return json(400, {error:'Invalid request'}, denied); }
+        try {
+          const data = await readSnapshot(redis ?? createRedis(env, fetchImpl), now());
+          if (!data) return json(503, {error:'Reviews unavailable'}, denied);
+          const selected = findPick(data.reviews, pick);
+          if (!selected) return json(404, {error:'Review unavailable'}, denied);
+          const {review} = selected;
+          return json(200, {photos:review.media.map(item => ({
+            key:photoKey(review, item), url:item.url, label:item.label,
+          }))}, denied);
+        } catch { return json(503, {error:'Photos unavailable'}, denied); }
+      }
       if (path !== '/api/google-reviews') return site(request, env);
       const origin = request.headers.get('Origin');
       const headers = { Vary: 'Origin' };
@@ -163,7 +184,7 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
       try {
         const snapshot = await readSnapshot(redis ?? createRedis(env, fetchImpl), now());
         if (!snapshot) return json(503, { error: 'Reviews temporarily unavailable' }, headers);
-        return json(200, snapshot, headers);
+        return json(200, { ...snapshot, reviews: snapshot.reviews.map(({media, ...publicFields}) => publicFields) }, headers);
       } catch {
         return json(503, { error: 'Reviews temporarily unavailable' }, headers);
       }

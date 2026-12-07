@@ -88,3 +88,12 @@ body:has(#story-viewer[open]) { overflow:hidden }
 }
 #guest-stories .story-details a { display:inline-flex; align-items:center; min-height:44px; font:650 14px/1.5 var(--sans); text-decoration:underline; text-underline-offset:3px; margin-bottom:8px }
 #guest-stories .story-policy[hidden] + .story-list { margin-top:20px }
+
+/* Only the photos attached to this particular Google review. */
+#guest-stories .guest-media { margin:15px 0 4px }
+#guest-stories .guest-media-label { color:var(--copy); font:600 14px/1.5 var(--sans); margin-bottom:8px }
+#guest-stories .guest-media-rail { display:grid; grid-template-columns:repeat(3,minmax(0,112px)); gap:8px }
+#guest-stories .guest-photo { display:block; aspect-ratio:14/11; overflow:hidden; border-radius:10px; background:#f6f0ee; cursor:zoom-in }
+#guest-stories .guest-photo img { width:100%; height:100%; object-fit:cover; display:block }
+#guest-stories .guest-photo:focus-visible { outline:3px solid var(--wine); outline-offset:2px }
+#story-viewer .viewer-head button { flex-shrink:0 }
