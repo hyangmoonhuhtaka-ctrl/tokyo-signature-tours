@@ -1214,7 +1214,7 @@ footer.site{
 
 <link rel="stylesheet" href="/assets/subpages.css" />
 <link rel="stylesheet" href="/assets/sample-itinerary.css?v=20261005-itineraries" />
-<noscript><style>.menu-toggle,.sticky-buy{display:none!important}</style></noscript>
+<noscript><style>#booking .duration-wrap,#booking .step,#booking .guest-btn,.menu-toggle,.sticky-buy{display:none!important}</style></noscript>
 <script src="/assets/contact-tracking.js?v=20261207b" defer></script>
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
 <script src="/assets/google-reviews.js?v=20261011-mobile" defer></script>
@@ -1222,6 +1222,9 @@ footer.site{
 <link rel="stylesheet" href="/assets/whatsapp-actions.css?v=20261119-whatsapp" />
 <link rel="stylesheet" href="/assets/home-style.css?v=20261207unify" />
 <link rel="stylesheet" href="/assets/tour-comparison.css?v=20261207a" />
+<link rel="stylesheet" href="/assets/tour-inquiry.css?v=20261207a" />
+<script src="/assets/tour-inquiry.js?v=20261207a" defer></script>
+<link rel="stylesheet" href="/assets/tour-photos.css?v=20261207a" />
 </head>
 <body class="subpage">
 
@@ -1315,7 +1318,7 @@ footer.site{
 
 <section aria-labelledby="section-2-title">
   <div class="container">
-    <div class="booking-shell" id="booking" data-tour-duration="4" data-group-size="2" data-total-price-usd="349" data-price-per-person-usd="174.5" aria-label="Tour booking">
+    <div class="booking-shell" id="booking" tabindex="-1" aria-label="Tour booking">
       <div class="booking-head">
         <span class="booking-kicker">Reservations</span>
         <h2 class="booking-title" id="section-2-title">Plan Your Private Tokyo Tour</h2>
@@ -1331,34 +1334,23 @@ footer.site{
         </div>
 
         <div class="duration-wrap">
-          <button class="dur-arrow dur-prev" id="durPrev" type="button" aria-label="Previous duration">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-          </button>
-          <button class="dur-arrow dur-next" id="durNext" type="button" aria-label="Next duration">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
-          </button>
-          <div class="seg-scroll" id="durationScroll" role="group" aria-label="Tour length selector">
+          <p id="inquiry-rate-label">Example totals for 2 guests (USD)</p>
+          <div class="seg-scroll" id="durationScroll" role="group" aria-describedby="inquiry-rate-label" aria-label="Tour length selector">
             <div class="seg">
-              <button class="seg-btn" type="button" data-duration="4" aria-pressed="true" data-default="true">
-                <div class="seg-top"><div class="seg-name">4 Hours</div><div class="seg-tag">Highlights</div></div>
-                <div class="seg-desc">A gentle introduction — two or three neighborhoods at a comfortable pace.</div>
+              <button class="seg-btn" type="button" data-duration="4" aria-pressed="false">
+                <div class="seg-top"><div class="seg-name">4 Hours</div><div class="seg-tag">$349</div></div>
+                <div class="seg-desc">A shorter introduction to two or three nearby areas.</div>
               </button>
               <button class="seg-btn" type="button" data-duration="6" aria-pressed="false">
-                <div class="seg-top"><div class="seg-name">6 Hours</div><div class="seg-tag">Food &amp; Depth</div></div>
-                <div class="seg-desc">Neighborhoods, culture, and carefully chosen local meals along the way.</div>
+                <div class="seg-top"><div class="seg-name">6 Hours</div><div class="seg-tag">$499</div></div>
+                <div class="seg-desc">Neighborhoods, culture and time for lunch.</div>
               </button>
               <button class="seg-btn" type="button" data-duration="8" aria-pressed="false">
-                <div class="seg-top"><div class="seg-name">8 Hours</div><div class="seg-tag">Signature</div></div>
-                <div class="seg-desc">The full Tokyo day — iconic landmarks and quiet finds, woven together at your rhythm.</div>
+                <div class="seg-top"><div class="seg-name">8 Hours</div><div class="seg-tag">$599</div></div>
+                <div class="seg-desc">A full day of landmarks and quieter streets.</div>
               </button>
             </div>
           </div>
-        </div>
-
-        <div class="swipe-hint" aria-hidden="true">
-          <span class="pill">Swipe</span>
-          <svg viewBox="0 0 24 24"><path d="M7.41 7.84 3.25 12l4.16 4.16 1.41-1.41L6.07 12l2.75-2.75ZM16.59 7.84l-1.41 1.41L17.93 12l-2.75 2.75 1.41 1.41L20.75 12Z"/></svg>
-          <span>to view all options</span>
         </div>
 
         <div class="step" style="margin-top:28px;">
@@ -1366,7 +1358,7 @@ footer.site{
         </div>
         <div class="guest-grid" role="group" aria-label="Party size selector">
           <button class="guest-btn" type="button" data-guests="1" aria-pressed="false"><div class="guest-num">1</div><div class="guest-lbl">Guest</div></button>
-          <button class="guest-btn" type="button" data-guests="2" aria-pressed="true" data-default="true"><div class="guest-num">2</div><div class="guest-lbl">Guests</div></button>
+          <button class="guest-btn" type="button" data-guests="2" aria-pressed="false"><div class="guest-num">2</div><div class="guest-lbl">Guests</div></button>
           <button class="guest-btn" type="button" data-guests="3" aria-pressed="false"><div class="guest-num">3</div><div class="guest-lbl">Guests</div></button>
           <button class="guest-btn" type="button" data-guests="4" aria-pressed="false"><div class="guest-num">4</div><div class="guest-lbl">Guests</div></button>
           <button class="guest-btn" type="button" data-guests="5" aria-pressed="false"><div class="guest-num">5</div><div class="guest-lbl">Guests</div></button>
@@ -1375,16 +1367,11 @@ footer.site{
         </div>
 
 <p class="family-price-note" style="font-size:14px;line-height:1.6;margin-top:16px"><strong>Traveling with children?</strong> Use each child’s age on the tour date. For standard tours, ages 0–1 are free and do not count toward your group size. For ages 2–5, tell us their ages so we can confirm whether to count them and what fee, if any, applies before you book. Count ages 6 and up as adults. <a href="/faq.html#faq-families-children" style="text-decoration:underline">Child pricing details</a>.</p>
-          <div class="inquiry-actions">
-            <a id="bookingInquiry" data-cta-location="booking" class="cta whatsapp-action" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0AI%20would%20like%20to%20check%20availability%20for%20a%20private%20Tokyo%20tour.%0APreferred%20date%3A%20%0ATour%20length%20(4%2C%206%20or%208%20hours)%3A%20%0ANumber%20of%20guests%3A%20%0AHotel%20area%20(if%20decided)%3A%20%0AInterests%3A%20%0APlease%20confirm%20availability%20and%20the%20final%20group%20price." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>Check Availability on WhatsApp</a>
-            <!--email_off--><a id="bookingEmail" data-cta-location="booking" class="cta ghost" href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0AI%20would%20like%20to%20check%20availability%20for%20a%20private%20Tokyo%20tour.%0APreferred%20date%3A%20%0ATour%20length%20(4%2C%206%20or%208%20hours)%3A%20%0ANumber%20of%20guests%3A%20%0AHotel%20area%20(if%20decided)%3A%20%0AInterests%3A%20%0APlease%20confirm%20availability%20and%20the%20final%20group%20price.">Check Availability by Email</a><!--/email_off-->
-          </div>
-          <p style="font-size:14px;margin-top:12px">An inquiry is not a confirmed booking. No payment is taken on this page.</p>
         <div class="mini-includes" aria-label="Booking summary">
           <div class="mini-row">
             <div class="mini-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 11 11A11.01 11.01 0 0 0 12 1Zm1 11.41 3.29 3.3-1.42 1.41L11 13V6h2Z"/></svg></div>
-            <div class="mini-txt">
-              <p class="mini-title">Your Selection</p>
+            <div class="mini-txt" role="status" aria-atomic="true">
+              <p class="mini-title" id="summaryHeading">Example price</p>
               <p class="mini-sub" id="summaryLine">4 Hours · 2 guests</p>
               <div class="price-line">
                 <span class="pp" id="summaryPrice">USD 349 total</span>
@@ -1392,6 +1379,17 @@ footer.site{
               </div>
             </div>
           </div>
+          <div class="inquiry-actions">
+            <a id="bookingInquiry" data-cta-location="booking" class="cta whatsapp-action" data-contact-selection="false" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>Check Availability on WhatsApp</a>
+            <!--email_off--><a id="bookingEmail" data-cta-location="booking" class="cta ghost" data-contact-selection="false" href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A">Check Availability by Email</a><!--/email_off-->
+          </div>
+          <p style="font-size:14px;margin-top:12px">An inquiry is not a confirmed booking. No payment is taken on this page.</p>
+<div class="inquiry-tools">
+  <button type="button" id="copy-inquiry" hidden>Copy inquiry text</button>
+  <button type="button" id="clear-inquiry" hidden>Clear selection</button>
+  <span id="inquiry-status" role="status"></span>
+  <textarea id="inquiry-preview" rows="8" aria-label="Your inquiry text" readonly hidden></textarea>
+</div>
           <div class="mini-row">
             <div class="mini-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 1 7l11 5 9-4.09V17h2V7Zm-7 9.27V17a2 2 0 0 0 1.11 1.79l5 2.5a2 2 0 0 0 1.78 0l5-2.5A2 2 0 0 0 20 17v-5.73l-8 3.64Z"/></svg></div>
             <div class="mini-txt"><p class="mini-title">What's Included</p><p class="mini-sub">Private bilingual guide, customized itinerary planning, local navigation, and flexible pacing throughout the day.</p></div>
@@ -1486,9 +1484,9 @@ footer.site{
       <h2 id="sample-itineraries-title">4-, 6- &amp; 8-Hour Tokyo Sample Itineraries</h2>
       <p>Compare three different ways to spend a day with your private guide. Each example includes hotel meeting time, sightseeing, breaks, a walking estimate and a budget for two adults.</p>
       <nav class="sample-route-links" aria-label="Choose a sample itinerary">
-        <a href="#sample-itinerary-4h"><span class="sample-route-duration">4 hours · 09:00–13:00</span><strong>Asakusa &amp; Skytree area</strong><span>Temple streets &amp; riverside views</span><span>About 3–4 km · 1.9–2.5 miles</span><span class="sample-route-action">See route &amp; budget →</span></a>
-        <a href="#sample-itinerary"><span class="sample-route-duration">6 hours · 09:00–15:00</span><strong>Harajuku to Shibuya</strong><span>Meiji Shrine, local streets &amp; lunch</span><span>About 5–7 km · 3.1–4.3 miles</span><span class="sample-route-action">See route &amp; budget →</span></a>
-        <a href="#sample-itinerary-8h"><span class="sample-route-duration">8 hours · 09:00–17:00</span><strong>Tsukiji, Asakusa &amp; Ginza</strong><span>Market, temple culture &amp; city life</span><span>About 5–7 km · 3.1–4.3 miles</span><span class="sample-route-action">See route &amp; budget →</span></a>
+        <a href="#sample-itinerary-4h"><img class="tst-route-photo" width="768" height="1024" src="/images/tokyo/asakusa-lantern-768.webp" srcset="/images/tokyo/asakusa-lantern-480.webp 480w, /images/tokyo/asakusa-lantern-768.webp 768w" sizes="(max-width: 800px) 76vw, 270px" loading="lazy" fetchpriority="low" decoding="async" alt="Guests reaching up beneath the giant red lantern in Asakusa"><span class="sample-route-duration">4 hours · 09:00–13:00</span><strong>Asakusa &amp; Skytree area</strong><span>Temple streets &amp; riverside views</span><span>About 3–4 km · 1.9–2.5 miles</span><span class="sample-route-action">See route &amp; budget →</span></a>
+        <a href="#sample-itinerary"><img class="tst-route-photo" width="768" height="1024" src="/images/tokyo/shibuya-crossing-768.webp" srcset="/images/tokyo/shibuya-crossing-480.webp 480w, /images/tokyo/shibuya-crossing-768.webp 768w" sizes="(max-width: 800px) 76vw, 270px" loading="lazy" fetchpriority="low" decoding="async" alt="Two guests at Shibuya Crossing on a sunny day"><span class="sample-route-duration">6 hours · 09:00–15:00</span><strong>Harajuku to Shibuya</strong><span>Meiji Shrine, local streets &amp; lunch</span><span>About 5–7 km · 3.1–4.3 miles</span><span class="sample-route-action">See route &amp; budget →</span></a>
+        <a href="#sample-itinerary-8h"><img class="tst-route-photo" width="768" height="1024" src="/images/tokyo/tokyo-market-counter-768.webp" srcset="/images/tokyo/tokyo-market-counter-480.webp 480w, /images/tokyo/tokyo-market-counter-768.webp 768w" sizes="(max-width: 800px) 76vw, 270px" loading="lazy" fetchpriority="low" decoding="async" alt="Two guests stopping at a market counter"><span class="sample-route-duration">8 hours · 09:00–17:00</span><strong>Tsukiji, Asakusa &amp; Ginza</strong><span>Market, temple culture &amp; city life</span><span>About 5–7 km · 3.1–4.3 miles</span><span class="sample-route-action">See route &amp; budget →</span></a>
       </nav>
       <p class="sample-note">All times are Japan Standard Time (JST). These are alternative examples, not a fixed group route. Distances and local spending are planning estimates; your guide confirms a suitable plan for your date and hotel.</p>
     </section>
@@ -1547,10 +1545,10 @@ footer.site{
       </div>
       <div class="sample-next">
         <div><h3>Make this day your own</h3><p>Share your date, hotel, interests and walking preferences to plan your private tour.</p></div>
-        <a class="sample-button" href="#booking" data-sample-preset="4h-2guests">Choose 4 hours · 2 guests</a>
+        <a class="sample-button" href="#booking" data-sample-preset="4">Choose 4 hours</a>
       </div>
-      <p class="sample-note">The selection opens the price and inquiry options. You can change your group size there. Sending an inquiry does not confirm a booking. <a href="#sample-itineraries">Compare all three sample routes</a>.</p>
-      <noscript><p class="sample-note">If the price selector is unavailable, use the group price table and include “4 hours, 2 guests” in your inquiry.</p></noscript>
+      <p class="sample-note">Your chosen group size stays the same. You can adjust it before you inquire. Sending an inquiry does not confirm a booking. <a href="#sample-itineraries">Compare all three sample routes</a>.</p>
+      <noscript><p class="sample-note">If the price selector is unavailable, use the group price table and include your group size and preferred duration (4 hours) in your inquiry.</p></noscript>
     </section>
 
     <section class="sample-route" id="sample-itinerary" aria-labelledby="sample-itinerary-title">
@@ -1609,10 +1607,10 @@ footer.site{
       </div>
       <div class="sample-next">
         <div><h3>Make this day your own</h3><p>Use the example as a starting point. Share your date, hotel, interests and walking preferences.</p></div>
-        <a class="sample-button" href="#booking" data-sample-preset="6h-2guests">Choose 6 hours · 2 guests</a>
+        <a class="sample-button" href="#booking" data-sample-preset="6">Choose 6 hours</a>
       </div>
-      <p class="sample-note">The selection opens the existing price and inquiry options. You can change your group size there. Sending an inquiry does not confirm a booking.</p>
-      <noscript><p class="sample-note">If the price selector is unavailable, use the group price table and include “6 hours, 2 guests” in your inquiry.</p></noscript>
+      <p class="sample-note">Your chosen group size stays the same. You can adjust it before you inquire. Sending an inquiry does not confirm a booking.</p>
+      <noscript><p class="sample-note">If the price selector is unavailable, use the group price table and include your group size and preferred duration (6 hours) in your inquiry.</p></noscript>
     </section>
 
     <section class="sample-route" id="sample-itinerary-8h" aria-labelledby="sample-itinerary-8h-title">
@@ -1673,10 +1671,10 @@ footer.site{
       </div>
       <div class="sample-next">
         <div><h3>Make this day your own</h3><p>Share your date, hotel, interests and walking preferences to plan your private tour.</p></div>
-        <a class="sample-button" href="#booking" data-sample-preset="8h-2guests">Choose 8 hours · 2 guests</a>
+        <a class="sample-button" href="#booking" data-sample-preset="8">Choose 8 hours</a>
       </div>
-      <p class="sample-note">The selection opens the price and inquiry options. You can change your group size there. Sending an inquiry does not confirm a booking. <a href="#sample-itineraries">Compare all three sample routes</a>.</p>
-      <noscript><p class="sample-note">If the price selector is unavailable, use the group price table and include “8 hours, 2 guests” in your inquiry.</p></noscript>
+      <p class="sample-note">Your chosen group size stays the same. You can adjust it before you inquire. Sending an inquiry does not confirm a booking. <a href="#sample-itineraries">Compare all three sample routes</a>.</p>
+      <noscript><p class="sample-note">If the price selector is unavailable, use the group price table and include your group size and preferred duration (8 hours) in your inquiry.</p></noscript>
     </section>
 
     <section class="details-section" id="before-you-book" style="margin-top:36px;" aria-labelledby="before-you-book-title">
@@ -1743,16 +1741,16 @@ footer.site{
 
 <div class="sticky-buy" id="stickyBuy" aria-label="Reservation summary">
   <div class="sticky-inner">
-    <div class="sticky-left">
-      <div class="sticky-line1" id="stickyLine">4h · 2 guests</div>
+    <a class="sticky-left" href="#booking">
+      <div class="sticky-line1" id="stickyLine">4, 6 or 8 hours</div>
       <div class="sticky-price">
-        <span id="stickyPrice">USD 349 total</span>
-        <span class="total" id="stickyTotal">USD 174.50/person</span>
+        <span id="stickyPrice">See prices</span>
+        <span class="total" id="stickyTotal" hidden></span>
       </div>
-    </div>
+    </a>
     <div class="sticky-actions">
-      <a class="sticky-btn whatsapp-action" id="bookBtn" data-cta-location="sticky" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0AI%20would%20like%20a%204-hour%20private%20Tokyo%20tour%20for%202%20guests.%0ADisplayed%20group%20total%3A%20USD%20349.%0APreferred%20date%3A%20%5BTYPE%20HERE%5D%0AHotel%20area%3A%20%5BTYPE%20HERE%5D%0AInterests%3A%20%5BTYPE%20HERE%5D%0APlease%20confirm%20availability%2C%20the%20final%20amount%20and%20payment%20details." target="_blank" rel="noopener" aria-label="Check availability on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>WhatsApp</a>
-      <!--email_off--><a class="sticky-btn sticky-email" id="stickyEmailBtn" data-cta-location="sticky" href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0AI%20would%20like%20a%204-hour%20private%20Tokyo%20tour%20for%202%20guests.%0ADisplayed%20group%20total%3A%20USD%20349.%0APreferred%20date%3A%20%5BTYPE%20HERE%5D%0AHotel%20area%3A%20%5BTYPE%20HERE%5D%0AInterests%3A%20%5BTYPE%20HERE%5D%0APlease%20confirm%20availability%2C%20the%20final%20amount%20and%20payment%20details." aria-label="Check availability by email">Email</a><!--/email_off-->
+      <a class="sticky-btn whatsapp-action" id="bookBtn" data-cta-location="sticky" data-contact-selection="false" href="https://wa.me/819084350822?text=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" target="_blank" rel="noopener" aria-label="Check availability on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.58 0 .36 5.21.36 11.67c0 2.06.54 4.08 1.56 5.86L0 24l6.63-1.88a12 12 0 0 0 5.43 1.35h.01c6.48 0 11.7-5.21 11.7-11.67 0-3.12-1.23-6.05-3.25-8.32zM12.06 22a9.9 9.9 0 0 1-5.04-1.37l-.36-.21-3.94 1.12 1.12-3.84-.23-.39a9.83 9.83 0 0 1-1.5-5.05C2.1 6.4 6.66 1.9 12.06 1.9c2.6 0 5.04 1.01 6.88 2.84a9.6 9.6 0 0 1 2.85 6.92c0 5.4-4.56 9.99-9.93 9.99zm5.04-7.6c-.27-.13-1.6-.79-1.84-.88-.24-.09-.42-.13-.6.13-.18.27-.69.88-.84 1.06-.16.18-.31.2-.58.07-.27-.13-1.14-.42-2.17-1.33-.8-.69-1.34-1.55-1.5-1.82-.16-.27-.02-.42.11-.55.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.6-1.45-.82-1.99-.22-.54-.44-.46-.6-.47h-.51c-.18 0-.47.07-.72.34-.24.27-.95.93-.95 2.27 0 1.34.98 2.63 1.12 2.81.13.18 1.93 2.93 4.68 4.04.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.27.23-.62.23-1.15.16-1.27-.06-.11-.24-.18-.51-.31z"/></svg>WhatsApp</a>
+      <!--email_off--><a class="sticky-btn sticky-email" id="stickyEmailBtn" data-cta-location="sticky" data-contact-selection="false" href="mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&amp;body=Hello%20Tokyo%20Signature%20Tours%2C%0ACould%20you%20check%20availability%20for%20a%20private%20Tokyo%20tour%3F%0APreferred%20date%3A%0ATour%20length%3A%0AGroup%20size%3A" aria-label="Check availability by email">Email</a><!--/email_off-->
     </div>
   </div>
 </div>
@@ -1887,119 +1885,6 @@ footer.site{
       });
     });
 
-  /* ---------- Booking widget ---------- */
-  (function(){
-    const shell = document.getElementById('booking');
-    if (!shell) return;
-
-    /* === TOTAL prices (group totals in USD) === */
-    const prices = {
-      4:{1:269,2:349,3:399,4:449,5:499,6:549},
-      6:{1:399,2:499,3:549,4:609,5:659,6:709},
-      8:{1:499,2:599,3:649,4:699,5:749,6:799}
-    };
-
-    const sticky = document.getElementById('stickyBuy');
-    const bookBtn = document.getElementById('bookBtn');
-    const stickyEmailBtn = document.getElementById('stickyEmailBtn');
-    const stickyLine = document.getElementById('stickyLine');
-    const stickyPrice = document.getElementById('stickyPrice');
-    const stickyTotal = document.getElementById('stickyTotal');
-    const summaryLine = document.getElementById('summaryLine');
-    const summaryPrice = document.getElementById('summaryPrice');
-    const summaryTotal = document.getElementById('summaryTotal');
-    const segBtns = [...document.querySelectorAll('.seg-btn')];
-    const guestBtns = [...document.querySelectorAll('.guest-btn')];
-    const durationScroll = document.getElementById('durationScroll');
-    const prevBtn = document.getElementById('durPrev');
-    const nextBtn = document.getElementById('durNext');
-    let state = { duration: 4, guests: 2 };
-    const fmt = n => `USD ${Number(n).toLocaleString('en-US', {minimumFractionDigits:Number.isInteger(Number(n))?0:2, maximumFractionDigits:2})}`;
-
-    /* Per-person = total / guests, rounded */
-    const perPerson = (total, guests) => Number((total / guests).toFixed(2));
-
-    const render = ()=>{
-      segBtns.forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.duration)===state.duration)));
-      guestBtns.forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.guests)===state.guests)));
-      const total = prices[state.duration]?.[state.guests];
-      const pp = total != null ? perPerson(total, state.guests) : null;
-      shell.dataset.tourDuration = String(state.duration);
-      shell.dataset.groupSize = String(state.guests);
-      shell.dataset.totalPriceUsd = String(total);
-      shell.dataset.pricePerPersonUsd = String(pp);
-      const guestWord = state.guests === 1 ? 'guest' : 'guests';
-      const line = `${state.duration} Hours · ${state.guests} ${guestWord}`;
-
-      if (summaryLine) summaryLine.textContent = line;
-      if (stickyLine) stickyLine.textContent = `${state.duration}h · ${state.guests} ${guestWord}`;
-
-      if (summaryPrice && total != null) summaryPrice.textContent = `${fmt(total)} total`;
-      if (stickyPrice && total != null) stickyPrice.textContent = `${fmt(total)} total`;
-      [summaryTotal, stickyTotal].forEach(el => {
-        if (!el) return;
-        el.textContent = state.guests > 1 && pp != null ? `${fmt(pp)}/person` : '';
-        el.hidden = state.guests === 1;
-      });
-
-      const message = `Hello Tokyo Signature Tours,\nI would like a ${state.duration}-hour private Tokyo tour for ${state.guests} ${guestWord}.\nDisplayed group total: USD ${total}.\nPreferred date: [TYPE HERE]\nHotel area: [TYPE HERE]\nInterests: [TYPE HERE]\nPlease confirm availability, the final amount and payment details.`;
-      const url = `https://wa.me/819084350822?text=${encodeURIComponent(message)}`;
-      const emailUrl = `mailto:info@tokyosignaturetours.com?subject=Private%20Tokyo%20Tour%20Inquiry&body=${encodeURIComponent(message)}`;
-      if (bookBtn) bookBtn.href = url;
-      if (stickyEmailBtn) stickyEmailBtn.href = emailUrl;
-      document.getElementById('bookingInquiry').href = url;
-      document.getElementById('bookingEmail').href = emailUrl;
-    };
-    const centerSelected = (behavior='smooth')=>{
-      if (!durationScroll) return;
-      const sel = segBtns.find(b=>Number(b.dataset.duration)===state.duration);
-      if (!sel) return;
-      const target = sel.offsetLeft - (durationScroll.clientWidth - sel.offsetWidth)/2;
-      durationScroll.scrollTo({left: Math.max(0,target), behavior});
-    };
-    const arrowState = ()=>{
-      if (!durationScroll||!prevBtn||!nextBtn) return;
-      const max = durationScroll.scrollWidth - durationScroll.clientWidth;
-      prevBtn.disabled = durationScroll.scrollLeft <= 2;
-      nextBtn.disabled = durationScroll.scrollLeft >= max - 2;
-    };
-    const scrollBy = (dir)=>{
-      const card = segBtns[0]; if (!card) return;
-      durationScroll.scrollBy({left: dir*(card.getBoundingClientRect().width+14), behavior:'smooth'});
-    };
-
-    // Reuse the price widget so inquiry links and selected-price tracking stay in sync.
-    document.querySelectorAll('[data-sample-preset]').forEach(link => {
-      link.addEventListener('click', () => {
-        const match = /^(4|6|8)h-2guests$/.exec(link.dataset.samplePreset || '');
-        if (!match) return;
-        state.duration = Number(match[1]);
-        state.guests = 2;
-        render();
-        centerSelected('auto');
-        arrowState();
-      });
-    });
-
-    segBtns.forEach(btn=>btn.addEventListener('click',()=>{ state.duration=Number(btn.dataset.duration); render(); centerSelected('smooth'); btn.blur(); }));
-    guestBtns.forEach(btn=>btn.addEventListener('click',()=>{ state.guests=Number(btn.dataset.guests); render(); btn.blur(); }));
-    prevBtn && prevBtn.addEventListener('click',()=>scrollBy(-1));
-    nextBtn && nextBtn.addEventListener('click',()=>scrollBy(1));
-    durationScroll && durationScroll.addEventListener('scroll',()=>requestAnimationFrame(arrowState),{passive:true});
-    if (sticky){
-      const mq = window.matchMedia('(min-width: 900px)');
-      const handle = ()=>{ if (mq.matches){ sticky.style.display='none'; document.body.classList.remove('has-sticky'); } else { sticky.style.display='block'; document.body.classList.add('has-sticky'); } };
-      mq.addEventListener ? mq.addEventListener('change',handle) : mq.addListener(handle);
-      handle();
-    }
-
-    render();
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ centerSelected('auto'); arrowState(); }));
-    window.addEventListener('load',()=>setTimeout(()=>{centerSelected('auto');arrowState();},120));
-    window.addEventListener('resize',()=>setTimeout(()=>{centerSelected('auto');arrowState();},150));
-    window.addEventListener('orientationchange',()=>setTimeout(()=>{centerSelected('auto');arrowState();},250));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>setTimeout(()=>{centerSelected('auto');arrowState();},120));
-  })();
 
 })();
 

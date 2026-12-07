@@ -678,6 +678,8 @@ footer.site{
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
 <link rel="stylesheet" href="/assets/whatsapp-actions.css?v=20261119-whatsapp" />
 <link rel="stylesheet" href="/assets/home-style.css?v=20261207unify" />
+<link rel="stylesheet" href="/assets/tour-photos.css?v=20261207a" />
+<script defer src="/assets/tour-photos.js?v=20261207a"></script>
 </head>
 <body class="subpage">
 
@@ -771,6 +773,27 @@ footer.site{
 </section>
 
 
+
+<section class="tst-photos" data-tour-photos data-shape="wide" id="guest-gallery" aria-labelledby="guest-gallery-title" aria-roledescription="carousel">
+  <div class="container">
+    <div class="tst-photos-head">
+      <h2 id="guest-gallery-title">Moments From Our Tokyo Tours</h2>
+      <div class="tst-photos-controls" hidden>
+        <button type="button" data-play aria-controls="guest-gallery-rail">Play photos</button>
+        <button type="button" data-prev aria-label="Previous photo" aria-controls="guest-gallery-rail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6"/></svg></button>
+        <button type="button" data-next aria-label="Next photo" aria-controls="guest-gallery-rail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <ul class="tst-photos-rail" id="guest-gallery-rail" tabindex="0" aria-label="Tour photos" role="list">
+        <li><img width="768" height="576" src="/images/tokyo/asakusa-fortunes-768.webp" srcset="/images/tokyo/asakusa-fortunes-480.webp 480w, /images/tokyo/asakusa-fortunes-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="Two smiling guests showing the paper fortunes they drew at a temple"></li>
+        <li><img width="768" height="576" src="/images/tokyo/tokyo-skyline-768.webp" srcset="/images/tokyo/tokyo-skyline-480.webp 480w, /images/tokyo/tokyo-skyline-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="Visitors taking in the Tokyo skyline through tall observation deck windows"></li>
+        <li><img width="768" height="576" src="/images/tokyo/meiji-shrine-sake-barrels-768.webp" srcset="/images/tokyo/meiji-shrine-sake-barrels-480.webp 480w, /images/tokyo/meiji-shrine-sake-barrels-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="A couple in front of the rows of decorated sake barrels at Meiji Shrine"></li>
+        <li><img width="768" height="576" src="/images/tokyo/tokyo-backstreet-walk-768.webp" srcset="/images/tokyo/tokyo-backstreet-walk-480.webp 480w, /images/tokyo/tokyo-backstreet-walk-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="A guide with four guests on a narrow Tokyo street lined with small shops"></li>
+        <li><img width="768" height="576" src="/images/tokyo/tokyo-lunch-with-a-view-768.webp" srcset="/images/tokyo/tokyo-lunch-with-a-view-480.webp 480w, /images/tokyo/tokyo-lunch-with-a-view-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="Three guests sharing lunch with a view of a green park and the Tokyo skyline"></li>
+    </ul>
+    <div class="tst-photos-footer"><a href="/#gallery">View more tour photos <span aria-hidden="true">→</span></a><span data-position></span></div>
+  </div>
+</section>
 
 <section class="review-planning" aria-labelledby="review-planning-title">
   <div class="container">

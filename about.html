@@ -744,6 +744,8 @@ footer.site{
 <script defer src="/assets/instagram.js?v=20261207auto"></script>
 <link rel="stylesheet" href="/assets/whatsapp-actions.css?v=20261119-whatsapp" />
 <link rel="stylesheet" href="/assets/home-style.css?v=20261207unify" />
+<link rel="stylesheet" href="/assets/tour-photos.css?v=20261207a" />
+<script defer src="/assets/tour-photos.js?v=20261207a"></script>
 </head>
 <body class="subpage">
 
@@ -853,6 +855,28 @@ footer.site{
   </div>
 </section>
 
+<section class="tst-photos" data-tour-photos data-shape="wide" id="gallery" aria-labelledby="section-4-title" aria-roledescription="carousel">
+  <div class="container">
+    <div class="tst-photos-head">
+      <h2 id="section-4-title">On Tour With Our Guests</h2>
+      <div class="tst-photos-controls" hidden>
+        <button type="button" data-play aria-controls="gallery-rail">Play photos</button>
+        <button type="button" data-prev aria-label="Previous photo" aria-controls="gallery-rail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6"/></svg></button>
+        <button type="button" data-next aria-label="Next photo" aria-controls="gallery-rail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <ul class="tst-photos-rail" id="gallery-rail" tabindex="0" aria-label="Tour photos" role="list">
+        <li><img width="768" height="576" src="/images/tokyo/tokyo-backstreet-walk-768.webp" srcset="/images/tokyo/tokyo-backstreet-walk-480.webp 480w, /images/tokyo/tokyo-backstreet-walk-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="A guide with four guests on a narrow Tokyo street lined with small shops"></li>
+        <li><img width="768" height="576" src="/images/tokyo/asakusa-fortunes-768.webp" srcset="/images/tokyo/asakusa-fortunes-480.webp 480w, /images/tokyo/asakusa-fortunes-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="Two smiling guests showing the paper fortunes they drew at a temple"></li>
+        <li><img width="768" height="576" src="/images/tokyo/tokyo-skyline-768.webp" srcset="/images/tokyo/tokyo-skyline-480.webp 480w, /images/tokyo/tokyo-skyline-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="Visitors taking in the Tokyo skyline through tall observation deck windows"></li>
+        <li><img width="768" height="576" src="/images/tokyo/meiji-shrine-sake-barrels-768.webp" srcset="/images/tokyo/meiji-shrine-sake-barrels-480.webp 480w, /images/tokyo/meiji-shrine-sake-barrels-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="A couple in front of the rows of decorated sake barrels at Meiji Shrine"></li>
+        <li><img width="768" height="576" src="/images/tokyo/tokyo-lunch-with-a-view-768.webp" srcset="/images/tokyo/tokyo-lunch-with-a-view-480.webp 480w, /images/tokyo/tokyo-lunch-with-a-view-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="Three guests sharing lunch with a view of a green park and the Tokyo skyline"></li>
+        <li><img width="768" height="576" src="/images/tokyo/shrine-visit-with-guide-768.webp" srcset="/images/tokyo/shrine-visit-with-guide-480.webp 480w, /images/tokyo/shrine-visit-with-guide-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="A small group and their guide smiling beside a wall of sake barrels"></li>
+    </ul>
+    <div class="tst-photos-footer"><a href="/private-tokyo-tour-guide.html">Meet our local guides <span aria-hidden="true">→</span></a><span data-position></span></div>
+  </div>
+</section>
+
 <section aria-labelledby="about-facts-title">
   <div class="container">
     <div class="section-head">
@@ -920,31 +944,6 @@ footer.site{
         <p>No shared groups, no microphones, no flags. Just you and your party, at your own rhythm, with a guide who knows the city.</p>
       </div>
     </div>
-  </div>
-</section>
-
-<section aria-labelledby="section-4-title">
-  <div class="container">
-    <div class="section-head">
-      <span class="section-eyebrow">Moments</span>
-      <h2 id="section-4-title">Photo Gallery</h2>
-    </div>
-    <div class="slider-wrap" id="tst-slider">
-      <div class="slider-track">
-        <div class="slide"><img width="1280" height="960" srcset="/images/optimized/TourPhoto-1-640.webp 640w, /images/optimized/TourPhoto-1-1280.webp 1280w" sizes="(max-width: 1200px) calc(100vw - 40px), 1140px" src="/images/optimized/TourPhoto-1-1280.webp"  alt="Tour guests posing on a city street with a tall tower in the background" loading="lazy" decoding="async"></div>
-        <div class="slide"><img width="1280" height="960" srcset="/images/optimized/TourPhoto-2-640.webp 640w, /images/optimized/TourPhoto-2-1280.webp 1280w" sizes="(max-width: 1200px) calc(100vw - 40px), 1140px" src="/images/optimized/TourPhoto-2-1280.webp"  alt="Tour guests outside a venue with sumo show signs" loading="lazy" decoding="async"></div>
-        <div class="slide"><img width="1280" height="1707" srcset="/images/optimized/TourPhoto-4-640.webp 640w, /images/optimized/TourPhoto-4-1280.webp 1280w" sizes="(max-width: 1200px) calc(100vw - 40px), 1140px" src="/images/optimized/TourPhoto-4-1280.webp"  alt="Tour guests walking along a busy shopping street" loading="lazy" decoding="async"></div>
-        <div class="slide"><img width="1280" height="960" srcset="/images/optimized/TourPhoto-5-640.webp 640w, /images/optimized/TourPhoto-5-1280.webp 1280w" sizes="(max-width: 1200px) calc(100vw - 40px), 1140px" src="/images/optimized/TourPhoto-5-1280.webp"  alt="Tour guests standing in front of a large traditional gate" loading="lazy" decoding="async"></div>
-        <div class="slide"><img width="1280" height="960" srcset="/images/optimized/TourPhoto-6-640.webp 640w, /images/optimized/TourPhoto-6-1280.webp 1280w" sizes="(max-width: 1200px) calc(100vw - 40px), 1140px" src="/images/optimized/TourPhoto-6-1280.webp"  alt="Tour guests posing in front of a wall of decorated sake barrels" loading="lazy" decoding="async"></div>
-        <div class="slide"><img width="1280" height="960" srcset="/images/optimized/TourPhoto-7-640.webp 640w, /images/optimized/TourPhoto-7-1280.webp 1280w" sizes="(max-width: 1200px) calc(100vw - 40px), 1140px" src="/images/optimized/TourPhoto-7-1280.webp"  alt="Tour guests posing in front of a torii gate surrounded by trees" loading="lazy" decoding="async"></div>
-        <div class="slide"><img width="1280" height="960" srcset="/images/optimized/TourPhoto-8-640.webp 640w, /images/optimized/TourPhoto-8-1280.webp 1280w" sizes="(max-width: 1200px) calc(100vw - 40px), 1140px" src="/images/optimized/TourPhoto-8-1280.webp"  alt="Tour guests on a theater stage with red curtains and an illuminated sign" loading="lazy" decoding="async"></div>
-        <div class="slide"><img width="1280" height="1707" srcset="/images/optimized/TourPhoto-9-640.webp 640w, /images/optimized/TourPhoto-9-1280.webp 1280w" sizes="(max-width: 1200px) calc(100vw - 40px), 1140px" src="/images/optimized/TourPhoto-9-1280.webp"  alt="Tour guests at the entrance to a narrow shopping passage" loading="lazy" decoding="async"></div>
-        <div class="slide"><img width="1280" height="960" srcset="/images/optimized/TourPhoto-11-640.webp 640w, /images/optimized/TourPhoto-11-1280.webp 1280w" sizes="(max-width: 1200px) calc(100vw - 40px), 1140px" src="/images/optimized/TourPhoto-11-1280.webp" alt="Tour guests standing beside a tiled-roof wall" loading="lazy" decoding="async"></div>
-      </div>
-      <button class="slider-btn slider-prev" aria-label="Previous slide" type="button">‹</button>
-      <button class="slider-btn slider-next" aria-label="Next slide" type="button">›</button>
-    </div>
-    <div class="slider-dots" id="tst-dots"></div>
   </div>
 </section>
 
@@ -1107,45 +1106,6 @@ footer.site{
     openBtn.setAttribute('aria-expanded', 'false');
   })();
 
-  /* ---------- Photo Slider ---------- */
-  (function(){
-    const wrap = document.getElementById('tst-slider');
-    if (!wrap) return;
-    const track = wrap.querySelector('.slider-track');
-    const slides = [...wrap.querySelectorAll('.slide')];
-    const prev = wrap.querySelector('.slider-prev');
-    const next = wrap.querySelector('.slider-next');
-    const dotsWrap = document.getElementById('tst-dots');
-    if (!slides.length) return;
-
-    let index = 0;
-    const go = (i)=>{
-      index = (i + slides.length) % slides.length;
-      track.style.transform = `translateX(${-index*100}%)`;
-      if (dotsWrap) [...dotsWrap.children].forEach((d,di)=>d.classList.toggle('active', di===index));
-    };
-    if (dotsWrap){
-      slides.forEach((_,i)=> {
-        const b = document.createElement('button');
-        b.className = 'slider-dot' + (i===0?' active':'');
-        b.type = 'button';
-        b.setAttribute('aria-label', `Go to slide ${i+1}`);
-        b.addEventListener('click', ()=>go(i));
-        dotsWrap.appendChild(b);
-      });
-    }
-    prev && prev.addEventListener('click', ()=>go(index-1));
-    next && next.addEventListener('click', ()=>go(index+1));
-    let startX=0, deltaX=0;
-    wrap.addEventListener('touchstart', e=>{ startX=e.touches[0].clientX; }, {passive:true});
-    wrap.addEventListener('touchmove',  e=>{ deltaX=e.touches[0].clientX - startX; }, {passive:true});
-    wrap.addEventListener('touchend', ()=>{ if (Math.abs(deltaX)>50) go(index + (deltaX<0?1:-1)); startX=0; deltaX=0; });
-    go(0);
-
-    let timer = setInterval(()=>go(index+1), 7000);
-    wrap.addEventListener('mouseenter', ()=>clearInterval(timer));
-    wrap.addEventListener('mouseleave', ()=>{ timer = setInterval(()=>go(index+1), 7000); });
-  })();
 
 })();
 

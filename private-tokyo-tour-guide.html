@@ -829,6 +829,8 @@
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
 <link rel="stylesheet" href="/assets/whatsapp-actions.css?v=20261119-whatsapp" />
 <link rel="stylesheet" href="/assets/home-style.css?v=20261207unify" />
+<link rel="stylesheet" href="/assets/tour-photos.css?v=20261207a" />
+<script defer src="/assets/tour-photos.js?v=20261207a"></script>
 </head>
 
 <body class="subpage">
@@ -883,7 +885,7 @@
 <main id="main" tabindex="-1">
     <section class="hero" id="top" aria-labelledby="top-title">
       <div class="container hero-wrap">
-        <div>
+        <div class="hero-copy">
           <span class="section-eyebrow">Personalized Experiences. Genuine Japanese Hospitality.</span>
           <h1 id="top-title">Private Tour Guides in Tokyo</h1>
           <p class="lead">
@@ -914,7 +916,7 @@
           </ul>
         </div>
         <div class="hero-img">
-          <img width="1280" height="789" srcset="/images/optimized/hero-photo-640.webp 640w, /images/optimized/hero-photo-1280.webp 1280w" sizes="(max-width: 899px) calc(100vw - 40px), (max-width: 1200px) 50vw, 560px" src="/images/optimized/hero-photo-1280.webp" loading="eager" fetchpriority="high" decoding="async" alt="Cherry blossoms and a red pagoda overlooking a city and a snow-capped mountain" />
+          <img width="1152" height="864" src="/images/tokyo/crepes-with-your-guide-1152.webp" srcset="/images/tokyo/crepes-with-your-guide-640.webp 640w, /images/tokyo/crepes-with-your-guide-1152.webp 1152w" sizes="(max-width: 899px) min(580px, 92vw), (max-width: 1100px) 45vw, 490px" loading="eager" fetchpriority="high" decoding="async" alt="Two guests and their guide with freshly made crepes at a Tokyo shop">
         </div>
       </div>
     </section>
@@ -970,6 +972,27 @@
         <nav class="page-links" aria-label="Choose your private guide"><a href="/about.html#taka">Meet founder Taka</a><a href="/reviews.html#guide-reviews">Read guide-team guest experiences</a><a href="/tours.html#choose-duration">Compare tour lengths and prices</a><a href="/contact.html">Ask about your date and guide</a></nav>
       </div>
     </section>
+
+<section class="tst-photos" data-tour-photos data-shape="wide" id="guide-gallery" aria-labelledby="guide-gallery-title" aria-roledescription="carousel">
+  <div class="container">
+    <div class="tst-photos-head">
+      <h2 id="guide-gallery-title">A Day With a Local Guide</h2>
+      <div class="tst-photos-controls" hidden>
+        <button type="button" data-play aria-controls="guide-gallery-rail">Play photos</button>
+        <button type="button" data-prev aria-label="Previous photo" aria-controls="guide-gallery-rail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6"/></svg></button>
+        <button type="button" data-next aria-label="Next photo" aria-controls="guide-gallery-rail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <ul class="tst-photos-rail" id="guide-gallery-rail" tabindex="0" aria-label="Tour photos" role="list">
+        <li><img width="768" height="576" src="/images/tokyo/shrine-visit-with-guide-768.webp" srcset="/images/tokyo/shrine-visit-with-guide-480.webp 480w, /images/tokyo/shrine-visit-with-guide-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="A small group and their guide smiling beside a wall of sake barrels"></li>
+        <li><img width="768" height="576" src="/images/tokyo/tokyo-backstreet-walk-768.webp" srcset="/images/tokyo/tokyo-backstreet-walk-480.webp 480w, /images/tokyo/tokyo-backstreet-walk-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="A guide with four guests on a narrow Tokyo street lined with small shops"></li>
+        <li><img width="768" height="576" src="/images/tokyo/tokyo-lunch-with-a-view-768.webp" srcset="/images/tokyo/tokyo-lunch-with-a-view-480.webp 480w, /images/tokyo/tokyo-lunch-with-a-view-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="Three guests sharing lunch with a view of a green park and the Tokyo skyline"></li>
+        <li><img width="768" height="576" src="/images/tokyo/asakusa-fortunes-768.webp" srcset="/images/tokyo/asakusa-fortunes-480.webp 480w, /images/tokyo/asakusa-fortunes-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="Two smiling guests showing the paper fortunes they drew at a temple"></li>
+        <li><img width="768" height="576" src="/images/tokyo/meiji-shrine-sake-barrels-768.webp" srcset="/images/tokyo/meiji-shrine-sake-barrels-480.webp 480w, /images/tokyo/meiji-shrine-sake-barrels-768.webp 768w" sizes="(max-width: 599px) 85vw, (max-width: 1099px) 48vw, 520px" loading="lazy" fetchpriority="low" decoding="async" alt="A couple in front of the rows of decorated sake barrels at Meiji Shrine"></li>
+    </ul>
+    <div class="tst-photos-footer"><a href="/tours.html#booking">Explore tours &amp; prices <span aria-hidden="true">→</span></a><span data-position></span></div>
+  </div>
+</section>
 
     <section id="guide-standards" aria-labelledby="guide-standards-title">
       <div class="container">

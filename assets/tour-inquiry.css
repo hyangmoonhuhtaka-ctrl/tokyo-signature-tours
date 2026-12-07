@@ -1,0 +1,42 @@
+/* Keep the familiar duration cards, visible together at every width. */
+#booking { scroll-margin-top: 86px }
+#booking .duration-wrap { padding: 0 }
+#booking .seg-scroll {
+  overflow: visible; margin: 0; padding: 0; touch-action: auto; scroll-snap-type: none;
+}
+#booking .seg-scroll::before, #booking .seg-scroll::after { display: none }
+#booking .seg { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; min-width: 0 }
+#booking .seg-btn { width: 100%; min-width: 0; max-width: none; min-height: 0; padding: 14px }
+#booking .seg-top { flex-wrap: wrap; gap: 6px }
+#booking .seg-name { font: 750 17px/1.25 system-ui,sans-serif }
+#booking .seg-tag { font: 700 16px/1.2 system-ui,sans-serif; letter-spacing: 0; padding: 4px 9px; color: #303641 }
+#booking .seg-desc, #booking #inquiry-rate-label { margin: 5px 0 0; font: 400 14px/1.45 system-ui,sans-serif; color: #505965 }
+#booking .seg-btn[aria-pressed=true], #booking .guest-btn[aria-pressed=true] { border-color: #aa305c; box-shadow: inset 0 0 0 1px #aa305c }
+.inquiry-tools { margin: 8px 0; max-width: 100%; overflow-wrap: anywhere }
+.inquiry-tools button, #inquiry-selection a {
+  background: transparent; border: none; cursor: pointer; color: #303641; text-decoration: underline;
+  text-underline-offset: 3px; padding: 9px 0; margin-right: 16px; font: 600 15px/1.5 system-ui,sans-serif; min-height: 44px;
+}
+.inquiry-tools [hidden], #inquiry-selection[hidden], #edit-inquiry[hidden] { display: none }
+#inquiry-status { display: block; font-size: 15px; line-height: 1.5 }
+#inquiry-preview { box-sizing: border-box; padding: 12px; width: 100%; font: 16px/1.5 system-ui,sans-serif }
+#inquiry-selection { margin: 12px 0; font-size: 16px }
+#inquiry-choice { margin-right: 16px }
+#group-quotes { scroll-margin-top: 100px }
+#stickyBuy a.sticky-left { color: inherit; text-decoration: none; min-height: 44px; justify-content: center }
+#stickyBuy #stickyLine { white-space: normal; text-transform: none; letter-spacing: 0 }
+#stickyBuy #stickyPrice { text-decoration: underline; text-underline-offset: 3px; font-size: 16px }
+#booking button:focus-visible, .inquiry-tools button:focus-visible, #stickyBuy a:focus-visible {
+  outline: 3px solid #273852; outline-offset: 3px;
+}
+@media (max-width: 899px) {
+  #booking .seg { grid-template-columns: minmax(0,1fr); gap: 8px }
+  #booking .seg-btn { padding: 9px 13px }
+  #booking .seg-desc { margin-top: 2px }
+  #booking button, .inquiry-tools button, #booking a { scroll-margin-bottom: 115px }
+}
+@media (max-width: 380px) {
+  #stickyBuy #stickyPrice { font-size: 14px }
+  #stickyBuy .sticky-actions a { padding-inline: 8px; font-size: 12px }
+  #stickyBuy #bookBtn svg { display: none }
+}
