@@ -78,16 +78,20 @@ for (const topic of topics) {
     const tag = slot?.[0] || '';
     const section = slot ? card.slice(slot.index, slots[i+1]?.index ?? card.length) : '';
     const key = tag.match(/data-review-pick="([^"]+)"/)?.[1];
-    const links = [...section.matchAll(/<a class="guest-photo" href="([^"]+)"[^>]*>\s*<img\b[^>]*\ssrc="([^"]+)"[^>]*>/g)];
-    const valid = links.length === count(section,/class="guest-photo"/g) && links.every(([,href,src]) => href === src && safeReviewPhotoUrl(src));
+    const legacyLinks = [...section.matchAll(/<a class="guest-photo" href="([^"]+)"[^>]*>\s*<img\b[^>]*\ssrc="([^"]+)"[^>]*>/g)];
+    const links = [...section.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*data-photo-key="([a-f0-9]{64})"[^>]*>/g)];
+    const photoCount = legacyLinks.length + links.length;
+    const valid = legacyLinks.length === count(section,/class="guest-photo"/g) &&
+      legacyLinks.every(([,href,src]) => href === src && safeReviewPhotoUrl(src)) &&
+      links.length === count(section,/data-photo-key=/g) && links.every(([,href]) => safeReviewPhotoUrl(href));
     const ok = valid && key && !picks.has(key) && tag.includes('data-story-rendered="true"') && !/\shidden\b/.test(tag) &&
       count(section,/<blockquote class="story-quote">[^<]+<\/blockquote>/g) === 1 &&
       count(section,/<p class="story-full">[^<]+<\/p>/g) === 1 && section.includes('<details class="story-details"><summary>');
     if (key) picks.add(key);
     if (ok) ready++;
-    counts.push(ok ? links.length : 'invalid');
-    photos += links.length;
-    if (ok && !links.length) noPhotos.push(topic + '/' + (i+1));
+    counts.push(ok ? photoCount : 'invalid');
+    photos += photoCount;
+    if (ok && !photoCount) noPhotos.push(topic + '/' + (i+1));
   }
   const all = matches.length === 1 && slots.length === slotsPerTopic && ready === slotsPerTopic;
   rendered += ready;

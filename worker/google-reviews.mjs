@@ -1,6 +1,6 @@
-import { findPhotoPick, photoKey } from '../lib/story-keys.mjs';
+import { findPhotoPick, photoKey, reviewKey, stablePhotoKey } from '../lib/story-keys.mjs';
 import { allowedOrigin, authorized, createRedis, readSnapshot, syncReviews } from '../lib/google-reviews.mjs';
-import { createReviewPageModel, rewriteReviewPage } from '../lib/review-html.mjs';
+import { createReviewPageModel, reviewLandingPath, rewriteReviewPage } from '../lib/review-html.mjs';
 
 // Google credentials and the Redis token are
 // Cloudflare secrets; all environment values are passed explicitly per event.
@@ -23,7 +23,7 @@ function productionEnv(bindings) {
 const ERROR_CODES = new Set([
   'configuration', 'upstream_unavailable', 'invalid_payload', 'cache_unavailable',
   'invalid_cache', 'expired_cache', 'location_mismatch', 'inconsistent_pages',
-  'incomplete_pages', 'snapshot_too_large', 'lock_expired',
+  'incomplete_pages', 'snapshot_too_large', 'lock_expired', 'photo_rights_unavailable',
 ]);
 const ERROR_TYPES = new Set(['Error', 'TypeError', 'ReferenceError', 'RangeError', 'SyntaxError', 'ReviewsError', 'AbortError', 'TimeoutError']);
 
@@ -107,12 +107,26 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
   async function site(request, env) {
     const url = new URL(request.url);
     const customDomain = SITE_PUBLIC_HOSTS.has(url.hostname);
-    const preview = url.hostname === SITE_PREVIEW_HOST;
+    const preview = url.hostname === SITE_PREVIEW_HOST ||
+      (/^[a-f0-9]{8}-/.test(url.hostname) && url.hostname.slice(9) === SITE_PREVIEW_HOST);
     const html = SITE_HTML_PATHS.has(url.pathname);
     if ((!customDomain && !preview) || (preview && (!html && !allowedSiteAsset(url.pathname)))) return json(404, { error: 'Not found' });
     if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'Method not allowed' }, { Allow: 'GET, HEAD' });
     const enabled = env.GOOGLE_REVIEWS_SITE_ENABLED === 'true';
     if (preview && !enabled) return json(404, { error: 'Not found' });
+    if (enabled && html && url.pathname === '/reviews.html' && url.searchParams.has('review')) {
+      const keys = url.searchParams.getAll('review');
+      const headers = {'Cache-Control':'no-store', 'X-Robots-Tag':'noindex', 'Content-Type':'text/plain; charset=utf-8'};
+      const missing = () => new Response(request.method === 'HEAD' ? null : 'Review not found.', {status:404, headers});
+      if (keys.length !== 1 || !/^[a-f0-9]{64}$/.test(keys[0])) return missing();
+      let snapshot;
+      try { snapshot = await readSnapshot(redis ?? createRedis(env, fetchImpl), now()); } catch {}
+      if (!snapshot) return new Response(request.method === 'HEAD' ? null : 'Reviews temporarily unavailable.', {
+        status:503, headers:{...headers, 'Retry-After':'300'},
+      });
+      const target = reviewLandingPath(createReviewPageModel(snapshot, url, now()), keys[0]);
+      return target ? new Response(null, {status:302, headers:{...headers, Location:target}}) : missing();
+    }
     // A custom-domain Route fetches the same URL through Cloudflare to the
     // DNS-defined GitHub Pages origin. workers.dev uses one fixed static mirror.
     // Never forward caller Authorization, Cookie, Host, or conditional headers.
@@ -144,10 +158,24 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
   return {
     async fetch(request, bindings) {
       const env = productionEnv(bindings);
-      const path = new URL(request.url).pathname;
+      const url = new URL(request.url);
+      const path = url.pathname;
       if (path === '/api/google-reviews-sync') {
         // Manual setup/repair endpoint. No browser CORS grant or public trigger.
         return sync(request.method, request.headers.get('Authorization'), env);
+      }
+      if (path === '/api/review-photo-audit') {
+        const headers = {'X-Robots-Tag':'noindex', 'Cross-Origin-Resource-Policy':'same-origin'};
+        if (request.method !== 'POST') return json(405, {error:'POST required'}, {...headers, Allow:'POST'});
+        if (!authorized(request.headers.get('Authorization'), env.CRON_SECRET)) return json(401, {error:'Unauthorized'}, headers);
+        try {
+          const snapshot = await readSnapshot(redis ?? createRedis(env, fetchImpl), now());
+          if (!snapshot?.photoAudit) return json(503, {error:'Photo audit unavailable'}, headers);
+          return json(200, {fetchedAt:snapshot.fetchedAt, count:snapshot.count, photoAudit:snapshot.photoAudit,
+            reviews:snapshot.reviews.map(review => ({key:reviewKey(review), photos:review.media.map(item => ({
+              key:stablePhotoKey(review, item), approved:item.approved === true,
+            }))}))}, headers);
+        } catch { return json(503, {error:'Photo audit unavailable'}, headers); }
       }
       // Owner-only, read-only preview. Never include candidate media in public JSON.
       if (path === '/api/review-photo-candidates') {
@@ -156,16 +184,16 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
         if (!authorized(request.headers.get('Authorization'), env.CRON_SECRET)) return json(401, { error:'Unauthorized' }, denied);
         if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json') ||
             Number(request.headers.get('Content-Length')) > 512) return json(400, {error:'Invalid request'}, denied);
-        let pick;
-        try { ({pick} = await request.json()); } catch { return json(400, {error:'Invalid request'}, denied); }
+        let pick, stable;
+        try { ({pick, stable} = await request.json()); } catch { return json(400, {error:'Invalid request'}, denied); }
         try {
           const data = await readSnapshot(redis ?? createRedis(env, fetchImpl), now());
           if (!data) return json(503, {error:'Reviews unavailable'}, denied);
           const selected = findPhotoPick(data.reviews, pick);
           if (!selected) return json(404, {error:'Review unavailable'}, denied);
           const {review} = selected;
-          return json(200, {photos:review.media.map(item => ({
-            key:photoKey(review, item), url:item.url, label:item.label,
+          return json(200, {...(stable === true ? {reviewKey:reviewKey(review)} : {}), photos:review.media.map(item => ({
+            key:stable === true ? stablePhotoKey(review, item) : photoKey(review, item), url:item.url, label:item.label,
           }))}, denied);
         } catch { return json(503, {error:'Photos unavailable'}, denied); }
       }
@@ -184,7 +212,9 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
       try {
         const snapshot = await readSnapshot(redis ?? createRedis(env, fetchImpl), now());
         if (!snapshot) return json(503, { error: 'Reviews temporarily unavailable' }, headers);
-        return json(200, { ...snapshot, reviews: snapshot.reviews.map(({media, ...publicFields}) => publicFields) }, headers);
+        const {photoAudit, ...feed} = snapshot;
+        return json(200, { ...feed, reviews: snapshot.reviews.map(({media, ...publicFields}) =>
+          ({...publicFields, permalinkKey:reviewKey(publicFields)})) }, headers);
       } catch {
         return json(503, { error: 'Reviews temporarily unavailable' }, headers);
       }

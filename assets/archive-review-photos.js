@@ -59,7 +59,10 @@
     image.referrerPolicy = 'no-referrer';
     image.decoding = 'async';
     image.onerror = () => {
-      if (viewer.open && active === group && current === photo) discard(group, photo);
+      if (!viewer.open || active !== group || current !== photo) return;
+      if (group.element.hasAttribute('data-review-gallery')) {
+        viewer.querySelector('.archive-photo-frame').textContent = 'This photo is temporarily unavailable.';
+      } else discard(group, photo);
     };
     viewer.querySelector('.archive-photo-frame').replaceChildren(image);
     viewer.querySelector('[role="status"]').textContent = position + ' / ' + group.photos.length;
@@ -67,12 +70,12 @@
     image.src = photo.url;
   }
 
-  function open(group) {
+  function open(group, index = 0) {
     if (!viewer) createViewer();
     active = group;
     viewer.querySelector('#archive-photo-heading').textContent = group.title;
     viewer.showModal();
-    show(group.photos[0]);
+    show(group.photos[index]);
     observer.observe(document.body, {childList:true, subtree:true});
   }
 
@@ -159,6 +162,7 @@
   // The server can place additional links inside a template to defer their images.
   function attach(root = document) {
     for (const element of root.querySelectorAll('[data-archive-photos]')) {
+      if (element.hasAttribute('data-review-gallery')) continue;
       if (approvalSignatures.has(element)) continue;
       const card = element.closest('.tst-google-review-card');
       if (!card) continue;
@@ -169,6 +173,21 @@
       render(card, links, element.dataset.archiveRevision);
     }
   }
+
+  // Keep the server-rendered anchors in the DOM, including the text-only links.
+  // Only the selected image gets a src in the modal when the reader opens it.
+  document.addEventListener('click', event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+        typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
+    const trigger = event.target.closest?.('[data-review-gallery] a[data-photo-key]');
+    if (!trigger) return;
+    const element = trigger.closest('[data-review-gallery]');
+    const links = Array.from(element.querySelectorAll('a[data-photo-key]'));
+    const photos = links.map(link => ({url:link.href, alt:link.dataset.photoAlt}));
+    const author = element.closest('.tst-google-review-card, .story-review')?.querySelector('.tst-google-review-author, .story-name')?.textContent;
+    event.preventDefault();
+    open({element, trigger, photos, title:author ? 'Review photos from ' + author : 'Photos from this Google review'}, links.indexOf(trigger));
+  });
 
   window.TSTArchivePhotos = {render, attach};
   attach();

@@ -17,6 +17,7 @@
   var pending = false;
   var defaultSource = '';
   var serverSnapshot;
+  var serverPhotoPage = false;
   var PAGE_SIZE = 6;
 
   function each(selector, callback) {
@@ -168,7 +169,7 @@
     });
   }
 
-  function reviewCard(review) {
+  function reviewCard(review, source) {
     var card = element('article', 'tst-google-review-card');
     var header = element('header', 'tst-google-review-card-header');
     header.appendChild(element('h3', 'tst-google-review-author', review.author));
@@ -196,7 +197,15 @@
     } else {
       card.appendChild(element('p', 'tst-google-review-no-comment', 'This guest left a rating without a written review.'));
     }
-    card.appendChild(element('p', 'tst-google-review-attribution', 'Posted on Google'));
+    var attribution = element('p', 'tst-google-review-attribution');
+    attribution.appendChild(sourceLink(source, 'Posted on Google'));
+    if (/^[a-f0-9]{64}$/.test(review.permalinkKey || '')) {
+      card.id = 'review-' + review.permalinkKey;
+      var reference = element('a', 'review-permalink', 'Link to this review');
+      reference.href = '/reviews.html?review=' + review.permalinkKey;
+      attribution.append(' · ', reference);
+    }
+    card.appendChild(attribution);
     return card;
   }
 
@@ -344,7 +353,7 @@
       if (page > 1) updateArchiveDetails(page, start, end, data);
     }
     var grid = element('div', 'tst-google-reviews-grid');
-    for (var index = start; index < end; index++) grid.appendChild(reviewCard(data.reviews[index]));
+    for (var index = start; index < end; index++) grid.appendChild(reviewCard(data.reviews[index], data.sourceUrl));
     container.appendChild(grid);
     if (!limited && totalPages > 1) container.appendChild(pagination(page, totalPages));
     if (limited && data.count > end) {
@@ -363,7 +372,7 @@
     window.clearTimeout(archivePhotoTimer);
     var remaining = photoDeadline(data) - Date.now();
     function remove() {
-      each('[data-google-review-feed] [data-archive-photos]', function (group) { group.remove(); });
+      each('[data-archive-photos], #guest-stories .guest-media', function (group) { group.remove(); });
     }
     if (remaining > 0) archivePhotoTimer = window.setTimeout(remove, remaining);
     else remove();
@@ -418,7 +427,7 @@
         var revision = group.dataset.archiveRevision;
         if (!revision) {
           var pick = /^v2:[a-f0-9]{1,8}:([a-f0-9]{64}):\d{1,6}:\d{1,3}$/.exec(group.dataset.reviewPick);
-          if (!pick || !/^[a-f0-9]{64}(?:,[a-f0-9]{64}){0,5}$/.test(group.dataset.reviewPhotos)) continue;
+          if (!pick || !/^[a-f0-9]{64}(?:,[a-f0-9]{64})*$/.test(group.dataset.reviewPhotos)) continue;
           revision = pick[1];
         }
         if (!/^[a-f0-9]{64}$/.test(revision)) continue;
@@ -673,6 +682,23 @@
     pending = true;
     lastAttempt = Date.now();
     try {
+      if (serverPhotoPage) {
+        const page = await fetchArchivePage(requestedReviewPage());
+        const feed = page.querySelector('[data-google-review-feed]');
+        if (!feed || !Number.isFinite(timestamp(feed.dataset.reviewFetchedAt))) {
+          renderUnavailable();
+          return;
+        }
+        if (serverSnapshot && timestamp(feed.dataset.reviewFetchedAt) < timestamp(serverSnapshot.fetchedAt)) return;
+        // A static owner selection can change without a new Google timestamp.
+        const photoKeys = root => Array.from(root.querySelectorAll('[data-review-gallery] a[data-photo-key]'), a => a.dataset.photoKey).join(',');
+        if (feed.dataset.reviewFetchedAt !== serverSnapshot?.fetchedAt || photoKeys(page) !== photoKeys(document)) {
+          const shared = /^#review-([a-f0-9]{64})$/.exec(window.location.hash);
+          if (shared) window.location.replace('/reviews.html?review=' + shared[1]);
+          else window.location.reload();
+        }
+        return;
+      }
       var next = validate(await fetchJson(config.endpoint, MAX_BYTES));
       if (window.location.pathname === '/reviews.html' && timestamp(next.fetchedAt) <
           timestamp((snapshot || serverSnapshot)?.fetchedAt)) throw new Error('Older review snapshot');
@@ -681,14 +707,14 @@
       if (changed) render(snapshot);
       else {
         updateStatus(snapshot);
-        recheckArchivePhotos();
+        if (!serverPhotoPage) recheckArchivePhotos();
       }
     } catch (_) {
       var available = snapshot || serverSnapshot;
       if (!available || Date.parse(available.expiresAt) <= Date.now()) renderUnavailable();
       else {
         status('Last successful Google check: ' + formattedDate(available.fetchedAt, false) + '. The next update is delayed; see Google for the current reviews.');
-        recheckArchivePhotos();
+        if (!serverPhotoPage) recheckArchivePhotos();
       }
     } finally {
       pending = false;
@@ -707,6 +733,24 @@
     var sourceAnchor = document.querySelector('[data-google-review-link]');
     defaultSource = sourceAnchor ? googleUrl(sourceAnchor.getAttribute('href')) : null;
     var hasServerContent = prepareServerContent();
+    serverPhotoPage = window.location.pathname === '/reviews.html' &&
+      !!document.querySelector('[data-google-review-feed][data-review-photo-policy="snapshot"]');
+    if (serverPhotoPage && hasServerContent) {
+      // The Worker has already delivered this page, including approvals, photos and text.
+      // Revalidate the HTML hourly without re-downloading every review as JSON.
+      config = {};
+      lastAttempt = Date.now();
+      refreshTimer = window.setTimeout(refresh, HOUR);
+      routeLegacyReviewHash();
+      window.addEventListener('hashchange', routeLegacyReviewHash);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible') return;
+        if (Date.now() - lastAttempt >= HOUR) refresh();
+        if (serverSnapshot) expireArchivePhotos(serverSnapshot);
+      });
+      window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+      return;
+    }
     var settings;
     try { settings = await fetchJson('/assets/google-reviews-config.json', 8192); } catch (_) { return; }
     // A disabled or missing config preserves the dated, manually checked HTML exactly.

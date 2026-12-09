@@ -71,7 +71,7 @@ test('normalization drops duplicates, avatars, videos, anonymous photos and unkn
   assert.deepEqual(clean('wrong type'), []);
   assert.deepEqual(normalizeReview({ ...body, reviewer: { isAnonymous: true }, reviewMediaItems: media }, now).media, []);
   assert.deepEqual(clean([{ thumbnailUrl: photo, thumbnailLabel: 'z'.repeat(257), secret: 'no' }]), [{ url: photo, label: '' }]);
-  assert.equal(clean(Array.from({ length: 1000 }, (_, i) => ({ thumbnailUrl: base + 'p/ref' + i }))).length, 6);
+  assert.equal(clean(Array.from({ length: 1000 }, (_, i) => ({ thumbnailUrl: base + 'p/ref' + i }))).length, 1000);
 });
 
 test('legacy and new snapshots validate, stale and expired records are distinct', async () => {
@@ -87,7 +87,7 @@ test('legacy and new snapshots validate, stale and expired records are distinct'
   assert.throws(() => validateSnapshot(snapshot([sample, sample]), now), /invalid_cache/);
 });
 
-test('global media budget sheds optional photos before dropping any review', async () => {
+test('size limits reject the whole snapshot without dropping attachments', async () => {
   const big = Array.from({ length: 6 }, (_, i) => ({ thumbnailUrl: base + 'p/Test' + i + 'X'.repeat(1900) }));
   const batch = (count, len) => Array.from({ length: count }, (_, i) => ({
     ...body, reviewId: 'id' + i, comment: 'X'.repeat(len), reviewMediaItems: big,
@@ -95,12 +95,9 @@ test('global media budget sheds optional photos before dropping any review', asy
   const fetchBatch = (count, len) => fetchGoogleSnapshot(env, mocks(batch(count, len)), () => now);
   const regular = await fetchBatch(50, 10);
   const size = regular.reviews.flatMap(r => r.media).length;
-  assert(size > 0 && size < 300);
+  assert.equal(size, 300);
   assert.equal(regular.reviews.length, 50);
-  const large = await fetchBatch(41, 100000);
-  assert.equal(large.reviews.length, 41);
-  assert.equal(large.reviews.filter(r => r.media?.length).length, 0);
-  assert(Buffer.byteLength(JSON.stringify(large)) < 4 * 1024 * 1024);
+  await assert.rejects(fetchBatch(41, 100000), /snapshot_too_large/);
   await assert.rejects(fetchBatch(42, 100000), /snapshot_too_large/);
 });
 
@@ -120,7 +117,7 @@ test('daily sync keeps the 72 h cache and never associates a photo by guest name
   const args = { env, redis, fetchImpl: mocks([{ ...body, reviewMediaItems: media }, { ...body, reviewId: 'second' }]), now: () => now };
   assert.equal((await syncReviews(args)).status, 'updated');
   const result = await readSnapshot(redis, now);
-  assert.deepEqual(result.reviews[0].media, expected);
+  assert.deepEqual(result.reviews[0].media, expected.map(item => ({...item,approved:false})));
   assert.deepEqual(result.reviews[1].media, []);
   assert.equal((await syncReviews(args)).status, 'fresh');
 });

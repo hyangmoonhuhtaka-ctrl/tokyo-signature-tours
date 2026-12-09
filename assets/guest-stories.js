@@ -82,9 +82,9 @@
     for (const review of root.querySelectorAll('.story-review[id]:not([hidden])')) {
       const details = review.querySelector('.story-details');
       if (!details || review.querySelector('.story-reference')) continue;
-      const link = document.createElement('a');
-      link.className = 'story-reference';
-      link.href = '/reviews.html#' + review.id;
+      const link = review.querySelector('.review-permalink') || document.createElement('a');
+      link.classList.add('story-reference');
+      if (!link.hasAttribute('href')) link.href = '/reviews.html#' + review.id;
       const canCopy = !!navigator.clipboard?.writeText;
       link.textContent = canCopy ? 'Copy link' : 'Link to review';
       const by = review.querySelector('.story-name')?.textContent || 'this guest';
@@ -101,8 +101,7 @@
             link.setAttribute('aria-label','Copy link to the review by ' + by);
           }, 2200);
         } catch {
-          location.hash = review.id;
-          link.textContent = 'Link in address bar';
+          location.assign(link.href);
         }
       });
       link.setAttribute('aria-live','polite');

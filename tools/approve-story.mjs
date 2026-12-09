@@ -6,18 +6,21 @@ import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
 import { safeReviewPhotoUrl, validateSnapshot } from '../lib/google-reviews.mjs';
-import { findPick, findPhotoPick, makeArchivePick, makePick, photoKey } from '../lib/story-keys.mjs';
+import { findPick, findPhotoPick, makeArchivePick, makePick, photoKey, reviewKey, stablePhotoKey } from '../lib/story-keys.mjs';
 
 const HELP = `Review a proposed change locally. No command publishes, commits or changes Google.
 Node 22+    node tools/approve-story.mjs --topic TOPIC [options]
             node tools/approve-story.mjs --archive (--select | --pick PICK) PHOTO_ACTION
+            node tools/approve-story.mjs --archive --review-key KEY --clear-photos [--apply]
 
-  --archive         Manage an archive approval independently of featured reviews.
+  --archive         Select photos for this review wherever it appears.
+  --review-key KEY  Use the stable key in a shared review link to withdraw all
+                    photos for this review from both the archive and features.
   --select          In archive mode enter display name and Tokyo date only.
                     Alternatively use --author NAME --date DATE [--excerpt TEXT].
   --pick PICK       Use an existing archive entry's opaque data-review-pick.
-                    --clear-photos removes it offline. Adding --also-featured
-                    withdraws the matching featured slot's photos too.
+                    --clear-photos withdraws it offline. --also-featured also
+                    clears the legacy featured marker for older deployments.
 
 Topics: families, seniors, first-visit, multi-day, food, work-and-family
   --slot 1|2|3      Select the lead (1, default) or an additional review (2 or 3).
@@ -53,7 +56,7 @@ function requireThat(ok, message) { if (!ok) throw new Notice(message); }
 
 async function options() {
   const types = {};
-  for (const name of ['topic','slot','author','date','excerpt','headline','photos','pick']) types[name] = { type:'string' };
+  for (const name of ['topic','slot','author','date','excerpt','headline','photos','pick','review-key']) types[name] = { type:'string' };
   for (const name of ['archive','also-featured','select','preview-photos','clear-photos','confirm-photo-rights','apply','help']) types[name] = { type:'boolean' };
   let args;
   try { args = parseArgs({ options:types, tokens:true }); }
@@ -61,6 +64,12 @@ async function options() {
   const o = args.values;
   if (!process.argv.slice(2).length || o.help) return null;
   requireThat(new Set(args.tokens.map(t => t.name)).size === args.tokens.length, 'Pass each option only once.');
+  if (o['review-key'] !== undefined) {
+    requireThat(o.archive && o['clear-photos'] && digest.test(o['review-key']) &&
+      Object.keys(o).every(k => ['archive','review-key','clear-photos','apply'].includes(k)),
+      'Use --archive --review-key KEY --clear-photos, optionally with --apply.');
+    return o;
+  }
   let selection;
   if (o.archive) {
     requireThat(o.topic === undefined && o.slot === undefined && o.headline === undefined,
@@ -90,7 +99,7 @@ async function options() {
   requireThat(Boolean(o['confirm-photo-rights']) === (o.photos !== undefined), 'Choose --photos and --confirm-photo-rights together.');
   if (o.photos !== undefined) {
     const keys = o.photos.split(',');
-    requireThat(keys.length <= 6 && keys.every(k => digest.test(k)) && new Set(keys).size === keys.length, 'Use one to six distinct SHA-256 keys separated by commas.');
+    requireThat(keys.every(k => digest.test(k)) && new Set(keys).size === keys.length, 'Use distinct SHA-256 keys separated by commas.');
   }
   if (o.select) {
     requireThat(!provided, 'Use --select or explicit selection arguments, not both.');
@@ -127,7 +136,7 @@ async function getPhotos(pick, review) {
   const { photos } = await getJSON('/api/review-photo-candidates', {
     method:'POST', headers:{Authorization:'Bearer ' + secret,'Content-Type':'application/json'}, body:JSON.stringify({pick})
   });
-  requireThat(Array.isArray(photos) && photos.length <= 6 && photos.every(p => p && safeReviewPhotoUrl(p.url) &&
+  requireThat(Array.isArray(photos) && photos.every(p => p && safeReviewPhotoUrl(p.url) &&
     digest.test(p.key) && p.key === photoKey(review,p)), 'Photo list did not match this review. Refresh the preview.');
   return photos;
 }
@@ -189,11 +198,11 @@ function readArchive(html) {
     const photos = (readAttr(tag,'data-review-photos') || '').split(',');
     const featured = readAttr(tag,'data-featured-pick');
     requireThat(readAttr(tag,'class') === 'story-review' && /\shidden(?=\s|>)/.test(tag) &&
-      archivePick.test(pick) && photos.length <= 6 && photos.every(k => digest.test(k)) &&
+      archivePick.test(pick) && photos.every(k => digest.test(k)) &&
       new Set(photos).size === photos.length &&
       (!featured || archivePick.test(featured) || legacyPick.test(featured)) &&
       !records.some(e => sameRevision(e.pick,pick)), 'Unexpected or duplicate archive approval. Inspect reviews.html.');
-    records.push({tag:m[0], pick, featured});
+    records.push({tag:m[0], pick, featured, reviewKey:readAttr(tag,'data-photo-review-key')});
   }
   return {start, end:start + group[1].length, records};
 }
@@ -210,7 +219,34 @@ function linked(record,pick) {
   return sameRevision(record.pick,pick) || (record.featured && sameRevision(record.featured,pick));
 }
 
+function updatePhotoSelection(html, key, photos) {
+  requireThat(digest.test(key || '') && photos.every(value => digest.test(value)), 'Cannot identify the review or its photo keys safely.');
+  const registry = /(<div id="review-photo-overrides" hidden>)([\s\S]*?)(<\/div>)/;
+  requireThat(registry.test(html), 'Missing photo permission registry.');
+  return html.replace(registry, (_, open, content, close) => {
+    const tags = content.trim() ? content.trim().split(/\s*\n\s*/) : [];
+    const selections = new Map();
+    for (const tag of tags) {
+      const entry = /^<span data-photo-review="([a-f0-9]{64})" data-photo-selection="((?:[a-f0-9]{64}(?:,[a-f0-9]{64})*)?)"><\/span>$/.exec(tag);
+      requireThat(entry && !selections.has(entry[1]), 'Unexpected or duplicate photo permission entry.');
+      selections.set(entry[1],entry[2]);
+    }
+    selections.set(key,[...new Set(photos)].sort().join(','));
+    const entries = [...selections].sort(([a],[b]) => a.localeCompare(b));
+    return open + '\n' + entries.map(([id,keys]) =>
+      '    <span data-photo-review="' + id + '" data-photo-selection="' + keys + '"></span>\n').join('') + '  ' + close;
+  });
+}
+
+function selectedPhotoKeys(review, candidates, selection) {
+  const byKey = new Map(candidates.map(item => [item.key,stablePhotoKey(review,item)]));
+  const chosen = selection.split(',').map(key => byKey.get(key));
+  requireThat(chosen.every(Boolean), 'These keys are not all present on this review. Preview again.');
+  return chosen;
+}
+
 async function archiveChange(original,o) {
+  if (o['review-key']) return {html:updatePhotoSelection(original,o['review-key'],[]), action:'Withdraw all photos for this review.'};
   const archive = readArchive(original);
   const existing = o.pick && archive.records.find(r => r.pick === o.pick);
   if (o.pick) requireThat(existing, 'This archive key has no current approval in reviews.html.');
@@ -221,7 +257,8 @@ async function archiveChange(original,o) {
         card.replace(slotPattern, tag => linked(existing,readAttr(tag,'data-review-pick'))
           ? tag.replace(/data-review-photos="[^"]*"/,'data-review-photos=""') : tag));
     }
-    return {html, action:o['also-featured'] ? 'Archive approval removed and linked featured photos withdrawn.' : 'Archive approval removed.'};
+    html = updatePhotoSelection(html,existing.reviewKey,[]);
+    return {html, action:'Photos withdrawn from this review wherever it appears.'};
   }
   const rows = await freshReviews();
   const review = o.pick ? findPhotoPick(rows,o.pick)?.review : matchedReview(rows,o);
@@ -230,13 +267,13 @@ async function archiveChange(original,o) {
   const matches = archive.records.filter(r => sameRevision(r.pick,pick));
   const candidates = await getPhotos(pick,review);
   if (o['preview-photos']) { await previewPhotos(candidates); return null; }
-  requireThat(o.photos.split(',').every(k => candidates.some(p => p.key === k)), 'These keys are not all present on this review. Preview again.');
+  const selected = selectedPhotoKeys(review,candidates,o.photos);
+  const key = reviewKey(review);
   const featured = storyCards(original).flatMap(card => card.match(slotPattern) || [])
     .map(tag => readAttr(tag,'data-review-pick')).find(key => findPick(rows,key)?.review.id === review.id);
-  const tag = '<div class="story-review" data-review-pick="' + pick + '" data-review-photos="' + o.photos + '"' +
+  const tag = '<div class="story-review" data-photo-review-key="' + key + '" data-review-pick="' + pick + '" data-review-photos="' + o.photos + '"' +
     (featured ? ' data-featured-pick="' + featured + '"' : '') + ' hidden></div>';
-  if (matches.length && matches[0].tag === tag) return {html:original};
-  return {html:editArchive(original,archive,matches,tag), action:'Archive approval updated • selected photos: ' + o.photos.split(',').length};
+  return {html:updatePhotoSelection(editArchive(original,archive,matches,tag),key,selected), action:'Review photo selection updated • selected photos: ' + selected.length};
 }
 
 async function featuredChange(original,o) {
@@ -250,6 +287,8 @@ async function featuredChange(original,o) {
     'Cannot locate the selected slot and its approval markers.');
   const current = slots[o.slot - 1].match(/data-review-pick="([^"]*)"/)[1];
   let pick = current, photos = '';
+  let key = readAttr(slots[o.slot - 1],'data-photo-review-key');
+  let selection = o['clear-photos'] ? [] : null;
   if (!o['clear-photos']) {
     const reviews = await freshReviews();
     if (o.author) {
@@ -274,10 +313,11 @@ async function featuredChange(original,o) {
     }
     const match = findPick(reviews,pick);
     requireThat(match && (!o.author || match.quote === o.excerpt), 'Review has changed or the selected excerpt is invalid. Verify it again.');
+    key = reviewKey(match.review);
     if (o['preview-photos'] || o.photos) {
       const candidates = await getPhotos(pick,match.review);
       if (o['preview-photos']) { await previewPhotos(candidates); return null; }
-      requireThat(o.photos.split(',').every(key => candidates.some(item => item.key === key)), 'These keys are not all present on this review. Preview again.');
+      selection = selectedPhotoKeys(match.review,candidates,o.photos);
       photos = o.photos;
     }
   }
@@ -285,10 +325,11 @@ async function featuredChange(original,o) {
     pick.split(':')[0] + '-' + pick.split(':')[2]);
   let slot = 0;
   card = card.replace(slotPattern, tag => ++slot !== o.slot ? tag :
-    tag.replace(/ id="guest-[a-f0-9-]+"/, ' id="' + reviewAnchor + '"')
+    tag.replace(/ data-photo-review-key="[a-f0-9]{64}"/,'').replace(/ id="guest-[a-f0-9-]+"/, ' data-photo-review-key="' + key + '" id="' + reviewAnchor + '"')
       .replace(/data-review-pick="[^"]*"/, () => 'data-review-pick="' + escape(pick) + '"')
       .replace(/data-review-photos="[^"]*"/, () => 'data-review-photos="' + photos + '"'));
   let next = original.replace(selected[0],() => card);
+  if (selection) next = updatePhotoSelection(next,key,selection);
   if (o['clear-photos'] && next.includes('id="archive-photo-sources"')) {
     const archive = readArchive(next);
     const drop = archive.records.filter(r => linked(r,current));

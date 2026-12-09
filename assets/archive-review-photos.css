@@ -1,9 +1,14 @@
-.tst-google-review-card [data-archive-photos] { margin-block:14px 4px }
-.tst-google-review-card [data-archive-photos] > a {
+[data-archive-photos] { margin-block:14px 4px }
+[data-archive-photos] > a {
   display:inline-flex; align-items:center; gap:12px; min-height:44px;
   color:var(--accent-dark,#902348); font:650 14px/1.4 var(--sans,system-ui,sans-serif);
   text-decoration:underline; text-underline-offset:3px; border-radius:9px;
 }
+.tst-google-review-card[id] { scroll-margin-top:100px }
+.tst-google-review-card:target { outline:2px solid var(--accent-dark,#902348); outline-offset:3px }
+[data-review-gallery] details { margin-block-start:8px; font-size:.9rem }
+[data-review-gallery] details summary { cursor:pointer }
+[data-review-gallery] li { margin-block:4px }
 [data-archive-photos] > a img {
   display:block; width:84px; height:66px; object-fit:cover; border-radius:9px; background:#f6f0ee;
 }
