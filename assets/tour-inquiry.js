@@ -163,6 +163,7 @@
       ...(quoted ? [(multiDay ? 'Estimated group total for one Tokyo tour: ' : 'Estimated group total: ') + usd(total)] : []),
       ...(paceLabels.has(pace.value) ? ['Walking pace: ' + paceLabels.get(pace.value)] : []),
       ...(interestLabels.has(interest.value) ? ['Interests: ' + interestLabels.get(interest.value)] : []),
+      'How I found you (optional: Google Maps, Google Search, AI assistant, or other):',
       '','Please confirm the final price and next steps. Thank you!'
     ].join('\n');
     const body = encodeURIComponent(draft);

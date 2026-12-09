@@ -40,13 +40,35 @@
       'IS','LI','NO','GB','CH','CA-QC','BR','TR','ZA'
     ]
   });
-  gtag('set', {
+  const referrer = document.referrer ? new URL(document.referrer) : null;
+  const measurement = {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     ads_data_redaction: true,
     page_location: location.origin + location.pathname,
-    page_referrer: document.referrer ? new URL(document.referrer).origin : ''
-  });
+    page_referrer: referrer && referrer.origin !== 'null' ? referrer.origin : ''
+  };
+
+  // Keep the published Google Business Profile tags, not the rest of the URL.
+  // Leave search and AI referrers to GA4. A copied AI source tag is not evidence of an AI visit.
+  const tags = new URLSearchParams(location.search);
+  function hasTag(name, value) {
+    const values = tags.getAll(name);
+    return values.length === 1 && values[0] === value;
+  }
+  const fromGoogle = referrer && (
+    /^(?:(?:www|maps)\.)?google\.(?:com|[a-z]{2}|(?:com|co)\.[a-z]{2})$/.test(referrer.hostname) ||
+    ['maps.app.goo.gl', 'g.co', 'g.page'].includes(referrer.hostname) ||
+    (referrer.protocol === 'android-app:' && referrer.hostname === 'com.google.android.apps.maps')
+  );
+  if ((!referrer || fromGoogle) && hasTag('utm_source', 'google') &&
+      hasTag('utm_medium', 'business_profile') && hasTag('utm_campaign', 'gbp')) {
+    measurement.campaign_source = 'google';
+    measurement.campaign_medium = 'business_profile';
+    measurement.campaign_name = 'gbp';
+    if (hasTag('utm_content', 'booking_link')) measurement.campaign_content = 'booking_link';
+  }
+  gtag('set', measurement);
   window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
   const tag = document.createElement('script');
   tag.async = true;
