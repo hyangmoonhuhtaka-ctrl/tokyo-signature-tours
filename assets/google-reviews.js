@@ -11,6 +11,7 @@
   var config;
   var snapshot;
   var expiryTimer;
+  var archivePhotoTimer;
   var refreshTimer;
   var lastAttempt = 0;
   var pending = false;
@@ -353,6 +354,121 @@
     }
   }
 
+  function photoDeadline(data) {
+    return Math.min(timestamp(data.expiresAt), timestamp(data.fetchedAt) + 36 * HOUR);
+  }
+
+  function expireArchivePhotos(data) {
+    if (window.location.pathname !== '/reviews.html') return;
+    window.clearTimeout(archivePhotoTimer);
+    var remaining = photoDeadline(data) - Date.now();
+    function remove() {
+      each('[data-google-review-feed] [data-archive-photos]', function (group) { group.remove(); });
+    }
+    if (remaining > 0) archivePhotoTimer = window.setTimeout(remove, remaining);
+    else remove();
+  }
+
+  function sameArchiveSnapshot(feed, data, page) {
+    return feed && feed.dataset.reviewRendered === 'true' && feed.dataset.reviewStatusCode === '200' &&
+      feed.dataset.reviewFetchedAt === data.fetchedAt && feed.dataset.reviewExpiresAt === data.expiresAt &&
+      Number(feed.dataset.reviewPage) === page && Number(feed.dataset.reviewPageSize) === PAGE_SIZE;
+  }
+
+  async function fetchArchivePage(page) {
+    var path = '/reviews.html' + (page > 1 ? '?page=' + page : '');
+    var html = await fetchPayload(path, MAX_BYTES, true);
+    // A template keeps all images, scripts, embeds and nested templates inactive.
+    var template = document.createElement('template');
+    template.innerHTML = html;
+    return template.content;
+  }
+
+  async function archivePhotoSources(container, data, page, preserve) {
+    var sourcePage = container.dataset.archivePhotosRendered === 'true' ? page : 1;
+    var root = preserve && sourcePage === page ? document : await fetchArchivePage(sourcePage);
+    var feed = root.querySelector('[data-google-review-feed]');
+    if (!sameArchiveSnapshot(feed, data, sourcePage)) return [];
+    // During a Worker rollout the new renderer may serve an already-open legacy page, or vice versa.
+    var expectedPage = feed.dataset.archivePhotosRendered === 'true' ? page : 1;
+    if (expectedPage !== sourcePage) {
+      root = await fetchArchivePage(expectedPage);
+      feed = root.querySelector('[data-google-review-feed]');
+      if (!sameArchiveSnapshot(feed, data, expectedPage)) return [];
+    }
+    if (feed.dataset.archivePhotosRendered === 'true') {
+      return expectedPage === page ? feed.querySelectorAll('[data-archive-photos][data-archive-revision]') : [];
+    }
+    return expectedPage === 1 ? root.querySelectorAll('#guest-stories #archive-photo-sources[hidden] > .story-review[data-story-rendered="true"][data-review-pick]') : [];
+  }
+
+  async function hydrateArchivePhotos(container, data, page, preserve) {
+    var ui = window.TSTArchivePhotos;
+    if (!ui || Date.now() >= photoDeadline(data)) return;
+    if (preserve && container.dataset.archivePhotosRendered === 'true') {
+      ui.attach(container);
+      return;
+    }
+    var cards = Array.from(container.querySelectorAll('.tst-google-review-card'));
+    if (!cards.length) return;
+    try {
+      var groups = await archivePhotoSources(container, data, page, preserve);
+      var byRevision = new Map();
+      for (const group of groups) {
+        var revision = group.dataset.archiveRevision;
+        if (!revision) {
+          var pick = /^v2:[a-f0-9]{1,8}:([a-f0-9]{64}):\d{1,6}:\d{1,3}$/.exec(group.dataset.reviewPick);
+          if (!pick || !/^[a-f0-9]{64}(?:,[a-f0-9]{64}){0,5}$/.test(group.dataset.reviewPhotos)) continue;
+          revision = pick[1];
+        }
+        if (!/^[a-f0-9]{64}$/.test(revision)) continue;
+        // Duplicate approvals cannot disambiguate a source: leave the card text-only.
+        byRevision.set(revision, byRevision.has(revision) ? null : group);
+      }
+      if (!byRevision.size) {
+        cards.forEach(card => card.querySelector('[data-archive-photos]')?.remove());
+        return;
+      }
+      var start = (page - 1) * PAGE_SIZE;
+      var rows = data.reviews.slice(start, start + PAGE_SIZE);
+      if (cards.length !== rows.length) return;
+      var revisions = await Promise.all(rows.map(reviewRevision));
+      if (snapshot?.fetchedAt !== data.fetchedAt || Date.now() >= photoDeadline(data)) return;
+      cards.forEach(function (card, index) {
+        var group = byRevision.get(revisions[index]);
+        if (!card.isConnected) return;
+        if (!group) {
+          card.querySelector('[data-archive-photos]')?.remove();
+          return;
+        }
+        // Legacy SSR has no review ID on the card. Verify its position in the
+        // same sorted snapshot and the displayed fields before adding media.
+        if (preserve) {
+          var row = rows[index];
+          var comment = row.comment.trim() ? row.comment.replace(/\r\n?/g, '\n') : '';
+          if (card.querySelector('.tst-google-review-author')?.textContent !== row.author.replace(/\r\n?/g, '\n') ||
+              card.querySelector('.tst-google-review-date')?.dateTime !== row.updatedAt ||
+              card.querySelector('.tst-google-review-stars')?.textContent !== stars(row.rating) ||
+              (card.querySelector('.tst-google-review-comment')?.textContent || '') !== comment) return;
+        }
+        var links = Array.from(group.querySelectorAll('a.guest-photo[href]'));
+        group.querySelectorAll('template').forEach(function (template) {
+          links.push(...template.content.querySelectorAll('a.guest-photo[href]'));
+        });
+        ui.render(card, links, revisions[index]);
+      });
+    } catch (_) {
+      cards.forEach(card => card.querySelector('[data-archive-photos]')?.remove());
+    }
+  }
+
+  // Owner approvals can change even when the last Google snapshot stays current.
+  function recheckArchivePhotos() {
+    if (!snapshot || window.location.pathname !== '/reviews.html') return;
+    var feed = document.querySelector('[data-google-review-feed]');
+    if (feed) hydrateArchivePhotos(feed, snapshot, requestedReviewPage(), false);
+  }
+
   var featureGeneration = 0;
 
   function keyFor(text) {
@@ -371,18 +487,22 @@
     return null;
   }
 
-  async function isCurrentRevision(row, expected) {
+  async function reviewRevision(row) {
     var fields = [row.id, row.author, row.rating, row.createdAt, row.updatedAt, row.comment];
     var bytes = new TextEncoder().encode(JSON.stringify(fields));
     var digest = await window.crypto.subtle.digest('SHA-256', bytes);
-    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('') === expected;
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  async function isCurrentRevision(row, expected) {
+    return (await reviewRevision(row)) === expected;
   }
 
   async function showFeatures(data) {
     var generation = ++featureGeneration;
     var root = document.getElementById('guest-stories');
     if (!root || requestedReviewPage() !== 1) return;
-    var firstRender = !root.querySelector('.story-quote');
+    var firstRender = !root.querySelector('article.story .story-quote');
     var target = document.getElementById(window.location.hash.slice(1));
     var pin = firstRender && target && (target.matches('#guest-stories article, #guide-reviews, #google-review-feed')) &&
       Math.abs(target.getBoundingClientRect().top - 85) < 60;
@@ -393,7 +513,7 @@
       if (!matches.has(key)) matches.set(key, []);
       matches.get(key).push(review);
     });
-    for (const tile of root.querySelectorAll('.story-review[data-review-pick]')) {
+    for (const tile of root.querySelectorAll('article.story .story-review[data-review-pick]')) {
       var pick = tile.dataset.reviewPick;
       var legacy = /^([a-f0-9]{1,8}):([1-9][0-9]?):([a-f0-9]{1,8})$/.exec(pick);
       var exact = /^v2:([a-f0-9]{1,8}):([a-f0-9]{64}):(\d{1,6}):(\d{1,3})$/.exec(pick);
@@ -449,7 +569,7 @@
       tile.hidden = false;
     }
     var policy = root.querySelector('.story-policy');
-    if (policy) policy.hidden = !root.querySelector('.story-quote');
+    if (policy) policy.hidden = !root.querySelector('article.story .story-quote');
     if (pin || (firstRender && target?.matches('#guest-stories .story-review:not([hidden])'))) {
       target.scrollIntoView({block:'start', behavior:'instant'});
     }
@@ -493,24 +613,35 @@
     }
     serverSnapshot = { fetchedAt: marker.dataset.reviewFetchedAt, expiresAt: marker.dataset.reviewExpiresAt };
     expireAt(serverSnapshot.expiresAt);
+    expireArchivePhotos(serverSnapshot);
     return true;
   }
 
   function render(data) {
-    serverSnapshot = null;
     updateSummary(data);
-    each('[data-google-review-feed]', function (container) { renderFeed(container, data); });
+    expireArchivePhotos(data);
+    each('[data-google-review-feed]', function (container) {
+      var page = window.location.pathname === '/reviews.html' ? requestedReviewPage() : 0;
+      var preserve = page && serverSnapshot && sameArchiveSnapshot(container, data, page);
+      if (!preserve) renderFeed(container, data);
+      if (page) hydrateArchivePhotos(container, data, page, preserve);
+    });
+    serverSnapshot = null;
     updateStatus(data);
     expireAt(data.expiresAt);
     showFeatures(data);
   }
 
-  async function fetchJson(url, maxBytes) {
+  function fetchJson(url, maxBytes) {
+    return fetchPayload(url, maxBytes, false);
+  }
+
+  async function fetchPayload(url, maxBytes, html) {
     var controller = new AbortController();
     var timeout = window.setTimeout(function () { controller.abort(); }, 15000);
     try {
-      var response = await window.fetch(url, { credentials: 'omit', cache: 'no-store', signal: controller.signal, headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('Review request failed');
+      var response = await window.fetch(url, { credentials: 'omit', cache: 'no-store', signal: controller.signal, redirect: html ? 'error' : 'follow', headers: { Accept: html ? 'text/html' : 'application/json' } });
+      if (!response.ok || (html && !/^text\/html\b/i.test(response.headers.get('content-type') || ''))) throw new Error('Review request failed');
       var contentLength = Number(response.headers.get('content-length'));
       if (contentLength > maxBytes) throw new Error('Review response too large');
       var text;
@@ -533,7 +664,7 @@
         text = await response.text();
         if (text.length > maxBytes) throw new Error('Review response too large');
       }
-      return JSON.parse(text);
+      return html ? text : JSON.parse(text);
     } finally { window.clearTimeout(timeout); }
   }
 
@@ -543,14 +674,22 @@
     lastAttempt = Date.now();
     try {
       var next = validate(await fetchJson(config.endpoint, MAX_BYTES));
+      if (window.location.pathname === '/reviews.html' && timestamp(next.fetchedAt) <
+          timestamp((snapshot || serverSnapshot)?.fetchedAt)) throw new Error('Older review snapshot');
       var changed = !snapshot || next.fetchedAt !== snapshot.fetchedAt;
       snapshot = next;
       if (changed) render(snapshot);
-      else updateStatus(snapshot);
+      else {
+        updateStatus(snapshot);
+        recheckArchivePhotos();
+      }
     } catch (_) {
       var available = snapshot || serverSnapshot;
       if (!available || Date.parse(available.expiresAt) <= Date.now()) renderUnavailable();
-      else status('Last successful Google check: ' + formattedDate(available.fetchedAt, false) + '. The next update is delayed; see Google for the current reviews.');
+      else {
+        status('Last successful Google check: ' + formattedDate(available.fetchedAt, false) + '. The next update is delayed; see Google for the current reviews.');
+        recheckArchivePhotos();
+      }
     } finally {
       pending = false;
       window.clearTimeout(refreshTimer);
@@ -590,6 +729,7 @@
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible') return;
       var available = snapshot || serverSnapshot;
+      if (available) expireArchivePhotos(available);
       if (available && Date.parse(available.expiresAt) <= Date.now()) renderUnavailable();
       if (Date.now() - lastAttempt >= HOUR) refresh();
     });

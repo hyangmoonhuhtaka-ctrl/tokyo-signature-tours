@@ -5,7 +5,7 @@ import {
   CACHE_TTL_SECONDS, PLACE_ID, SOURCE_URL, fetchGoogleSnapshot, normalizeReview,
   readSnapshot, safeReviewPhotoUrl, syncReviews, validateSnapshot,
 } from '../lib/google-reviews.mjs';
-import { makePick, photoKey, findPick } from '../lib/story-keys.mjs';
+import { makeArchivePick, findPhotoPick, makePick, photoKey, findPick } from '../lib/story-keys.mjs';
 import { renderFeaturedReview, rewriteReviewPage } from '../lib/review-html.mjs';
 import { createWorker } from '../worker/google-reviews.mjs';
 
@@ -244,7 +244,7 @@ test('story HTML escapes text, label and author and rechecks photo URLs', () => 
 
 // Node has no Cloudflare HTMLRewriter. Exercise the real Worker and its rewrite
 // callbacks against a small set of known origin elements, without a DOM or JS client.
-function pageFixture(options = {}) {
+function pageFixture({ archiveSources = [], ...options } = {}) {
   const requests = [];
   const element = (attrs = {}) => ({
     attrs, html: '', removed: false,
@@ -261,11 +261,13 @@ function pageFixture(options = {}) {
   const feedNode = element({ hidden: '' });
   const canonical = element();
   const section = element();
+  const sources = element();
   const nodes = new Map([
     ['#guest-stories .story-review[data-review-pick]', story],
     ['[data-google-review-feed]', feedNode],
     ['link[rel="canonical"]', canonical],
     ['#guest-stories', section],
+    ['#archive-photo-sources', sources],
     ['[data-review-overview-only]', section],
   ]);
   class TestRewriter {
@@ -275,6 +277,11 @@ function pageFixture(options = {}) {
       return this;
     }
     transform(response) {
+      const readSource = this.handlers.get('#guest-stories #archive-photo-sources .story-review[data-review-pick]');
+      if (readSource) {
+        for (const attrs of archiveSources) readSource.element(element(attrs));
+        return response;
+      }
       for (const [selector, node] of nodes) this.handlers.get(selector)?.element(node);
       return new Response((section.removed ? '' : story.html) + feedNode.html, response);
     }
@@ -289,7 +296,7 @@ function pageFixture(options = {}) {
     },
     rewritePage: (response, model, opts) => rewriteReviewPage(response, model, { ...opts, HTMLRewriterImpl: TestRewriter }),
   });
-  return { ...app, requests, story, feedNode, canonical, section };
+  return { ...app, requests, story, feedNode, canonical, section, sources };
 }
 
 test('first-page HTML includes the approved photo and source, never forwards private headers', async () => {
@@ -315,6 +322,82 @@ test('first-page HTML includes the approved photo and source, never forwards pri
   assert(!html.includes(photo2));
   assert(!html.includes(avatar));
   assert(!feedNode.html.includes(photo));
+});
+
+test('archive candidate keys support written and rating-only exact revisions without publishing empty quotes', async () => {
+  for (const comment of ['  Example', '  🗼', '', '   ']) {
+    const review = { ...sample, comment };
+    const archivePick = makeArchivePick(review);
+    assert.equal(findPhotoPick([review], archivePick)?.review, review);
+    if (comment.trim()) assert(findPick([review], archivePick));
+    else {
+      assert(archivePick.endsWith(':0:0'));
+      assert.equal(findPick([review], archivePick), null);
+      assert.equal(renderFeaturedReview(snapshot([review]), archivePick, key), '');
+    }
+    assert.equal(findPhotoPick([review, review], archivePick), null);
+    assert.equal(findPhotoPick([{ ...review, author: 'Changed' }], archivePick), null);
+    const { request } = fixture({ rows: [review] });
+    const res = await request(candidates, { ...post, body: JSON.stringify({ pick: archivePick }) });
+    assert.equal(res.status, 200);
+    assert.deepEqual((await res.json()).photos.map(item => item.key), expected.map(item => photoKey(review, item)));
+  }
+  assert.equal(findPhotoPick([sample], makeArchivePick(sample).replace(/:\d+:\d+$/, ':0:0')), null);
+});
+
+test('every archive page renders only its own explicitly approved, still-current photos', async () => {
+  const rows = Array.from({ length: 14 }, (_, index) => ({
+    ...sample, id: 'row-' + String(index).padStart(2, '0'), comment: index === 12 ? '' : 'Review ' + index,
+  }));
+  const included = [0, 7, 12];
+  const entry = (review, photos = review.media.map(item => photoKey(review, item)).join(',')) =>
+    ({ 'data-review-pick': makeArchivePick(review), 'data-review-photos': photos });
+  const archiveSources = included.map(i => entry(rows[i]));
+  archiveSources.push(entry(rows[3], 'approved-original'), entry(rows[9], photoKey(rows[10], rows[10].media[0])));
+  for (const [i, selected] of included.entries()) {
+    const { request, feedNode, sources } = pageFixture({ rows, archiveSources });
+    const response = await request('/reviews.html?page=' + (i + 1));
+    assert.equal(response.status, 200);
+    assert.equal(feedNode.attrs['data-archive-photos-rendered'], 'true');
+    assert(sources.removed);
+    const revision = makeArchivePick(rows[selected]).split(':')[2];
+    const html = feedNode.html;
+    assert.equal(html.match(/data-archive-photos/g)?.length, 1);
+    const card = html.match(/<article [\s\S]*?<\/article>/g).find(part => part.includes('data-archive-photos'));
+    assert(card.includes('data-archive-revision="' + revision + '"'));
+    assert(card.includes('aria-label="View 2 photos"'));
+    assert(card.includes('<span>View 2 photos</span>'));
+    assert.equal(card.split('<template>')[0].match(/<img /g).length, 1);
+    assert(card.includes('<template><a class="guest-photo" href="' + photo2 + '"'));
+    const noScript = card.match(/<noscript>(.*?)<\/noscript>/s)[1];
+    assert(noScript.includes('href="' + photo2 + '"'));
+    assert(noScript.includes('Photo 2 of 2'));
+    assert(!noScript.includes('<img'));
+    assert(card.includes('Market &amp; tea'));
+    if (selected === 12) assert(card.includes('without a written review'));
+  }
+  const changed = rows.map((r, index) => index === 0 ? { ...r, comment: 'Edited' } :
+    index === 7 ? { ...r, media: [{ ...r.media[0], label: 'Edited' }] } : r);
+  changed.splice(12, 1);
+  for (const page of [1, 2, 3]) {
+    const { request, feedNode } = pageFixture({ rows: changed, archiveSources });
+    await request('/reviews.html?page=' + page);
+    assert.equal(feedNode.attrs['data-archive-photos-rendered'], 'true');
+    assert.doesNotMatch(feedNode.html, /data-archive-photos|<img /);
+  }
+  for (const path of ['/', '/reviews.html?page=4']) {
+    const { request, feedNode } = pageFixture({ rows, archiveSources });
+    await request(path);
+    assert.doesNotMatch(feedNode.html, /data-archive-photos|<img /);
+    assert.equal(feedNode.attrs['data-archive-photos-rendered'], undefined);
+  }
+  const stale = pageFixture({ rows, archiveSources, time: now + 36 * hour + 1 });
+  await stale.request('/reviews.html');
+  assert(stale.feedNode.html.includes('Review 0'));
+  assert.doesNotMatch(stale.feedNode.html, /data-archive-photos|<img /);
+  const expired = pageFixture({ rows, archiveSources, time: now + 72 * hour });
+  await expired.request('/reviews.html');
+  assert.doesNotMatch(expired.feedNode.html, /data-archive-photos|<img /);
 });
 
 test('archive pages and invalid pagination do not repeat featured stories', async () => {

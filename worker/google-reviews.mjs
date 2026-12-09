@@ -1,4 +1,4 @@
-import { findPick, photoKey } from '../lib/story-keys.mjs';
+import { findPhotoPick, photoKey } from '../lib/story-keys.mjs';
 import { allowedOrigin, authorized, createRedis, readSnapshot, syncReviews } from '../lib/google-reviews.mjs';
 import { createReviewPageModel, rewriteReviewPage } from '../lib/review-html.mjs';
 
@@ -161,7 +161,7 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
         try {
           const data = await readSnapshot(redis ?? createRedis(env, fetchImpl), now());
           if (!data) return json(503, {error:'Reviews unavailable'}, denied);
-          const selected = findPick(data.reviews, pick);
+          const selected = findPhotoPick(data.reviews, pick);
           if (!selected) return json(404, {error:'Review unavailable'}, denied);
           const {review} = selected;
           return json(200, {photos:review.media.map(item => ({

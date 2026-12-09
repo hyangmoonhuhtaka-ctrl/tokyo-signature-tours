@@ -82,3 +82,23 @@ node tools/approve-story.mjs --topic families --photos PHOTO_KEY --confirm-photo
 ```
 
 ローカルプレビューは5分間だけ有効です。PHOTO_KEY を許可を確認した画像の識別子に置き換えます。複数指定時はカンマで区切ります。写真の一括取り下げには `node tools/approve-story.mjs --topic families --clear-photos --apply` を使用します。変更後は内容を確認し、通常のサイト公開手順で reviews.html のみを反映します。通常の選定変更では Worker の再公開は不要です。
+
+### 口コミ一覧に掲載する写真の承認
+
+一覧の写真は、特集の掲載枠とは別に、口コミの該当版と画像を1枚ずつ指定して管理します。管理PCで Google の表示名と初回投稿日（日本時間、YYYY-MM-DD）を入力し、プレビューで写真と掲載許可の範囲を確認します。同じ名前・日付の口コミが複数ある場合は、`--author`、`--date`、`--excerpt` で特定できます。本文のない評価も、新しい Worker の公開後は個別承認できます。
+
+```sh
+node tools/approve-story.mjs --archive --select --preview-photos
+node tools/approve-story.mjs --archive --select --photos PHOTO_KEY --confirm-photo-rights --apply
+```
+
+`--photos` は残す画像のキーすべてを指定します。既存の掲載分は `--select` の代わりに、reviews.html の `archive-photo-sources` 内の `data-review-pick` を `--pick PICK` に指定できます。編集された口コミは再確認し、古い掲載分を取り下げてから、新しい版に対して許可された写真を選びます。一部の写真だけ許可が取り消されたときは、掲載していた各欄で残すキーを再指定します。公開差分には識別用キーだけを含めます。
+
+```sh
+# 一覧からのみ取り下げる
+node tools/approve-story.mjs --archive --pick PICK --clear-photos --apply
+# 同じ口コミの特集写真も取り下げる
+node tools/approve-story.mjs --archive --pick PICK --clear-photos --also-featured --apply
+```
+
+取り下げには同期も秘密情報も不要です。既存の `--topic TOPIC --slot N --clear-photos` は、その特集枠と一致する一覧の写真掲載も取り下げます。変更を確認するだけなら `--apply` を省略してください。コード導入後の承認・取り下げは reviews.html を通常通り公開し、対象の口コミが載る一覧ページで確認します。
