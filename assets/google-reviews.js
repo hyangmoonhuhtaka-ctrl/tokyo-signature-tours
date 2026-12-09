@@ -18,6 +18,7 @@
   var defaultSource = '';
   var serverSnapshot;
   var serverPhotoPage = false;
+  var home = window.location.pathname === '/' || window.location.pathname === '/index.html';
   var PAGE_SIZE = 6;
 
   function each(selector, callback) {
@@ -368,7 +369,7 @@
   }
 
   function expireArchivePhotos(data) {
-    if (window.location.pathname !== '/reviews.html') return;
+    if (!home && window.location.pathname !== '/reviews.html') return;
     window.clearTimeout(archivePhotoTimer);
     var remaining = photoDeadline(data) - Date.now();
     function remove() {
@@ -386,6 +387,10 @@
 
   async function fetchArchivePage(page) {
     var path = '/reviews.html' + (page > 1 ? '?page=' + page : '');
+    return fetchReviewHtml(path);
+  }
+
+  async function fetchReviewHtml(path) {
     var html = await fetchPayload(path, MAX_BYTES, true);
     // A template keeps all images, scripts, embeds and nested templates inactive.
     var template = document.createElement('template');
@@ -626,6 +631,34 @@
     return true;
   }
 
+  // Replace only the homepage review feed and its rating labels. Visitors may
+  // be editing a tour inquiry or using a different gallery when the tab wakes.
+  function updateHomeFromHtml(page, feed) {
+    var current = document.querySelector('[data-google-review-feed]');
+    current.replaceWith(document.importNode(feed, true));
+    each('.tst-google-review-text', prepareDisclosure);
+    var labels = '[data-google-rating-score], [data-google-rating-stars], [data-google-review-count-label], [data-google-review-check-note]';
+    var currentLabels = document.querySelectorAll(labels);
+    page.querySelectorAll(labels).forEach(function (node, index) {
+      var target = currentLabels[index];
+      if (!target) return;
+      target.textContent = node.textContent;
+      target.hidden = node.hidden;
+      if (node.hasAttribute('aria-label')) target.setAttribute('aria-label', node.getAttribute('aria-label'));
+    });
+    var source = page.querySelector('[data-google-review-link]');
+    if (source && googleUrl(source.getAttribute('href'))) {
+      each('[data-google-review-link]', function (link) {
+        link.href = source.getAttribute('href');
+        if (source.hasAttribute('aria-label')) link.setAttribute('aria-label', source.getAttribute('aria-label'));
+      });
+    }
+    serverSnapshot = { fetchedAt: feed.dataset.reviewFetchedAt, expiresAt: feed.dataset.reviewExpiresAt };
+    expireAt(serverSnapshot.expiresAt);
+    expireArchivePhotos(serverSnapshot);
+    updateStatus(serverSnapshot);
+  }
+
   function render(data) {
     updateSummary(data);
     expireArchivePhotos(data);
@@ -683,16 +716,26 @@
     lastAttempt = Date.now();
     try {
       if (serverPhotoPage) {
-        const page = await fetchArchivePage(requestedReviewPage());
+        const page = home ? await fetchReviewHtml(window.location.pathname + window.location.search) :
+          await fetchArchivePage(requestedReviewPage());
         const feed = page.querySelector('[data-google-review-feed]');
-        if (!feed || !Number.isFinite(timestamp(feed.dataset.reviewFetchedAt))) {
+        const checked = timestamp(feed?.dataset.reviewFetchedAt);
+        const expires = timestamp(feed?.dataset.reviewExpiresAt);
+        if (!feed || feed.dataset.reviewRendered !== 'true' || feed.dataset.reviewStatusCode !== '200' ||
+            !Number.isFinite(checked) || !Number.isFinite(expires) || checked > Date.now() + 5 * 60 * 1000 ||
+            expires <= Date.now() || expires <= checked || expires - checked > MAX_AGE) {
           renderUnavailable();
           return;
         }
-        if (serverSnapshot && timestamp(feed.dataset.reviewFetchedAt) < timestamp(serverSnapshot.fetchedAt)) return;
+        if (serverSnapshot && checked < timestamp(serverSnapshot.fetchedAt)) return;
         // A static owner selection can change without a new Google timestamp.
         const photoKeys = root => Array.from(root.querySelectorAll('[data-review-gallery] a[data-photo-key]'), a => a.dataset.photoKey).join(',');
-        if (feed.dataset.reviewFetchedAt !== serverSnapshot?.fetchedAt || photoKeys(page) !== photoKeys(document)) {
+        if (feed.dataset.reviewFetchedAt !== serverSnapshot?.fetchedAt || feed.dataset.reviewExpiresAt !== serverSnapshot?.expiresAt ||
+            photoKeys(page) !== photoKeys(document)) {
+          if (home) {
+            updateHomeFromHtml(page, feed);
+            return;
+          }
           const shared = /^#review-([a-f0-9]{64})$/.exec(window.location.hash);
           if (shared) window.location.replace('/reviews.html?review=' + shared[1]);
           else window.location.reload();
@@ -733,22 +776,24 @@
     var sourceAnchor = document.querySelector('[data-google-review-link]');
     defaultSource = sourceAnchor ? googleUrl(sourceAnchor.getAttribute('href')) : null;
     var hasServerContent = prepareServerContent();
-    serverPhotoPage = window.location.pathname === '/reviews.html' &&
+    serverPhotoPage = (home || window.location.pathname === '/reviews.html') &&
       !!document.querySelector('[data-google-review-feed][data-review-photo-policy="snapshot"]');
-    if (serverPhotoPage && hasServerContent) {
+    if (serverPhotoPage) {
       // The Worker has already delivered this page, including approvals, photos and text.
       // Revalidate the HTML hourly without re-downloading every review as JSON.
       config = {};
       lastAttempt = Date.now();
-      refreshTimer = window.setTimeout(refresh, HOUR);
+      if (hasServerContent) refreshTimer = window.setTimeout(refresh, HOUR);
+      else refresh();
       routeLegacyReviewHash();
       window.addEventListener('hashchange', routeLegacyReviewHash);
-      document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState !== 'visible') return;
-        if (Date.now() - lastAttempt >= HOUR) refresh();
+      function resume(force) {
+        if (serverSnapshot && timestamp(serverSnapshot.expiresAt) <= Date.now()) renderUnavailable();
         if (serverSnapshot) expireArchivePhotos(serverSnapshot);
-      });
-      window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+        if (force || Date.now() - lastAttempt >= HOUR) refresh();
+      }
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') resume(false); });
+      window.addEventListener('pageshow', event => { if (event.persisted) resume(true); });
       return;
     }
     var settings;

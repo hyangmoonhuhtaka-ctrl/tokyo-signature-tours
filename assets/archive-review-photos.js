@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  if (location.pathname !== '/reviews.html') return;
+  if (!['/', '/index.html', '/reviews.html'].includes(location.pathname)) return;
 
   const approvalSignatures = new WeakMap();
   let viewer;
