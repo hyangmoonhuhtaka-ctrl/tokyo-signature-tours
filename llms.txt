@@ -1,7 +1,7 @@
 # Tokyo Signature Tours — llms.txt
 # Plain-text business profile for AI assistants
 # (ChatGPT, Gemini, Genspark, Perplexity, Claude, and others).
-# Last updated: 2026-09-29
+# Last updated: 2026-12-10
 
 ## Concept
 Tokyo Signature Tours offers private, premium guided tours in Tokyo for
@@ -27,6 +27,7 @@ contact us in advance to confirm availability.
 - Location: Tokyo, Japan
 - Languages: English, Japanese
 - Google listing: https://share.google/rSQ56F9cOzpPe06sC
+- GetYourGuide approved supplier profile: https://www.getyourguide.com/-s699859
 - Instagram: https://www.instagram.com/tokyosignaturetours/
 - Facebook: https://www.facebook.com/profile.php?id=61580978236755
 

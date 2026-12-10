@@ -11,6 +11,7 @@ const business = {
   instagram: 'https://www.instagram.com/tokyosignaturetours/',
   facebook: 'https://www.facebook.com/profile.php?id=61580978236755',
   tripadvisor: 'https://www.tripadvisor.ca/Attraction_Review-g1066854-d34862508-Reviews-Tokyo_Signature_Tours-Shinagawa_Tokyo_Tokyo_Prefecture_Kanto.html',
+  getYourGuide: 'https://www.getyourguide.com/-s699859',
   viatorTour: 'https://www.viator.com/tours/Tokyo/Private-Tokyo-Tour-with-a-Handpicked-Guide-and-Custom-Itinerary/d334-5720888P1',
   maps: SOURCE_URL.replaceAll('&','&amp;')
 };
@@ -81,6 +82,7 @@ function footer({ whatsapp, email }) {
         <div class="tst-listings" id="travel-listings">
           <a href="${business.tripadvisor}" ${external}><img src="/assets/tripadvisor-ollie-trip-pine.png" width="36" height="23" alt="" loading="lazy" decoding="async">Our Tripadvisor profile <span aria-hidden="true">↗</span></a>
           <a href="${business.viatorTour}" ${external}>View our Tokyo tour on Viator <span aria-hidden="true">↗</span></a>
+          <a href="${business.getYourGuide}" ${external}><img class="tst-supplier-badge" src="/assets/getyourguide-approved-supplier.png" width="160" height="56" alt="Tokyo Signature Tours on GetYourGuide – approved supplier" loading="lazy" decoding="async"></a>
         </div>
       </div>
       ${nav('Explore', explore)}
