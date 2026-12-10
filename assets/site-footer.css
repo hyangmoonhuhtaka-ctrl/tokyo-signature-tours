@@ -196,7 +196,8 @@ body.legal-page { padding-bottom: 0 }
 }
 .tst-footer .tst-listings a:hover { text-decoration-color: currentColor }
 .tst-listings a span[aria-hidden] { color: var(--wine) }
-.tst-listings img { display: block; width: 36px; height: auto; flex: none }
+.tst-listings img { display: block; max-width: 100%; height: auto; flex: none }
+.tst-listings .tst-supplier-badge { width: 160px; margin-block: 4px; border: 1px solid #c6c8d0 }
 .tst-footer .tst-footer-inner p.tst-copyright {
   border-top: 1px solid var(--rule-footer);
   padding-top: 22px;
