@@ -10,6 +10,8 @@ const business = {
   name: 'Tokyo Signature Tours', phone: '+81-90-8435-0822', email: 'info@tokyosignaturetours.com',
   instagram: 'https://www.instagram.com/tokyosignaturetours/',
   facebook: 'https://www.facebook.com/profile.php?id=61580978236755',
+  tripadvisor: 'https://www.tripadvisor.ca/Attraction_Review-g1066854-d34862508-Reviews-Tokyo_Signature_Tours-Shinagawa_Tokyo_Tokyo_Prefecture_Kanto.html',
+  viatorTour: 'https://www.viator.com/tours/Tokyo/Private-Tokyo-Tour-with-a-Handpicked-Guide-and-Custom-Itinerary/d334-5720888P1',
   maps: SOURCE_URL.replaceAll('&','&amp;')
 };
 const year = new Date().getUTCFullYear();
@@ -18,6 +20,8 @@ const explore = [
   ['/about.html', 'About TST'], ['/reviews.html', 'Guest Reviews'], ['/faq.html', 'FAQ'], ['/contact.html', 'Contact']
 ];
 const legal = [['/terms.html', 'Terms of Use'], ['/privacy.html', 'Privacy Policy'], ['/legal.html', 'Legal Notice (Japan)']];
+// Unmodified Tripadvisor Ollie, Trip Pine. Official artwork from the Tripadvisor logo suite:
+// https://assetlibrary.tripadvisor.com/share/92C90C50-7494-4BA1-BCF227D9717BF947/?mediaId=444B02E1-667C-4DDA-A646BBDBD0BF317E
 const external = 'target="_blank" rel="noopener noreferrer"';
 const icons = {
   "instagram": "<path d=\"M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.5-.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z\"/>",
@@ -73,6 +77,10 @@ function footer({ whatsapp, email }) {
           <a href="${facebook}" ${external} aria-label="${name} on Facebook">${icon('facebook')}</a>
           ${whatsappLink(whatsapp, icon('whatsapp'), ` aria-label="Contact ${name} on WhatsApp"`)}
           ${emailLink(email, icon('email'), ` aria-label="Email ${name}"`)}
+        </div>
+        <div class="tst-listings" id="travel-listings">
+          <a href="${business.tripadvisor}" ${external}><img src="/assets/tripadvisor-ollie-trip-pine.png" width="36" height="23" alt="" loading="lazy" decoding="async">Our Tripadvisor profile <span aria-hidden="true">↗</span></a>
+          <a href="${business.viatorTour}" ${external}>View our Tokyo tour on Viator <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       ${nav('Explore', explore)}
