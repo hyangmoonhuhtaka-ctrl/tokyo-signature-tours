@@ -175,6 +175,28 @@ body.legal-page { padding-bottom: 0 }
 }
 .tst-footer .tst-socials a[href^="https://wa.me/"] { color: #10734e }
 .tst-footer .tst-socials a:hover { background: #fff3f7; border-color: currentColor }
+.tst-listings {
+  display: grid;
+  justify-items: start;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule-footer);
+}
+.tst-footer .tst-listings a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--ink-footer);
+  font-size: 15px;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-footer);
+}
+.tst-footer .tst-listings a:hover { text-decoration-color: currentColor }
+.tst-listings a span[aria-hidden] { color: var(--wine) }
+.tst-listings img { display: block; width: 36px; height: auto; flex: none }
 .tst-footer .tst-footer-inner p.tst-copyright {
   border-top: 1px solid var(--rule-footer);
   padding-top: 22px;
