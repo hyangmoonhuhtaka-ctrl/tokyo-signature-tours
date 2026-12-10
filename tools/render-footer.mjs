@@ -82,7 +82,7 @@ function footer({ whatsapp, email }) {
         <div class="tst-listings" id="travel-listings">
           <a href="${business.tripadvisor}" ${external}><img src="/assets/tripadvisor-ollie-trip-pine.png" width="36" height="23" alt="" loading="lazy" decoding="async">Our Tripadvisor profile <span aria-hidden="true">↗</span></a>
           <a href="${business.viatorTour}" ${external}>View our Tokyo tour on Viator <span aria-hidden="true">↗</span></a>
-          <a href="${business.getYourGuide}" ${external}><img class="tst-supplier-badge" src="/assets/getyourguide-approved-supplier.png" width="160" height="56" alt="Tokyo Signature Tours on GetYourGuide – approved supplier" loading="lazy" decoding="async"></a>
+          <a href="${business.getYourGuide}" ${external}><img class="tst-supplier-badge" src="/assets/getyourguide-approved-supplier.png?v=a3a4fa00" width="160" height="56" alt="Tokyo Signature Tours on GetYourGuide – approved supplier" loading="lazy" decoding="async"></a>
         </div>
       </div>
       ${nav('Explore', explore)}
