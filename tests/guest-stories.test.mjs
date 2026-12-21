@@ -303,7 +303,7 @@ test('first-page HTML includes the approved photo and source, never forwards pri
   assert.equal(res.headers.get('Cache-Control'), 'no-store');
   for (const header of ['Set-Cookie', 'ETag', 'X-Robots-Tag']) assert.equal(res.headers.get(header), null);
   assert.equal(requests.length, 1);
-  assert.equal(requests[0].url, origin + '/reviews.html');
+  assert.equal(requests[0].url, 'https://origin.tokyosignaturetours.com/reviews.html');
   for (const header of ['Cookie', 'Authorization']) assert.equal(requests[0].headers.get(header), null);
   assert.equal(canonical.attrs.href, origin + '/reviews.html');
   assert.equal(story.attrs['data-story-rendered'], 'true');

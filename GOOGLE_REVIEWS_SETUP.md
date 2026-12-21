@@ -52,6 +52,25 @@ instead of displaying an old rating as current.
    Maps Place ID. Every sync checks the location metadata against the expected
    Place ID before fetching reviews.
 
+## Public site and HTTPS
+
+Keep `tokyosignaturetours.com` and `www.tokyosignaturetours.com` proxied through
+Cloudflare with the existing Worker routes and Full (strict) TLS. Keep
+`GOOGLE_REVIEWS_SITE_ENABLED=true` for the live review cards. The public URLs,
+canonical links and daily review sync are independent of the static host.
+
+The GitHub Pages custom domain in `CNAME` is `origin.tokyosignaturetours.com`.
+Keep its DNS record as a DNS-only CNAME to `hyangmoonhuhtaka-ctrl.github.io`.
+GitHub Pages needs direct DNS and HTTP access to validate the domain and manage
+its certificate. Do not proxy this record or route it through the Worker.
+
+The Worker reads static content over HTTPS from the Pages origin. When Pages
+is unreachable or its certificate fails, known public pages and assets can be
+served from `https://tokyo-signature-tours.vercel.app`. Review sync, API calls
+and unknown paths never fail over to the mirror. After a hosting change, verify
+the certificate on the origin itself, the public home page, review pagination,
+the scheduled trigger and the freshness of `/api/google-reviews`.
+
 ## Hosting and cache
 
 The reviews backend runs separately on Cloudflare Workers Free. All TST pages,

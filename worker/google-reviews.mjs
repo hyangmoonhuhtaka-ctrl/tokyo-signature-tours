@@ -63,6 +63,8 @@ function requestPhase(url) {
 
 const SITE_PREVIEW_HOST = 'tst-google-reviews.wild-glade-c11e.workers.dev';
 const SITE_PREVIEW_ORIGIN = 'https://tokyo-signature-tours.vercel.app';
+// Keep this Pages hostname DNS-only. The public hosts stay behind the Worker.
+const SITE_PAGES_ORIGIN = 'https://origin.tokyosignaturetours.com';
 const SITE_PUBLIC_HOSTS = new Set(['tokyosignaturetours.com', 'www.tokyosignaturetours.com']);
 const SITE_HTML_PATHS = new Set(['/', '/index.html', '/reviews.html', '/tours.html', '/about.html', '/contact.html', '/faq.html', '/private-tokyo-tour-guide.html']);
 const SITE_DOCUMENTS = new Set([...SITE_HTML_PATHS, '/terms.html', '/terms-ja.html', '/privacy.html',
@@ -129,37 +131,48 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
       const target = reviewLandingPath(createReviewPageModel(snapshot, url, now()), keys[0]);
       return target ? new Response(null, {status:302, headers:{...headers, Location:target}}) : missing();
     }
-    // A custom-domain Route fetches the same URL through Cloudflare to the
-    // DNS-defined GitHub Pages origin. workers.dev uses one fixed static mirror.
-    // Never forward caller Authorization, Cookie, Host, or conditional headers.
-    let upstream = new URL(customDomain ? url.origin : SITE_PREVIEW_ORIGIN);
-    upstream.pathname = url.pathname;
-    if (!html) upstream.search = url.search;
-    let origin;
-    try {
-      const getStatic = (target, options) => fetchImpl(new Request(target, {
+    const alias = url.pathname.replace(/\/$/, '') + '.html';
+    if (customDomain && SITE_DOCUMENTS.has(alias)) {
+      return new Response(null, {status:302, headers:{Location:alias + url.search, 'Cache-Control':'no-store'}});
+    }
+    const publicFile = SITE_DOCUMENTS.has(url.pathname) || allowedSiteAsset(url.pathname) || url.pathname === '/llms.txt';
+    // Set pathname on a fixed HTTPS host. Keep visitor queries, credentials and
+    // cookies on the public site, including when the request path starts with //.
+    const getStatic = async (base, timeout) => {
+      const target = new URL(base);
+      target.pathname = url.pathname;
+      return fetchImpl(new Request(target, {
         method: html && enabled ? 'GET' : request.method,
         headers: { Accept: html ? 'text/html' : '*/*' },
-        redirect: 'manual', signal: AbortSignal.timeout(12000),
-        ...options,
+        redirect: 'manual', cache:'no-store', signal: AbortSignal.timeout(timeout),
       }));
-      origin = await getStatic(upstream);
-      // On a Pages certificate failure, use only the site's public static mirror.
-      // ACME, APIs and unknown documents stay on Pages. Keep every query local
-      // and bypass the edge cache so revisioned URLs receive current assets.
-      if (customDomain && origin.status === 526) {
-        const alias = url.pathname.replace(/\/$/, '') + '.html';
-        if (SITE_DOCUMENTS.has(alias)) {
-          await origin.body?.cancel();
-          return new Response(null, {status:302, headers:{Location:alias + url.search, 'Cache-Control':'no-store'}});
+    };
+    let upstream = customDomain ? SITE_PAGES_ORIGIN : SITE_PREVIEW_ORIGIN;
+    let origin;
+    try {
+      try {
+        origin = await getStatic(upstream, 6000);
+      } catch (error) {
+        if (!customDomain || !publicFile) throw error;
+      }
+      // Keep the review renderer, including its photo registry, on the same
+      // source for this request. Retry only known static content on the mirror.
+      if (customDomain && publicFile && (!origin || origin.status >= 500 ||
+          (origin.status === 404 && SITE_DOCUMENTS.has(url.pathname)) ||
+          (origin.status >= 300 && origin.status < 400))) {
+        if (origin?.body) await origin.body.cancel().catch(() => {});
+        upstream = SITE_PREVIEW_ORIGIN;
+        origin = await getStatic(upstream, 12000);
+      }
+      if (origin.status >= 300 && origin.status < 400) {
+        const location = origin.headers.get('Location');
+        if (customDomain && upstream === SITE_PAGES_ORIGIN && location) {
+          const next = new URL(location, SITE_PAGES_ORIGIN);
+          if (next.origin === SITE_PAGES_ORIGIN && !next.pathname.startsWith('//')) {
+            return new Response(null, {status:origin.status, headers:{Location:next.pathname + next.search + next.hash}});
+          }
         }
-        if (SITE_DOCUMENTS.has(url.pathname) || allowedSiteAsset(url.pathname) || url.pathname === '/llms.txt') {
-          await origin.body?.cancel();
-          upstream = new URL(SITE_PREVIEW_ORIGIN);
-          upstream.pathname = url.pathname;
-          origin = await getStatic(upstream, { cache: 'no-store' });
-          if (origin.status >= 300 && origin.status < 400) return json(502, { error: 'Site temporarily unavailable' });
-        }
+        return json(502, {error:'Site temporarily unavailable'});
       }
     } catch { return json(502, { error: 'Site temporarily unavailable' }); }
     if (!html || !enabled || origin.status !== 200 || !origin.headers.get('Content-Type')?.includes('text/html')) {
@@ -176,7 +189,7 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
       const candidates = model.snapshot.reviews.slice(0, REVIEW_HOME_LIMIT).filter(review => review.media.length);
       if (candidates.length) {
         try {
-          const registry = await fetchImpl(new Request(new URL('/reviews.html', upstream.origin), {
+          const registry = await fetchImpl(new Request(new URL('/reviews.html', upstream), {
             headers:{Accept:'text/html'}, cache:'no-store', redirect:'manual', signal:AbortSignal.timeout(5000),
           }));
           homeOverrides = await readHomeOverrides(registry, candidates);

@@ -8,6 +8,7 @@ import { createWorker } from '../worker/google-reviews.mjs';
 const now = Date.parse('2026-12-09T01:00:00Z');
 const iso = ms => new Date(ms).toISOString();
 const site = 'https://tokyosignaturetours.com';
+const pages = 'https://origin.tokyosignaturetours.com';
 const rows = Array.from({length:4}, (_, i) => ({
   id:'home-row-' + i, author:'Guest ' + i, rating:5, comment:'Review ' + i,
   createdAt:iso(now - (i + 1) * 1000), updatedAt:iso(now - (i + 1) * 1000),
@@ -47,7 +48,7 @@ function fixture({registry = () => html('registry'), data = snapshot(), selectio
   const worker = createWorker({redis:{command:async () => JSON.stringify(data)}, now:() => time,
     fetchImpl:async request => {
       requests.push(request);
-      if (expired && new URL(request.url).origin === site) return new Response('error code: 526', {status:526});
+      if (expired && new URL(request.url).origin === pages) return new Response('error code: 526', {status:526});
       return new URL(request.url).pathname === '/reviews.html' ? registry() : html('origin');
     },
     readHomeOverrides:(response, candidates) => readHomePhotoOverrides(response, candidates, registryParser(selections)),
@@ -73,7 +74,7 @@ for (const expired of [false,true]) test(`both home paths render only the newest
     assert(!body.includes(rows[0].media[0].url) && !body.includes(rows[1].media[0].url) && !body.includes(rows[3].media[0].url));
     assert(body.includes('Link to this review') && body.includes('Review 0'));
     const request = requests.at(-1);
-    assert.equal(request.url, (expired ? 'https://tokyo-signature-tours.vercel.app' : site) + '/reviews.html');
+    assert.equal(request.url, (expired ? 'https://tokyo-signature-tours.vercel.app' : pages) + '/reviews.html');
     assert.equal(request.cache,'no-store');
     assert.equal(request.redirect,'manual');
     assert(!request.headers.has('Cookie') && !request.headers.has('Authorization'));

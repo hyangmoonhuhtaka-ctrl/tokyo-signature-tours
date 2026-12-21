@@ -4,6 +4,7 @@ import { createWorker } from '../worker/google-reviews.mjs';
 
 const apex = 'https://tokyosignaturetours.com';
 const www = 'https://www.tokyosignaturetours.com';
+const pages = 'https://origin.tokyosignaturetours.com';
 const preview = 'https://tst-google-reviews.wild-glade-c11e.workers.dev';
 const mirror = 'https://tokyo-signature-tours.vercel.app';
 const env = { GOOGLE_REVIEWS_SITE_ENABLED: 'true' };
@@ -14,12 +15,13 @@ function fixture(status = 526, backup = 200) {
     fetchImpl: async req => {
       calls.push(req);
       const origin = new URL(req.url).origin;
-      const isMirror = origin === mirror;
+      const code = origin === mirror ? backup : status;
+      if (code instanceof Error) throw code;
       const headers = {
         'Content-Type': 'text/html', 'Set-Cookie': 'fixture=yes',
-        ...(isMirror && backup === 302 ? { Location: 'https://example.test/' } : {}),
+        ...(code >= 300 && code < 400 ? { Location: 'https://example.test/' } : {}),
       };
-      return new Response(req.method === 'HEAD' ? null : origin, { status: isMirror ? backup : status, headers });
+      return new Response(req.method === 'HEAD' ? null : origin, { status: code, headers });
     },
     rewritePage: (res, _model, opts) => new Response(res.body, {
       headers: { 'Is-Preview': String(opts.preview) },
@@ -34,30 +36,55 @@ function fixture(status = 526, backup = 200) {
   return { get, calls };
 }
 
+const documents = ['/', '/index.html', '/tours.html', '/reviews.html',
+  '/private-tokyo-tour-guide.html', '/about.html', '/contact.html', '/faq.html'];
+const otherDocuments = ['/terms.html', '/terms-ja.html', '/privacy.html', '/privacy-ja.html',
+  '/legal.html', '/legal-ja.html', '/booking-success.html'];
+const assets = ['/assets/getyourguide-approved-supplier.png', '/assets/site-footer.css',
+  '/assets/analytics.js', '/images/tokyo/sensoji-480.webp', '/robots.txt', '/sitemap.xml',
+  '/favicon.ico', '/llms.txt', '/assets/google-reviews-config.json'];
+
+function assertStaticCalls(calls, path, expected) {
+  assert.deepEqual(calls.map(r => r.url), expected.map(host => host + path));
+  for (const request of calls) {
+    assert.equal(request.redirect, 'manual');
+    for (const key of ['Cookie', 'Authorization', 'Referer', 'X-Forwarded-For', 'If-None-Match']) {
+      assert.equal(request.headers.has(key), false, key);
+    }
+  }
+}
+
+test('both public hosts use only the dedicated HTTPS origin for healthy static content', async () => {
+  for (const host of [apex, www]) for (const path of [...documents, ...otherDocuments, ...assets]) {
+    const {get, calls} = fixture(200);
+    const res = await get(host + path + '?v=fixture&session_id=fixture&email=private');
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), pages);
+    assert.equal(res.headers.get('Set-Cookie'), null);
+    assertStaticCalls(calls, path, [pages]);
+  }
+});
+
 test('526 on public documents uses the fixed mirror and preserves normal rendering', async () => {
-  for (const host of [apex, www]) for (const path of ['/', '/index.html', '/tours.html', '/reviews.html',
-      '/private-tokyo-tour-guide.html', '/about.html', '/contact.html', '/faq.html']) {
+  for (const host of [apex, www]) for (const path of documents) {
     const {get, calls} = fixture();
     const res = await get(host + path + '?email=private&v=secret');
     assert.equal(res.status, 200);
     assert.equal(await res.text(), mirror);
     assert.equal(res.headers.get('Is-Preview'), 'false');
-    assert.deepEqual(calls.map(r => r.url), [host + path, mirror + path]);
+    assertStaticCalls(calls, path, [pages, mirror]);
     assert.deepEqual([...calls[1].headers], [['accept', 'text/html']]);
     assert.equal(calls[1].redirect, 'manual');
   }
 });
 
 test('assets bypass stale cache without passing revision, session or caller data', async () => {
-  for (const path of ['/assets/getyourguide-approved-supplier.png', '/assets/site-footer.css',
-      '/assets/analytics.js', '/images/tokyo/sensoji-480.webp', '/robots.txt', '/sitemap.xml',
-      '/terms-ja.html', '/privacy.html', '/legal.html', '/booking-success.html', '/llms.txt']) {
+  for (const path of [...otherDocuments, ...assets]) {
     const {get, calls} = fixture();
     const res = await get(apex + path + '?v=928b7a7c589a&session_id=fixture&v=secret');
     assert.equal(await res.text(), mirror);
     assert.equal(res.headers.get('Set-Cookie'), null);
-    assert.equal(calls.length, 2);
-    assert.equal(calls[1].url, mirror + path);
+    assertStaticCalls(calls, path, [pages, mirror]);
     assert.equal(calls[1].cache, 'no-store');
     assert.deepEqual([...calls[1].headers], [['accept', '*/*']]);
   }
@@ -80,7 +107,7 @@ test('ACME challenge, private API and unknown locations do not use a mirror', as
     const {get, calls} = fixture();
     const res = await get(apex + path);
     assert.equal(res.status, 526);
-    assert.deepEqual(calls.map(r => r.url), [apex + path]);
+    assertStaticCalls(calls, path, [pages]);
   }
   const {get, calls} = fixture();
   assert.equal((await get(apex + '/api/google-reviews')).status, 503);
@@ -88,32 +115,61 @@ test('ACME challenge, private API and unknown locations do not use a mirror', as
   assert.equal(calls.length, 0);
 });
 
-test('a healthy primary, other errors and preview do not trigger extra requests', async () => {
-  for (const status of [200, 301, 403, 404, 500, 502, 525]) {
-    const {get, calls} = fixture(status);
-    const res = await get(apex + '/');
-    assert.equal(res.status, status);
-    assert.deepEqual(calls.map(r => r.url), [apex + '/']);
+test('transport exceptions, 5xx and redirects use the mirror for public files only', async () => {
+  for (const code of [new TypeError('network failure'), 500, 502, 503, 504, 525, 526, 530, 301, 302, 307, 308]) {
+    for (const path of ['/', '/reviews.html', '/legal-ja.html', '/assets/site-footer.css', '/images/test.webp']) {
+      const {get, calls} = fixture(code);
+      const res = await get(apex + path + '?source=fixture');
+      assert.equal(res.status, 200);
+      assert.equal(await res.text(), mirror);
+      assert.equal(res.headers.has('Location'), false);
+      assertStaticCalls(calls, path, [pages, mirror]);
+    }
+    for (const path of ['/.well-known/acme-challenge/abc123', '/api/private', '/unspecified.html']) {
+      const {get, calls} = fixture(code);
+      await get(apex + path);
+      assertStaticCalls(calls, path, [pages]);
+    }
   }
-  const {get, calls} = fixture(526, 526);
-  assert.equal((await get(preview + '/')).status, 526);
-  assert.deepEqual(calls.map(r => r.url), [mirror + '/']);
 });
 
-test('a mirror redirect cannot take the visitor away from the public domain', async () => {
-  const {get, calls} = fixture(526, 302);
-  const res = await get(apex + '/');
-  assert.equal(res.status, 502);
-  assert.equal(res.headers.has('Location'), false);
-  assert.equal(calls.length, 2);
+test('404 uses the mirror for known documents only, and 403 always passes through', async () => {
+  for (const code of [403, 404]) for (const path of [...documents, ...otherDocuments, '/assets/missing.css',
+      '/images/missing.webp', '/missing.html', '/api/private', '/.well-known/acme-challenge/abc123']) {
+    const {get, calls} = fixture(code);
+    const res = await get(apex + path);
+    const fallback = code === 404 && (documents.includes(path) || otherDocuments.includes(path));
+    assert.equal(res.status, fallback ? 200 : code, path);
+    assertStaticCalls(calls, path, fallback ? [pages, mirror] : [pages]);
+  }
+});
+
+test('preview always uses Vercel directly and never retries against Pages', async () => {
+  for (const code of [200, 526]) {
+    const {get, calls} = fixture(200, code);
+    const res = await get(preview + '/');
+    assert.equal(res.status, code);
+    if (code === 200) assert.equal(res.headers.get('Is-Preview'), 'true');
+    assertStaticCalls(calls, '/', [mirror]);
+  }
+});
+
+test('a mirror redirect or network error returns 502 without exposing a redirect target', async () => {
+  for (const failure of [301, 302, 307, 308, new TypeError('network failure')]) {
+    const {get, calls} = fixture(526, failure);
+    const res = await get(apex + '/');
+    assert.equal(res.status, 502);
+    assert.equal(res.headers.has('Location'), false);
+    assertStaticCalls(calls, '/', [pages, mirror]);
+  }
 });
 
 test('extensionless document aliases remain on the public host and retain query parameters', async () => {
-  for (const path of ['/tours', '/reviews/', '/privacy-ja', '/contact']) {
-    const {get, calls} = fixture();
-    const res = await get(apex + path + '?page=2');
+  for (const host of [apex, www]) for (const path of ['/tours', '/reviews/', '/privacy-ja', '/contact']) {
+    const {get, calls} = fixture(200);
+    const res = await get(host + path + '?page=2');
     assert.equal(res.status, 302);
     assert.equal(res.headers.get('Location'), path.replace(/\/$/, '') + '.html?page=2');
-    assert.equal(calls.length, 1);
+    assert.equal(calls.length, 0);
   }
 });
