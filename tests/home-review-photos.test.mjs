@@ -42,11 +42,12 @@ function registryParser(records, containers = 1, closed = true) {
 function record(row, photos) {
   return {'data-photo-review':reviewKey(row), 'data-photo-selection':photos.map(item => stablePhotoKey(row,item)).join(',')};
 }
-function fixture({registry = () => html('registry'), data = snapshot(), selections = [], time = now} = {}) {
+function fixture({registry = () => html('registry'), data = snapshot(), selections = [], time = now, expired = false} = {}) {
   const requests = [];
   const worker = createWorker({redis:{command:async () => JSON.stringify(data)}, now:() => time,
     fetchImpl:async request => {
       requests.push(request);
+      if (expired && new URL(request.url).origin === site) return new Response('error code: 526', {status:526});
       return new URL(request.url).pathname === '/reviews.html' ? registry() : html('origin');
     },
     readHomeOverrides:(response, candidates) => readHomePhotoOverrides(response, candidates, registryParser(selections)),
@@ -57,9 +58,9 @@ function fixture({registry = () => html('registry'), data = snapshot(), selectio
   }), {GOOGLE_REVIEWS_SITE_ENABLED:'true'})};
 }
 
-test('both home paths render only the newest three with the current archive selections', async () => {
+for (const expired of [false,true]) test(`both home paths render only the newest three with current selections on ${expired ? 'the fallback mirror' : 'Pages'}`, async () => {
   const selections = [record(rows[0],[]), record(rows[1],[rows[1].media[2]]), record(rows[3],[])];
-  const {get,requests} = fixture({selections});
+  const {get,requests} = fixture({selections,expired});
   for (const path of ['/', '/index.html?utm_source=fixture']) {
     const response = await get(path);
     assert.equal(response.status,200);
@@ -72,7 +73,7 @@ test('both home paths render only the newest three with the current archive sele
     assert(!body.includes(rows[0].media[0].url) && !body.includes(rows[1].media[0].url) && !body.includes(rows[3].media[0].url));
     assert(body.includes('Link to this review') && body.includes('Review 0'));
     const request = requests.at(-1);
-    assert.equal(request.url, site + '/reviews.html');
+    assert.equal(request.url, (expired ? 'https://tokyo-signature-tours.vercel.app' : site) + '/reviews.html');
     assert.equal(request.cache,'no-store');
     assert.equal(request.redirect,'manual');
     assert(!request.headers.has('Cookie') && !request.headers.has('Authorization'));

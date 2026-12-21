@@ -65,6 +65,8 @@ const SITE_PREVIEW_HOST = 'tst-google-reviews.wild-glade-c11e.workers.dev';
 const SITE_PREVIEW_ORIGIN = 'https://tokyo-signature-tours.vercel.app';
 const SITE_PUBLIC_HOSTS = new Set(['tokyosignaturetours.com', 'www.tokyosignaturetours.com']);
 const SITE_HTML_PATHS = new Set(['/', '/index.html', '/reviews.html', '/tours.html', '/about.html', '/contact.html', '/faq.html', '/private-tokyo-tour-guide.html']);
+const SITE_DOCUMENTS = new Set([...SITE_HTML_PATHS, '/terms.html', '/terms-ja.html', '/privacy.html',
+  '/privacy-ja.html', '/legal.html', '/legal-ja.html', '/booking-success.html']);
 
 function allowedSiteAsset(path) {
   if (['/robots.txt', '/sitemap.xml', '/favicon.ico', '/favicon.png'].includes(path)) return true;
@@ -130,15 +132,35 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
     // A custom-domain Route fetches the same URL through Cloudflare to the
     // DNS-defined GitHub Pages origin. workers.dev uses one fixed static mirror.
     // Never forward caller Authorization, Cookie, Host, or conditional headers.
-    const upstream = new URL(url.pathname + url.search, customDomain ? url.origin : SITE_PREVIEW_ORIGIN);
-    if (html) upstream.search = '';
+    let upstream = new URL(customDomain ? url.origin : SITE_PREVIEW_ORIGIN);
+    upstream.pathname = url.pathname;
+    if (!html) upstream.search = url.search;
     let origin;
     try {
-      origin = await fetchImpl(new Request(upstream, {
+      const getStatic = (target, options) => fetchImpl(new Request(target, {
         method: html && enabled ? 'GET' : request.method,
         headers: { Accept: html ? 'text/html' : '*/*' },
         redirect: 'manual', signal: AbortSignal.timeout(12000),
+        ...options,
       }));
+      origin = await getStatic(upstream);
+      // On a Pages certificate failure, use only the site's public static mirror.
+      // ACME, APIs and unknown documents stay on Pages. Keep every query local
+      // and bypass the edge cache so revisioned URLs receive current assets.
+      if (customDomain && origin.status === 526) {
+        const alias = url.pathname.replace(/\/$/, '') + '.html';
+        if (SITE_DOCUMENTS.has(alias)) {
+          await origin.body?.cancel();
+          return new Response(null, {status:302, headers:{Location:alias + url.search, 'Cache-Control':'no-store'}});
+        }
+        if (SITE_DOCUMENTS.has(url.pathname) || allowedSiteAsset(url.pathname) || url.pathname === '/llms.txt') {
+          await origin.body?.cancel();
+          upstream = new URL(SITE_PREVIEW_ORIGIN);
+          upstream.pathname = url.pathname;
+          origin = await getStatic(upstream, { cache: 'no-store' });
+          if (origin.status >= 300 && origin.status < 400) return json(502, { error: 'Site temporarily unavailable' });
+        }
+      }
     } catch { return json(502, { error: 'Site temporarily unavailable' }); }
     if (!html || !enabled || origin.status !== 200 || !origin.headers.get('Content-Type')?.includes('text/html')) {
       const headers = new Headers(origin.headers);
