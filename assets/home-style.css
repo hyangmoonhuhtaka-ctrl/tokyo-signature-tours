@@ -174,7 +174,6 @@ body.menu-open #stickyBuy { display:none !important }
   #tst-header nav { display:flex; gap:6px; font:400 13px/1.8 var(--sans); text-transform:uppercase; letter-spacing:.08em }
   #tst-header .cta { min-height:44px; font-size:15px }
   #tst-header .menu-toggle, #mobile-menu { display:none }
-  #stickyBuy { display:none !important }
   body.subpage main .hero { padding-top:24px }
   body #main h1, body.subpage main .hero h1 { font-size:38px }
   body #main h2, body.subpage main .section-head h2 { font-size:26px }

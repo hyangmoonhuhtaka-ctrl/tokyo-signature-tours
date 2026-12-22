@@ -65,6 +65,21 @@ function nav(label, links) {
         </ul>
       </nav>`;
 }
+// Secondary tour pages share contact destinations with their own footer.
+function inquiryBar({ whatsapp, email }) {
+  return `<div class="sticky-buy" id="stickyBuy" role="region" aria-label="Tour inquiries">
+  <div class="sticky-inner">
+    <a class="sticky-left" href="/tours.html">
+      <span class="sticky-line1">4, 6 or 8 hours</span>
+      <span class="sticky-price">See prices</span>
+    </a>
+    <div class="sticky-actions">
+      ${whatsappLink(whatsapp, icon('whatsapp') + 'WhatsApp', ' class="sticky-btn whatsapp-action" id="bookBtn" data-cta-location="sticky"')}
+      ${emailLink(email, icon('email') + 'Email', ' class="sticky-email-btn" id="stickyEmailBtn" data-cta-location="sticky"')}
+    </div>
+  </div>
+</div>`;
+}
 function footer({ whatsapp, email }) {
   const { name, phone, instagram, facebook, maps } = business;
   return `<footer class="tst-footer" lang="en">
@@ -150,6 +165,7 @@ for (const file of files) {
   const source = read(file), original = source.replaceAll('\r\n','\n');
   const links = contacts(page, original);
   let out = render(original, 'footer', footer(links));
+  if (['faq','about','reviews','contact'].includes(page)) out = render(out, 'inquiry-bar', inquiryBar(links));
   if (Object.hasOwn(plans, page)) out = render(out, 'plan', plan(page, links));
   if (original !== out) changes.push([file, source.includes('\r\n') ? out.replaceAll('\n','\r\n') : out]);
 }

@@ -232,16 +232,6 @@
       text('inquiry-status','Copy the selected message and paste it into WhatsApp or email.');
     }
   });
-  if (shell) {
-    const desktop = matchMedia('(min-width: 900px)');
-    const bar = () => {
-      byId('stickyBuy').style.display = desktop.matches ? 'none' : 'block';
-      document.body.classList.toggle('has-sticky', !desktop.matches);
-    };
-    if (desktop.addEventListener) desktop.addEventListener('change',bar);
-    else desktop.addListener(bar);
-    bar();
-  }
   addEventListener('pageshow',event=>{if(event.persisted) restore()});
   restore();
 })();

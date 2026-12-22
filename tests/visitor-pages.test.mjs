@@ -45,3 +45,28 @@ test('homepage displays the summary only, FAQ stays focused on Q&A, archive reta
   assert.doesNotMatch(read('faq.html'),/\/assets\/google-reviews\.|data-google-rating-/);
   assert.equal((read('faq.html').match(/<details\b[^>]*\bdata-faq-item\b/g)||[]).length,24);
 });
+
+test('the primary header keeps Contact and the menu without duplicating WhatsApp', () => {
+  for (const path of pages) {
+    const header = read(path).match(/<header id="tst-header"[^>]*>[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header,path);
+    assert.match(header,/href="\/contact.html"/,path);
+    assert.doesNotMatch(header,/wa\.me|whatsapp/i,path);
+    assert.match(header,/class="menu-toggle"/,path);
+  }
+});
+
+test('only trip planning pages have a single bottom inquiry bar after the footer', () => {
+  const tripPages = new Set(['index','tours','private-tokyo-tour-guide','about','faq','reviews','contact']);
+  for (const path of pages) {
+    const page = read(path);
+    const expected = tripPages.has(path.slice(0,-5));
+    assert.equal((page.match(/id="stickyBuy"/g)||[]).length,Number(expected),path);
+    assert.equal(page.includes('/assets/inquiry-bar.css'),expected,path);
+    if (!expected) continue;
+    const bar = page.split('<!-- /shared:footer -->')[1].split('<script')[0];
+    assert.match(bar,/id="stickyBuy"/,path);
+    assert.match(bar,/<a [^>]*href="https:\/\/wa\.me\/819084350822/,path);
+    assert.match(bar,/<a [^>]*href="mailto:info@tokyosignaturetours\.com/,path);
+  }
+});

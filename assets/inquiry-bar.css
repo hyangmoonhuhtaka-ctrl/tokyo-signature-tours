@@ -1,0 +1,96 @@
+/* Last visible child of body. The bar reserves its own height after the footer. */
+@media screen {
+  html:has(#stickyBuy) {
+    scroll-padding-block: 74px calc(88px + env(safe-area-inset-bottom));
+  }
+  #stickyBuy {
+    display: block;
+    position: sticky;
+    z-index: 35;
+    bottom: 0;
+    width: 100%;
+    padding: 10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    border-top: 1px solid rgba(25,35,50,.12);
+    background: rgba(255,255,255,.97);
+    box-shadow: 0 -6px 24px rgba(25,35,50,.06);
+    color: #141922;
+  }
+  #stickyBuy, #stickyBuy * { box-sizing: border-box }
+  #stickyBuy .sticky-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #stickyBuy .sticky-left {
+    color: inherit;
+    text-decoration: none;
+    min-width: 0;
+    flex: 0 1 auto;
+    justify-content: center;
+    min-height: 44px;
+  }
+  #stickyBuy a.sticky-left .sticky-price { text-decoration: underline; text-underline-offset: 3px }
+  #stickyBuy a.sticky-left:hover { color: #962848 }
+  #stickyBuy .sticky-actions { gap: 8px; flex: none }
+  #stickyBuy .sticky-actions a {
+    min-height: 44px;
+    gap: 6px;
+    font: 700 14px/1.25 system-ui,sans-serif;
+    padding: 10px 15px;
+    letter-spacing: normal;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  #stickyBuy .sticky-actions #bookBtn { color: #141922 !important; box-shadow: none !important }
+  #stickyBuy .sticky-actions #bookBtn svg { fill: currentColor }
+  #stickyBuy #stickyEmailBtn {
+    background: white;
+    border: 1px solid #9da5b0;
+    color: #192332;
+    box-shadow: none;
+  }
+  #stickyBuy #stickyEmailBtn:hover { background: #f2f5f8; border-color: #192332 }
+  #stickyBuy #stickyEmailBtn svg { width: 18px; height: 18px; fill: currentColor }
+  #stickyBuy a:focus-visible { outline: 3px solid #85304b; outline-offset: 3px }
+  body.menu-open #stickyBuy, body:has(dialog[open]) #stickyBuy { display: none }
+}
+@media screen and (min-width: 900px) {
+  #stickyBuy { padding-inline: 20px }
+  #stickyBuy .sticky-left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+  #stickyBuy .sticky-line1 { font: 500 15px/1.4 system-ui,sans-serif; letter-spacing: 0; color: #4b5566 }
+  #stickyBuy .sticky-price, #stickyBuy #stickyPrice, #stickyBuy .sticky-price#stickyPrice {
+    font: 700 16px/1.45 system-ui,sans-serif;
+    letter-spacing: 0;
+    color: inherit;
+  }
+  #stickyBuy .sticky-price { padding-left: 16px; border-left: 1px solid #d3d8df }
+  #stickyBuy .sticky-actions { gap: 12px }
+  #stickyBuy .sticky-actions a { font-size: 15px; padding-inline: 22px; gap: 8px }
+}
+@media screen and (max-width: 899px) {
+  #stickyBuy .sticky-left { display: flex; flex-direction: column; gap: 2px }
+  #stickyBuy .sticky-line1 { font: 600 12px/1.3 system-ui,sans-serif; color: #525d6b; letter-spacing: normal }
+  #stickyBuy .sticky-price { font: 750 14px/1.25 system-ui,sans-serif }
+  #stickyBuy .sticky-actions a { padding-inline: 12px; font-size: 13px }
+  #stickyBuy #stickyEmailBtn svg { display: none }
+}
+@media screen and (max-width: 380px) {
+  #stickyBuy .sticky-inner, #stickyBuy .sticky-actions { gap: 6px }
+  #stickyBuy .sticky-actions :is(#bookBtn,#stickyEmailBtn) { padding-inline: 10px; font-size: 13px }
+  #stickyBuy #bookBtn svg { display: none }
+}
+@media screen and (max-height: 480px) {
+  #stickyBuy { position: static }
+  html:has(#stickyBuy) { scroll-padding-bottom: 12px }
+}
+@media print {
+  #stickyBuy { display: none !important }
+}

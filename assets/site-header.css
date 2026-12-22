@@ -22,8 +22,6 @@
   margin: -8% 0 -8% -10%;
   flex: none;
 }
-#tst-header .nav > div { flex: none }
-#tst-header .nav .whatsapp-action { gap: 7px }
 #tst-header .brand:focus-visible,
 #tst-header button:focus-visible,
 #mobile-menu :is(button,a):focus-visible {
@@ -31,7 +29,12 @@
   outline-offset: 3px;
 }
 @media (min-width: 900px) {
-  #tst-header nav a { white-space: nowrap }
+  #tst-header .nav > nav {
+    margin-left: auto;
+    gap: clamp(8px, 6vw - 46px, 26px);
+  }
+  #tst-header nav a { white-space: nowrap; line-height: 28px }
+  #tst-header nav a:focus-visible { outline: 3px solid #85304b; outline-offset: 1px }
   #tst-header .menu-toggle { display: none }
 }
 @media (max-width: 899px) {
@@ -49,7 +52,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    margin: 0;
+    margin: 0 0 0 auto;
     font: 700 14px/1.2 system-ui, sans-serif;
     letter-spacing: .015em;
     background: #192332;
@@ -123,7 +126,6 @@
   #mobile-menu .side-menu-actions .btn.primary { color: #141922 }
 }
 @media (max-width: 430px) {
-  #tst-header .nav .whatsapp-action { padding-inline: 10px; gap: 5px; font-size: 12px }
   #tst-header .menu-toggle { padding-inline: 11px; gap: 7px }
 }
 @media (max-width: 359px) {
@@ -131,7 +133,6 @@
     padding-inline: max(9px, env(safe-area-inset-left)) max(9px, env(safe-area-inset-right));
     gap: 6px;
   }
-  #tst-header .nav .whatsapp-action { padding-inline: 7px; gap: 4px }
   #tst-header .menu-toggle { padding-inline: 8px; gap: 5px; font-size: 13px }
 }
 @media (prefers-reduced-motion: reduce) {
