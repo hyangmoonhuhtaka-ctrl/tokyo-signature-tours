@@ -38,7 +38,11 @@ test('Every displayed group price matches Contact, OfferCatalog and the business
 });
 
 test('Day trips and large parties have different quote entry points',()=>{
-  assert.match(read('index.html'), />\s*Mount Fuji day trips are available upon request and quoted separately\.\s*<\/p>/);
+  const home = read('index.html');
+  const hero = home.match(/<section class="hero" id="top"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(hero, /<div class="hero-img">\s*<img [^>]+>\s*<p[^>]*>Mount Fuji day trips are quoted separately\.<\/p>/);
+  assert.match(home, /<p class="day-trip-note">[^<]*Mount Fuji[^<]*upon request\./);
+  assert.match(hero, /class="hero-img"[\s\S]*?class="tour-intro-price"[\s\S]*?href="\/tours\.html"[\s\S]*?US\$349 total for two guests on a 4-hour Tokyo tour\./);
   assert.doesNotMatch(read('index.html'), /href="[^"]*#mount-fuji"/);
   for (const id of ['day-trips','group-quotes']) {
     assert.equal(read('contact.html').split('id="'+id+'"').length,2);

@@ -1925,24 +1925,7 @@
 <link rel="stylesheet" href="/assets/inquiry-bar.css?v=20261222b">
 <style id="tst-tour-ideas">
   #details { scroll-margin-top: 0 }
-  #why-choose-us picture { display: none }
-  #why-choose-us .why-switch[hidden] { display: none }
-  #why-choose-us .why-switch {
-    display: flex; border-bottom: 1px solid #d9c7d0; margin-bottom: 14px;
-  }
-  #why-choose-us .why-switch button {
-    appearance: none; flex: 1; min-width: 0; min-height: 48px; margin: 0 0 -1px;
-    padding: 9px 1px; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
-    background: transparent; color: #505563;
-    font-family: inherit; font-size: 15px; line-height: 1.4; font-weight: 600; cursor: pointer;
-    scroll-margin-block: 84px 116px;
-  }
-  #why-choose-us .why-switch button[aria-selected="true"] {
-    color: #8b244d; border-color: currentColor; font-weight: 700;
-  }
-  #why-choose-us [role="tabpanel"] { grid-area: 1 / 1; scroll-margin-block: 88px 115px }
-  #why-choose-us [role="tabpanel"][aria-hidden="true"] { visibility: hidden; pointer-events: none }
-  #why-choose-us :is(button,[role="tabpanel"]):focus-visible, #details summary:focus-visible {
+  #details summary:focus-visible {
     outline: 3px solid #7a264a; outline-offset: 2px; border-radius: 10px;
   }
   #details .details-section { margin: 0; padding: 0 clamp(15px,2.2vw,26px); border-color: #ecdee4; background: white }
@@ -1968,46 +1951,92 @@
   #details .features-list .excluded::before { color: #8c3251 }
   #details .cost-note { padding: 16px 2px 19px; margin: 0; font-size: 15px; line-height: 1.55; color: #4b5260 }
   #details .cost-note strong { font-weight: 650; color: #252c39 }
-  @media(max-width: 899px) {
-    #why-choose-us { scroll-margin-top: 0 }
-    #why-choose-us picture { display: contents }
-    #why-choose-us .grid { grid-template-columns: minmax(0,1fr); gap: 12px }
-    #why-choose-us .card {
-      padding: 0; background: white; overflow: hidden; border-color: #ecdee4;
-      box-shadow: 0 4px 16px rgba(63,33,47,.045);
-    }
-    #why-choose-us .card[role="tabpanel"] { display: flex; flex-direction: column }
-    #why-choose-us .card img {
-      width: 100%; height: clamp(150px,49vw,410px); flex: 1 0 auto;
-      object-fit: cover; object-position: center 46%; background: #f5ecef;
-    }
-    #why-choose-us .card:first-child img { object-position: center 49% }
-    #why-choose-us .card:last-child img { object-position: center 42% }
-    #why-choose-us .card h3 { font-size: 19px; line-height: 1.3; margin: 17px 17px 7px; text-wrap: balance }
-    #why-choose-us .card p { color: #414857; font-size: 16px; line-height: 1.6; margin: 0 17px 18px }
-    #why-choose-us-title { margin-bottom: 9px; text-wrap: balance }
-  }
   @media(max-width: 359px) {
-    #why-choose-us .why-switch button { font-size: 14px }
-    #why-choose-us .card h3 { font-size: 18px; margin-inline: 15px }
-    #why-choose-us .card p { margin-inline: 15px }
     #details summary h2 { font-size: 18px }
   }
   @media(hover:hover) {
-    #details summary:hover h2, #why-choose-us .why-switch button:hover { color: #87264c }
+    #details summary:hover h2 { color: #87264c }
   }
   @media(prefers-reduced-motion:no-preference) {
     @keyframes tst-tour-appear { from { opacity: .7; transform: translateY(5px) } to { opacity: 1; transform: none } }
-    #why-choose-us [role="tabpanel"][aria-hidden="false"], #details details[open] .features-list {
+    #details details[open] .features-list {
       animation: tst-tour-appear .22s ease-out;
     }
     #details summary h2::after { transition: transform .18s ease }
-    #why-choose-us .why-switch button { transition: border-color .15s ease, color .15s ease }
   }
-  @media print {
-    #why-choose-us .why-switch { display: none }
-    #why-choose-us [role="tabpanel"] { grid-area: auto; visibility: visible !important }
+  #main #top .hero-copy .lead {
+    font-size: clamp(16px, 1.45vw, 18px); line-height: 1.58;
+    margin-bottom: 12px; color: #444e5c; text-wrap: pretty;
   }
+  #main #top .hero-trust { margin: 0; font-size: 14px; line-height: 1.5 }
+  #main #top .hero-points {
+    margin-top: 14px; padding-inline-start: 19px; font-size: 15px;
+    color: #394250; line-height: 1.52; text-wrap: pretty;
+  }
+  #main #top .hero-points li { margin-bottom: 8px }
+  #main #top .hero-points li:last-child { margin-bottom: 0 }
+  #main #top .hero-points strong { font-weight: 650 }
+  #main #top .hero-img p { text-wrap: pretty }
+  #main .tour-intro-price { display: flex; align-items: center; gap: clamp(24px, 4vw, 56px); padding: 21px 0 24px }
+  #main .tour-intro-price .cta {
+    flex: none; min-height: 46px; padding: 10px 20px; color: var(--ink);
+    line-height: 1.35; white-space: normal; text-align: center; font-size: 15px; font-weight: 700;
+    box-shadow: none;
+  }
+  #main .tour-intro-price .hero-booking-flow {
+    max-width: 68ch; margin: 0; color: #48515e; font-size: 15px; line-height: 1.55; text-wrap: pretty;
+  }
+  #main .tour-intro-price strong { font-weight: 650; color: var(--text); font-size: 16px }
+  #main .tour-intro-price span + span { margin-top: 4px }
+  #main .hero .tour-intro-price { margin-top: 24px; border-top: 1px solid #e7dce0 }
+  #main .after-why { border-top: 1px solid #e7dce0 }
+  #main #top { padding-bottom: 0 }
+  #main #top.hero-late { padding-bottom: 27px }
+  @media(max-width:899px) {
+    #main #top.hero { padding-top: 21px }
+    #main #top.hero .hero-copy { display: block; width: 100% }
+    #main #top.hero .hero-img { order: 0; margin: 18px 0 0 }
+    #main #top.hero h1 { margin: 0 0 10px }
+    #main #top.hero .tour-intro-price { margin-top: 0; border: 0; padding-top: 17px }
+    #main #top.hero .hero-img p { margin-bottom: 0 }
+  }
+  @media(max-width:740px) {
+    #main .tour-intro-price { flex-direction: column; align-items: stretch; gap: 12px }
+    #main .tour-intro-price .cta { padding: 10px 12px }
+    #main .tour-intro-price .hero-booking-flow { font-size: 15px }
+    #main .tour-intro-price strong { font-size: 15px }
+  }
+  @media(max-width:399px) and (max-height:830px) {
+    #main #top.hero { padding-top: 15px }
+    #main #top .hero-points { margin-top: 11px }
+    #main #top .hero-points li:not(:last-child) { margin-bottom: 6px }
+    #main #top.hero .hero-img { margin-top: 14px }
+    #main #top.hero .tour-intro-price { padding-top: 13px }
+  }
+  @media(min-width:900px) {
+    #main #top .hero-points { font-size: 16px }
+    #main #top .hero-copy h1 { margin-top: 0 }
+    #main #top .hero-wrap { column-gap: 34px }
+    #main #top.hero { padding-top: 36px }
+  }
+  #why-choose-us { scroll-margin-top: 0 }
+  #why-choose-us .container { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px }
+  #why-choose-us h2 { margin: 0; text-wrap: balance }
+  #why-choose-us .reason + .reason { margin-top: 21px }
+  #why-choose-us h3 { font: 650 18px/1.35 system-ui, sans-serif; margin: 0 0 5px; color: var(--text); text-wrap: balance }
+  #why-choose-us p { font-size: 16px; line-height: 1.58; color: #394250; margin: 0; text-wrap: pretty }
+  @media(min-width:740px) {
+    #why-choose-us .container { grid-template-columns: 29% 1fr; column-gap: clamp(34px,5vw,76px) }
+    #why-choose-us h2 { max-width: 15ch; line-height: 1.2; font-size: clamp(25px,2.4vw,30px) }
+    #why-choose-us h3 { font-size: 19px }
+    #why-choose-us p { font-size: 17px; max-width: 68ch }
+    #why-choose-us .reason + .reason { margin-top: 23px }
+  }
+  @media screen and (prefers-reduced-motion:no-preference) {
+    @keyframes reason-in { from { opacity: .48; transform: translateY(7px) } to { opacity: 1; transform: none } }
+    #why-choose-us .reason.in-view { animation: reason-in .48s cubic-bezier(.22,.61,.36,1) backwards }
+  }
+
 </style>
 </head>
 
@@ -2071,17 +2100,11 @@
     <section class="hero" id="top" aria-labelledby="top-title">
       <div class="container hero-wrap">
         <div class="hero-copy">
-          <span class="eyebrow">Tokyo Signature Tours</span>
           <h1 id="top-title">Private Tokyo Tours</h1>
           <p class="lead">
             Discover Tokyo’s iconic landmarks and hidden neighborhoods with a private English-speaking local guide. Every tour is tailored to your interests and pace, with walking, public transit, or taxis as needed.
           </p>
-          <a href="/tours.html" class="cta">See Tour Prices &amp; Check Availability</a>
-          <p class="hero-booking-flow">
-            <span><strong>US$349 total for two guests on a 4-hour Tokyo tour.</strong> Transport, meals and tickets are extra.</span>
-            <span>Choose 4, 6 or 8 hours. Send your date and group size by WhatsApp or email. We’ll confirm availability and price before payment.</span>
-          </p>
-          <a class="hero-trust" href="https://www.google.com/maps/place/Tokyo+Signature+Tours+%7C+Private+Tokyo+Tours/@35.701622,139.6885977,14z/data=!3m1!4b1!4m6!3m5!1s0x2ae76d89645afc83:0x968877d08d9a25e1!8m2!3d35.7015889!4d139.7091972!16s%2Fg%2F11yrbvflx0" target="_blank" rel="noopener" aria-label="View Tokyo Signature Tours guest reviews on Google" data-google-review-link>
+          <a class="hero-trust" href="https://www.google.com/maps/search/?api=1&amp;query=Tokyo%20Signature%20Tours&amp;query_place_id=ChIJg_xaZIlt5yoR4SWajdB3iJY" target="_blank" rel="noopener" aria-label="View Tokyo Signature Tours guest reviews on Google" data-google-review-link>
             <span class="google-g-badge" aria-hidden="true">
               <svg class="google-g-icon" viewBox="0 0 48 48">
                 <path fill="#FFC107" d="M43.6 20H24v8h11.3C33.7 32.6 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 20-8 20-20 0-1.3-.1-2.7-.4-4z"/>
@@ -2095,13 +2118,22 @@
           </a>
           <p data-google-review-status hidden aria-live="polite"></p>
           <ul class="hero-points">
-            <li><strong>100% private</strong> — only your group and your guide, with no fixed script</li>
-            <li>Carefully selected <strong>English-speaking local guides</strong> and a personalized itinerary before your tour</li>
-            <li>Central Tokyo hotel meeting available in most cases, with a flexible pace for couples, families, seniors, and first-time visitors</li>
+            <li><strong>100% private</strong> — just your group and your guide</li>
+            <li>A carefully matched <strong>English-speaking local guide</strong> and a route planned before you arrive</li>
+            <li>We can usually meet you at <strong>your hotel in central Tokyo</strong></li>
           </ul>
         </div>
         <div class="hero-img">
-          <img style="object-position:65% 50%;aspect-ratio:1280/789" width="1280" height="789" src="/images/optimized/hero-photo-1280.webp" srcset="/images/optimized/hero-photo-640.webp 640w, /images/optimized/hero-photo-1280.webp 1280w" sizes="(max-width: 899px) min(580px, 92vw), (max-width: 1100px) 45vw, 490px" loading="eager" fetchpriority="high" decoding="async" alt="Mount Fuji and Chureito Pagoda framed by cherry blossoms in Fujiyoshida, Yamanashi"><p style="font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0;text-align:center">Mount Fuji day trips are available upon request and quoted separately.</p>
+          <img style="object-position:65% 50%;aspect-ratio:1280/789" width="1280" height="789" src="/images/optimized/hero-photo-1280.webp" srcset="/images/optimized/hero-photo-640.webp 640w, /images/optimized/hero-photo-1280.webp 1280w" sizes="(max-width: 899px) min(580px, 92vw), (max-width: 1100px) 45vw, 490px" loading="eager" fetchpriority="high" decoding="async" alt="Mount Fuji and Chureito Pagoda framed by cherry blossoms in Fujiyoshida, Yamanashi"><p style="font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0;text-align:center">Mount Fuji day trips are quoted separately.</p>
+        </div>
+      </div>
+      <div class="container">
+        <div class="tour-intro-price">
+          <a href="/tours.html" class="cta">See Tour Prices &amp; Check Availability</a>
+          <p class="hero-booking-flow">
+            <span><strong>US$349 total for two guests on a 4-hour Tokyo tour.</strong></span>
+            <span>Choose 4, 6 or 8 hours. Send your date and group size by WhatsApp or email. We’ll confirm availability and price before payment.</span>
+          </p>
         </div>
       </div>
     </section>
@@ -2122,91 +2154,34 @@
     <section id="why-choose-us" aria-labelledby="why-choose-us-title">
       <div class="container">
         <h2 id="why-choose-us-title">Why Tokyo Signature Tours</h2>
-        <div class="why-switch" role="tablist" aria-labelledby="why-choose-us-title" hidden>
-          <button type="button" id="why-switch-0" role="tab" aria-controls="why-card-0">Your plan</button>
-          <button type="button" id="why-switch-1" role="tab" aria-controls="why-card-1">Local finds</button>
-          <button type="button" id="why-switch-2" role="tab" aria-controls="why-card-2">Your guide</button>
-        </div>
-        <div class="grid">
-          <div id="why-card-0" class="card">
-            <picture>
-              <source media="(max-width: 899px)" srcset="/images/tokyo/why-asakusa-walk-720.webp">
-              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="720" height="1080" alt="A couple exploring the temple grounds in Asakusa" loading="lazy" decoding="async" fetchpriority="low">
-            </picture>
-            <h3>Bespoke Planning Before You Arrive</h3>
-            <p>
-              Share your interests, pace, hotel and existing reservations. We plan your itinerary before you arrive and keep it flexible on the day.
-            </p>
+        <div>
+          <div class="reason">
+            <h3>A guide chosen for you</h3>
+            <p>Tell us what draws you to Tokyo and how you like to travel. We’ll choose a local guide with your interests, preferred pace, and any special requests in mind.</p>
           </div>
-          <div id="why-card-1" class="card">
-            <picture>
-              <source media="(max-width: 899px)" srcset="/images/tokyo/why-teahouse-720.webp">
-              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="720" height="960" alt="Two guests taking a tea break beside a garden" loading="lazy" decoding="async" fetchpriority="low">
-            </picture>
-            <h3>Carefully Curated Tokyo, Beyond the Standard Route</h3>
-            <p>
-              Discover iconic landmarks alongside quiet shrines, hidden neighborhoods, seasonal food, art, design and trusted family-run places, with time to enjoy each stop.
-            </p>
+          <div class="reason">
+            <h3>Your guide plans the day with you</h3>
+            <p>After you book, your guide works with you to design your itinerary. Have a lunch reservation in Ginza? They might suggest spending the morning exploring nearby Tsukiji Outer Market.</p>
           </div>
-          <div id="why-card-2" class="card">
-            <picture>
-              <source media="(max-width: 899px)" srcset="/images/tokyo/why-garden-guide-720.webp">
-              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="720" height="540" alt="A guide and two guests beside a field of yellow flowers" loading="lazy" decoding="async" fetchpriority="low">
-            </picture>
-            <h3>Private, Seamless, Hosted With Care</h3>
-            <p>
-              Your English-speaking bilingual guide helps with navigation, timing, etiquette and cultural context. Central Tokyo hotel-lobby meeting is available in most cases, and you can adjust the plan as you go.
-            </p>
+          <div class="reason">
+            <h3>The Tokyo you’ll remember</h3>
+            <p>In Asakusa, your guide can show you how to draw a fortune at Senso-ji and explain what it means. A few streets away, they might introduce you to a favorite family-run sweets shop.</p>
           </div>
         </div>
-        <script>
-          // Without JavaScript all three original cards are readable in order.
-          (() => {
-            const section = document.getElementById('why-choose-us');
-            const bar = section.querySelector('.why-switch');
-            const tabs = [...bar.querySelectorAll('button')];
-            const cards = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
-            const small = window.matchMedia('(max-width: 899px)');
-            let active = 0;
-            function show(index) {
-              active = index;
-              tabs.forEach((tab, i) => {
-                const chosen = i === active;
-                tab.tabIndex = chosen ? 0 : -1;
-                tab.setAttribute('aria-selected', String(chosen));
-                cards[i].tabIndex = chosen ? 0 : -1;
-                cards[i].setAttribute('aria-hidden', String(!chosen));
-              });
-            }
-            function layout() {
-              bar.hidden = !small.matches;
-              cards.forEach((card, i) => {
-                if (small.matches) {
-                  card.setAttribute('role', 'tabpanel');
-                  card.setAttribute('aria-labelledby', tabs[i].id);
-                } else {
-                  for (const attr of ['role','aria-labelledby','aria-hidden','tabindex']) card.removeAttribute(attr);
-                }
-              });
-              if (small.matches) show(active);
-            }
-            tabs.forEach((tab, i) => {
-              tab.addEventListener('click', () => show(i));
-              tab.addEventListener('keydown', event => {
-                const next = {ArrowLeft: (i+tabs.length-1)%tabs.length, ArrowRight: (i+1)%tabs.length,
-                              Home: 0, End: tabs.length-1}[event.key];
-                if (!Number.isInteger(next)) return;
-                event.preventDefault();
-                show(next);
-                tabs[next].focus();
-              });
-            });
-            layout();
-            if (small.addEventListener) small.addEventListener('change', layout);
-            else small.addListener(layout);
-          })();
-        </script>
       </div>
+      <script>
+        (() => {
+          if (!('IntersectionObserver' in window) || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+          const observer = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              observer.unobserve(entry.target);
+              entry.target.classList.add('in-view');
+            }
+          }, {rootMargin: '0px 0px -68px 0px'});
+          document.querySelectorAll('#why-choose-us .reason').forEach(item => observer.observe(item));
+        })();
+      </script>
     </section>
 
     <section id="tours" aria-labelledby="tours-title">
