@@ -18,7 +18,7 @@ const business = {
 const year = new Date().getUTCFullYear();
 const explore = [
   ['/', 'Home'], ['/tours.html', 'Tours &amp; Prices'], ['/private-tokyo-tour-guide.html', 'Private Tour Guides'],
-  ['/about.html', 'About TST'], ['/reviews.html', 'Guest Reviews'], ['/faq.html', 'FAQ'], ['/contact.html', 'Contact']
+  ['/about.html', 'About Us'], ['/reviews.html', 'Guest Reviews'], ['/faq.html', 'FAQ'], ['/contact.html', 'Contact']
 ];
 const legal = [['/terms.html', 'Terms of Use'], ['/privacy.html', 'Privacy Policy'], ['/legal.html', 'Legal Notice (Japan)']];
 // Unmodified Tripadvisor Ollie, Trip Pine. Official artwork from the Tripadvisor logo suite:

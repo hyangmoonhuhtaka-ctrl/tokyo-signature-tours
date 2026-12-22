@@ -25,9 +25,9 @@ receive Google OAuth credentials or call the Business Profile API directly.
 - Synchronization requires `GOOGLE_REVIEWS_SYNC_ENABLED=true` on the Worker.
 - The native daily Cron Trigger is `17 0 * * *` (09:17 JST).
 
-When the frontend is disabled, the existing dated HTML remains visible. When it
-is enabled but no valid snapshot is available, the pages direct visitors to Google
-instead of displaying an old rating as current.
+When the frontend is disabled, the server-rendered HTML remains visible. When
+there is no valid snapshot, the rating links point visitors to Google. No page
+prints the sync date below a rating. The FAQ contains no rating component.
 
 ## Google configuration
 
@@ -157,10 +157,11 @@ endpoint returns an unavailable response and the pages link to Google.
    This is already prepared locally. Commit and publish it only after the live
    sync and public endpoint checks pass. The old Vercel placeholder does not
    host this backend.
-5. Deploy to all connected sites. Verify all seven pages: homepage, tours, about,
-   reviews, contact, FAQ, and private Tokyo tour guide. Confirm the homepage shows
-   six latest updates and the reviews page can load the complete set. Old image
-   review cards and manually selected excerpts must be hidden when enabled.
+5. Check the Worker and static pages together. Verify the rating and count on
+   home, tours, about, contact, private guide and reviews. The FAQ has no rating.
+   Only the reviews page displays the Google review feed. Verify pagination,
+   individual publication dates and approved photos there. The last sync date
+   remains internal. Check that the delay warning still works with a stale fixture.
 6. Verify the next UTC day's scheduled run changes `fetchedAt`; another run on
    the same UTC date should skip Google retrieval. Inspect safe failure status
    without logging tokens or review text. Check deleted/edited reviews on later

@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFileSync(new URL(path, root),'utf8');
+const pages = readdirSync(root).filter(name => name.endsWith('.html'));
+
+test('every template has the Workspace v6 logo and an accessible labelled menu', () => {
+  const png = readFileSync(new URL('assets/tst-workspace-v6.png',root));
+  assert.equal(createHash('sha256').update(png).digest('hex'),'c3ddafd6c10eb4dd4e333ba28714cb8e2127cade63d06c03eef751882b06fdf0');
+  for(const path of pages){
+    const page=read(path);
+    assert.match(page, /class="brand"[^>]*><img src="\/assets\/tst-workspace-v6.png"[^>]+alt="Tokyo Signature Tours">/,path);
+    assert.match(page, /<button class="menu-toggle"[^>]+aria-controls="mobile-menu"[^>]+aria-expanded="false"[^>]*>.*<\/svg>Menu<\/button>/,path);
+    assert.equal((page.match(/id="mobile-menu"/g)||[]).length,1,path);
+    assert.equal((page.match(/>About Us<\/a>/g)||[]).length,3,path);
+    assert.doesNotMatch(page,/About TST/i,path);
+    assert.match(page, /\/assets\/site-header.css/,path);
+  }
+});
+
+test('pricing CTA opens Tours and all contact templates omit the optional referral question', () => {
+  const home=read('index.html');
+  assert.match(home, /href="\/tours.html" class="cta">See Tour Prices &amp; Check Availability/);
+  assert.match(home, /href="\/tours.html">See Prices &amp; Check Availability/);
+  assert.equal((home.match(/data-price-total="\d+"/g)||[]).length,18);
+  assert.deepEqual(home.match(/data-price-total="\d+"/g),read('tours.html').match(/data-price-total="\d+"/g));
+  for(const path of [...pages,'assets/tour-inquiry.js','tools/render-footer.mjs']){
+    assert.doesNotMatch(read(path),/How(?:%20|\s|\+)I(?:%20|\s|\+)found/i,path);
+  }
+});
+
+test('homepage displays the summary only, FAQ stays focused on Q&A, archive retains the feed',()=>{
+  const rated = new Set(['index.html','reviews.html','tours.html','contact.html','private-tokyo-tour-guide.html','about.html']);
+  for (const path of pages){
+    const page = read(path);
+    assert.equal((page.match(/data-google-review-link/g)||[]).length,Number(rated.has(path)),path);
+    assert.equal(page.includes('data-google-review-feed'),path==='reviews.html',path);
+    assert.doesNotMatch(page,/data-google-review-check-note|Google rating checked on/i,path);
+    for(const m of page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
+  }
+  assert.doesNotMatch(read('index.html'),/archive-review-photos|#testimonials/);
+  assert.doesNotMatch(read('faq.html'),/\/assets\/google-reviews\.|data-google-rating-/);
+  assert.equal((read('faq.html').match(/<details\b[^>]*\bdata-faq-item\b/g)||[]).length,24);
+});

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SOURCE_URL } from '../lib/google-reviews.mjs';
-import { readHomePhotoOverrides, renderReviewFeed } from '../lib/review-html.mjs';
-import { reviewKey, stablePhotoKey } from '../lib/story-keys.mjs';
+import { renderReviewFeed, rewriteReviewPage } from '../lib/review-html.mjs';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { createWorker } from '../worker/google-reviews.mjs';
 
 const now = Date.parse('2026-12-09T01:00:00Z');
@@ -24,90 +25,140 @@ function snapshot(reviews = rows) {
 }
 const html = content => new Response(content, {headers:{'Content-Type':'text/html; charset=utf-8'}});
 
-// Exercise streaming parser callbacks for complete and incomplete origin pages.
-function registryParser(records, containers = 1, closed = true) {
-  return class {
-    handlers = new Map();
-    on(selector, handler) { this.handlers.set(selector, handler); return this; }
-    transform(response) {
-      for (let i = 0; i < containers; i++) {
-        this.handlers.get('#review-photo-overrides').element({onEndTag:cb => {if (closed) cb();}});
-        for (const record of records) {
-          this.handlers.get('#review-photo-overrides [data-photo-review]').element({getAttribute:name => record[name] ?? null});
-        }
-      }
-      return response;
-    }
+const hour = 3600000;
+const makeNode = () => ({
+  attrs: {}, textContent: '', dataset: {},
+  setAttribute(key, value) { this.attrs[key] = value; },
+  getAttribute(key) { return this.attrs[key]; },
+  removeAttribute(key) { delete this.attrs[key]; },
+  remove() { this.removed = true; },
+  setInnerContent(content) { this.textContent = content; },
+});
+
+// Exercise the actual Worker callbacks with the old and new review markers.
+async function visit(path, { fallback = false, time = now } = {}) {
+  const markers = {
+    body: 'body', score: '[data-google-rating-score]', count: '[data-google-review-count-label]',
+    link: '[data-google-review-link]', status: '[data-google-review-status]', feed: '[data-google-review-feed]',
+    note: '[data-google-review-checked], [data-google-review-check-note]',
   };
-}
-function record(row, photos) {
-  return {'data-photo-review':reviewKey(row), 'data-photo-selection':photos.map(item => stablePhotoKey(row,item)).join(',')};
-}
-function fixture({registry = () => html('registry'), data = snapshot(), selections = [], time = now, expired = false} = {}) {
-  const requests = [];
-  const worker = createWorker({redis:{command:async () => JSON.stringify(data)}, now:() => time,
-    fetchImpl:async request => {
-      requests.push(request);
-      if (expired && new URL(request.url).origin === pages) return new Response('error code: 526', {status:526});
-      return new URL(request.url).pathname === '/reviews.html' ? registry() : html('origin');
+  const nodes = Object.fromEntries(Object.keys(markers).map(key => [key, makeNode()]));
+  const requests = [], reads = [];
+  class Parser {
+    on(selector, handler) {
+      for (const [key, match] of Object.entries(markers)) if (selector === match) handler.element(nodes[key]);
+      return this;
+    }
+    transform(response) { return response; }
+  }
+  const worker = createWorker({
+    redis: { command: async args => { reads.push(args[0]); return JSON.stringify(snapshot()); } },
+    now: () => time,
+    fetchImpl: async req => {
+      requests.push(req);
+      if (fallback && new URL(req.url).origin === pages) return new Response('', {status:526});
+      return html('origin');
     },
-    readHomeOverrides:(response, candidates) => readHomePhotoOverrides(response, candidates, registryParser(selections)),
-    rewritePage:(origin, model, {homeOverrides}) => html(renderReviewFeed(model, new Map(), homeOverrides)),
+    rewritePage: (origin, model, opts) => {
+      if (!model.isReviews) assert.equal(renderReviewFeed(model), '');
+      return rewriteReviewPage(origin, model, {...opts, HTMLRewriterImpl:Parser});
+    },
   });
-  return {requests, get:async (path, method = 'GET') => worker.fetch(new Request(new URL(path,site), {
-    method, headers:{Cookie:'fixture', Authorization:'Bearer fixture'},
-  }), {GOOGLE_REVIEWS_SITE_ENABLED:'true'})};
+  const response = await worker.fetch(new Request(new URL(path,site), {
+    headers:{Cookie:'fixture', Authorization:'Bearer fixture'},
+  }), {GOOGLE_REVIEWS_SITE_ENABLED:'true'});
+  assert.equal(response.status, 200);
+  return { nodes, requests, reads };
 }
 
-for (const expired of [false,true]) test(`both home paths render only the newest three with current selections on ${expired ? 'the fallback mirror' : 'Pages'}`, async () => {
-  const selections = [record(rows[0],[]), record(rows[1],[rows[1].media[2]]), record(rows[3],[])];
-  const {get,requests} = fixture({selections,expired});
+for (const fallback of [false, true]) test('home renders a rating without cards or a photo registry request on ' +
+    (fallback ? 'the fallback mirror' : 'Pages'), async () => {
   for (const path of ['/', '/index.html?utm_source=fixture']) {
-    const response = await get(path);
-    assert.equal(response.status,200);
-    const body = await response.text();
-    assert.equal(body.match(/class="tst-google-review-card"/g).length,3);
-    assert.equal(body.match(/<img /g).length,2);
-    assert.equal(body.match(/data-photo-key=/g).length,3);
-    assert(body.includes(rows[1].media[2].url));
-    assert(body.includes(rows[2].media[0].url) && body.includes(rows[2].media[1].url));
-    assert(!body.includes(rows[0].media[0].url) && !body.includes(rows[1].media[0].url) && !body.includes(rows[3].media[0].url));
-    assert(body.includes('Link to this review') && body.includes('Review 0'));
-    const request = requests.at(-1);
-    assert.equal(request.url, (expired ? 'https://tokyo-signature-tours.vercel.app' : pages) + '/reviews.html');
-    assert.equal(request.cache,'no-store');
-    assert.equal(request.redirect,'manual');
-    assert(!request.headers.has('Cookie') && !request.headers.has('Authorization'));
-  }
-  selections.push(record(rows[2],[]));
-  assert(!(await (await get('/')).text()).includes(rows[2].media[0].url));
-});
-
-test('missing, duplicated or truncated registries fail closed while an empty registry is valid', async () => {
-  for (const [containers,closed] of [[0,true],[2,true],[1,false]]) {
-    assert.equal(await readHomePhotoOverrides(html(''),rows,registryParser([],containers,closed)),null);
-  }
-  const empty = await readHomePhotoOverrides(html(''),rows,registryParser([]));
-  assert.equal(empty.size,0);
-  const records = [record(rows[0],rows[0].media), record(rows[0],[]), record(rows[3],rows[3].media)];
-  const scoped = await readHomePhotoOverrides(html(''),rows.slice(0,3),registryParser(records));
-  assert.deepEqual([...scoped.keys()],[reviewKey(rows[0])]);
-  assert.equal(scoped.get(reviewKey(rows[0])).size,0);
-  for (const registry of [() => {throw Error('unavailable');}, () => new Response('',{status:502}), () => Response.json({})]) {
-    const {get} = fixture({registry});
-    const body = await (await get('/')).text();
-    assert(!body.includes('data-photo-key'));
-    assert(body.includes('Review 0') && body.includes('Link to this review'));
+    const { nodes, requests, reads } = await visit(path, { fallback });
+    assert.equal(requests.length, fallback ? 2 : 1);
+    assert.deepEqual(reads, ['GET']);
+    for (const req of requests) {
+      assert.equal(new URL(req.url).pathname, path.split('?')[0]);
+      assert.equal(req.cache, 'no-store');
+      assert(!req.headers.has('Cookie') && !req.headers.has('Authorization'));
+    }
+    assert.equal(nodes.feed.removed, true);
+    assert.equal(nodes.note.removed, true);
+    assert.equal(nodes.score.textContent, '5.0');
+    assert.equal(nodes.count.textContent, '4 reviews');
+    assert.equal(nodes.link.attrs.href, SOURCE_URL);
+    assert.equal(nodes.link.attrs['aria-label'], 'Rated 5.0 on Google with 4 reviews. View reviews on Google Maps.');
+    assert.equal(nodes.status.attrs.hidden, '');
+    assert.equal(nodes.status.textContent, '');
+    assert.equal(nodes.body.attrs['data-review-fetched-at'], iso(now));
+    assert.equal(nodes.body.attrs['data-review-expires-at'], iso(now + 72 * hour));
   }
 });
 
-test('registry requests are limited to home GETs with fresh, captured photo candidates in the newest three', async () => {
-  for (const [path, method, options] of [
-    ['/about.html','GET',{}], ['/','HEAD',{}], ['/','GET',{time:now + 37*3600000}],
-    ['/','GET',{data:snapshot(rows.map((r,i) => i<3 ? {...r,media:[]} : r))}],
-  ]) {
-    const {get, requests} = fixture(options);
-    await get(path,method);
-    assert.equal(requests.length,1);
+test('FAQ skips the review cache, archive retains dated reviews, photos and warnings', async () => {
+  assert.deepEqual((await visit('/faq.html')).reads, []);
+  const { nodes } = await visit('/reviews.html');
+  assert.match(nodes.feed.textContent, /Latest guest reviews/);
+  assert.match(nodes.feed.textContent, /Published 9 Dec 2026/);
+  assert.match(nodes.feed.textContent, /Link to this review/);
+  assert.match(nodes.feed.textContent, /data-photo-key=/);
+  const stale = (await visit('/reviews.html', {time: now + 37 * hour})).nodes;
+  assert.match(stale.status.textContent, /delayed/);
+  assert.doesNotMatch(stale.status.textContent, /2026/);
+  assert.doesNotMatch(stale.feed.textContent, /data-photo-key=/);
+  const expired = (await visit('/', {time: now + 72 * hour})).nodes;
+  assert.equal(expired.score.textContent, '—');
+  assert.match(expired.status.textContent, /Please check Google/);
+});
+
+const client = readFileSync(new URL('../assets/google-reviews.js', import.meta.url), 'utf8');
+async function openHome(hash, server = false) {
+  const location = new URL(site + hash);
+  const requests = [], redirects = [], timers = [];
+  const marker = server ? { dataset: { reviewFetchedAt: iso(now), reviewExpiresAt: iso(now + 72*hour) } } : null;
+  const link = makeNode(), status = makeNode(), score = makeNode();
+  link.setAttribute('href', SOURCE_URL);
+  const nodes = new Map([['[data-review-rendered="true"]', marker], ['[data-google-review-link]', link],
+    ['[data-google-rating-score]', score], ['[data-google-review-status]', status]]);
+  location.replace = href => redirects.push(href);
+  const window = {
+    location, addEventListener() {}, clearTimeout() {}, setTimeout(fn, delay) { timers.push({fn, delay}); },
+    async fetch(url) {
+      requests.push(url);
+      return Response.json(requests.length === 1 ? {enabled:true, endpoint:site + '/api/google-reviews'} : snapshot());
+    },
+  };
+  const document = {
+    readyState:'complete', addEventListener() {}, getElementById() { return null; },
+    querySelector(selector) { return nodes.get(selector); },
+    querySelectorAll(selector) { return nodes.has(selector) ? [nodes.get(selector)] : []; },
+  };
+  runInNewContext(client, {window, document, URL, AbortController, TextDecoder, Date:class extends Date { static now() { return now; } }});
+  await new Promise(resolve => setImmediate(resolve));
+  return { requests, redirects, timers, link, score, status };
+}
+
+test('home bookmarks route to the archive and reject malformed review keys', async () => {
+  const key = 'a'.repeat(64);
+  for (const hash of ['#testimonials', '#google-review-feed']) {
+    assert.deepEqual((await openHome(hash)).redirects, ['/reviews.html#google-review-feed']);
+  }
+  assert.deepEqual((await openHome('#review-' + key)).redirects, ['/reviews.html?review=' + key]);
+  assert.deepEqual((await openHome('#review-' + key + 'abc')).redirects, []);
+});
+
+test('home reuses the server summary until refresh and hydrates a static fallback without cards', async () => {
+  for (const server of [true, false]) {
+    const { requests, redirects, timers, link, score, status } = await openHome('#booking', server);
+    assert.deepEqual(redirects, []);
+    if (server) {
+      assert.deepEqual(requests, ['/assets/google-reviews-config.json']);
+      await timers.find(timer => timer.delay === hour).fn();
+    }
+    assert.deepEqual(requests, ['/assets/google-reviews-config.json', site + '/api/google-reviews']);
+    assert.equal(score.textContent, '5.0');
+    assert.equal(link.attrs['aria-label'], 'Rated 5.0 on Google with 4 reviews. View reviews on Google Maps.');
+    assert.equal(status.textContent, '');
+    assert.equal(status.hidden, true);
   }
 });

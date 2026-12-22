@@ -1,6 +1,6 @@
 import { findPhotoPick, photoKey, reviewKey, stablePhotoKey } from '../lib/story-keys.mjs';
 import { allowedOrigin, authorized, createRedis, readSnapshot, syncReviews } from '../lib/google-reviews.mjs';
-import { createReviewPageModel, readHomePhotoOverrides, reviewLandingPath, rewriteReviewPage, REVIEW_HOME_LIMIT } from '../lib/review-html.mjs';
+import { createReviewPageModel, reviewLandingPath, rewriteReviewPage } from '../lib/review-html.mjs';
 
 // Google credentials and the Redis token are
 // Cloudflare secrets; all environment values are passed explicitly per event.
@@ -76,7 +76,7 @@ function allowedSiteAsset(path) {
     /^\/[a-zA-Z0-9_.-]+\.(?:png|jpe?g|webp|gif|avif|svg|ico)$/i.test(path);
 }
 
-export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args), redis, now = Date.now, makeId, rewritePage = rewriteReviewPage, readHomeOverrides = readHomePhotoOverrides } = {}) {
+export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args), redis, now = Date.now, makeId, rewritePage = rewriteReviewPage } = {}) {
   async function sync(method, authorization, env) {
     if (method !== 'GET' && method !== 'POST') return json(405, { error: 'Method not allowed' }, { Allow: 'GET, POST' });
     if (env.GOOGLE_REVIEWS_SYNC_ENABLED !== 'true') return json(200, { ok: true, status: 'disabled' });
@@ -155,8 +155,7 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
       } catch (error) {
         if (!customDomain || !publicFile) throw error;
       }
-      // Keep the review renderer, including its photo registry, on the same
-      // source for this request. Retry only known static content on the mirror.
+      // Retry only known static content on the mirror.
       if (customDomain && publicFile && (!origin || origin.status >= 500 ||
           (origin.status === 404 && SITE_DOCUMENTS.has(url.pathname)) ||
           (origin.status >= 300 && origin.status < 400))) {
@@ -182,22 +181,13 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
       return new Response(request.method === 'HEAD' ? null : origin.body, { status: origin.status, headers });
     }
     let snapshot = null;
-    try { snapshot = await readSnapshot(redis ?? createRedis(env, fetchImpl), now()); } catch { /* Preserve the page with an unavailable review slot. */ }
-    const model = createReviewPageModel(snapshot, request.url, now());
-    let homeOverrides = null;
-    if (model.isHome && request.method === 'GET' && model.snapshot?.status === 'fresh' && model.snapshot.photoAudit?.rightsCapturedAt) {
-      const candidates = model.snapshot.reviews.slice(0, REVIEW_HOME_LIMIT).filter(review => review.media.length);
-      if (candidates.length) {
-        try {
-          const registry = await fetchImpl(new Request(new URL('/reviews.html', upstream), {
-            headers:{Accept:'text/html'}, cache:'no-store', redirect:'manual', signal:AbortSignal.timeout(5000),
-          }));
-          homeOverrides = await readHomeOverrides(registry, candidates);
-        } catch { /* A missing registry hides photos while the review text remains available. */ }
-      }
+    // The FAQ has no rating or feed. Keep its existing routing and preview protection.
+    if (url.pathname !== '/faq.html') {
+      try { snapshot = await readSnapshot(redis ?? createRedis(env, fetchImpl), now()); } catch { /* Preserve the page with an unavailable review slot. */ }
     }
+    const model = createReviewPageModel(snapshot, request.url, now());
     try {
-      const response = rewritePage(origin, model, { preview, homeOverrides });
+      const response = rewritePage(origin, model, { preview });
       return request.method === 'HEAD' ? new Response(null, { status: response.status, headers: response.headers }) : response;
     } catch { return json(503, { error: 'Site temporarily unavailable' }); }
   }

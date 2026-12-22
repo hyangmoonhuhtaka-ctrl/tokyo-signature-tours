@@ -19,6 +19,8 @@
   var serverSnapshot;
   var serverPhotoPage = false;
   var home = window.location.pathname === '/' || window.location.pathname === '/index.html';
+  var archive = window.location.pathname === '/reviews.html';
+  var delayedMessage = 'The next update is delayed. See Google for the current reviews.';
   var PAGE_SIZE = 6;
 
   function each(selector, callback) {
@@ -131,6 +133,14 @@
     var id;
     try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { return; }
     if (!id) return;
+    if (home) {
+      // Preserve bookmarks to cards that are now only on the dedicated review page.
+      var shared = /^review-([a-f0-9]{64})$/.exec(id);
+      if (shared) window.location.replace('/reviews.html?review=' + shared[1]);
+      else if (id === 'testimonials' || id === 'google-review-feed') window.location.replace(pageUrl(1));
+      else return;
+      return true;
+    }
     var target = document.getElementById(id);
     if (!target || !target.closest('[data-google-review-legacy][hidden]')) return;
     var feed = document.querySelector('[data-google-review-feed]');
@@ -147,14 +157,6 @@
     each('[data-google-rating-score]', function (node) { node.textContent = score; });
     each('[data-google-review-count]', function (node) { node.textContent = data ? String(data.count) : '—'; });
     each('[data-google-review-count-label]', function (node) { node.textContent = data ? data.count + (data.count === 1 ? ' review' : ' reviews') : 'View reviews on Google'; });
-    each('[data-google-review-checked]', function (node) {
-      node.textContent = data ? formattedDate(data.fetchedAt, node.dataset.dateFormat === 'short') : 'unavailable';
-      if (data) node.setAttribute('datetime', data.fetchedAt);
-      else node.removeAttribute('datetime');
-    });
-    each('[data-google-review-check-note]', function (node) {
-      node.textContent = data ? 'Google rating checked on ' + formattedDate(data.fetchedAt, false) + '.' : 'See the current rating and reviews on Google.';
-    });
     each('[data-google-rating-stars], [data-google-review-summary-stars]', function (node) {
       node.textContent = hasRating ? stars(data.rating) : '';
       node.hidden = !hasRating;
@@ -162,11 +164,11 @@
       node.setAttribute('role', 'img');
     });
     each('[data-google-review-summary]', function (node) {
-      node.textContent = data ? (hasRating ? score + ' on Google' : 'No Google reviews yet') + ' · checked ' + formattedDate(data.fetchedAt, true) : 'Google reviews';
+      node.textContent = data ? (hasRating ? score + ' on Google' : 'No Google reviews yet') : 'Google reviews';
     });
     each('[data-google-review-link]', function (node) {
       if (data) node.setAttribute('href', data.sourceUrl);
-      node.setAttribute('aria-label', data ? (hasRating ? 'Rated ' + score + ' on Google with ' : '') + data.count + (data.count === 1 ? ' review' : ' reviews') + ', checked on ' + formattedDate(data.fetchedAt, false) + '. View reviews on Google Maps.' : 'View the current Tokyo Signature Tours reviews on Google Maps.');
+      node.setAttribute('aria-label', data ? (hasRating ? 'Rated ' + score + ' on Google with ' : '') + data.count + (data.count === 1 ? ' review' : ' reviews') + '. View reviews on Google Maps.' : 'View the current Tokyo Signature Tours reviews on Google Maps.');
     });
   }
 
@@ -325,10 +327,8 @@
     container.replaceChildren();
     container.hidden = false;
     container.classList.add('tst-google-reviews');
-    var cap = Number(container.dataset.reviewLimit);
-    var limited = Number.isInteger(cap) && cap > 0;
     var totalPages = Math.max(1, Math.ceil(data.count / PAGE_SIZE));
-    var page = limited ? 1 : requestedReviewPage();
+    var page = requestedReviewPage();
     if (!page || page > totalPages) {
       container.appendChild(element('p', 'tst-google-reviews-unavailable', 'This review page does not exist.'));
       var firstPage = element('a', 'tst-google-reviews-more', 'Go to the first review page');
@@ -345,23 +345,16 @@
       return;
     }
     var start = (page - 1) * PAGE_SIZE;
-    var end = Math.min(start + (limited ? Math.min(cap, 3) : PAGE_SIZE), data.count);
-    if (!limited) {
-      var range = element('p', 'tst-google-reviews-range', 'Reviews ' + (start + 1) + '–' + end + ' of ' + data.count + ' · newest first');
-      range.setAttribute('role', 'status');
-      range.setAttribute('aria-live', 'polite');
-      container.appendChild(range);
-      if (page > 1) updateArchiveDetails(page, start, end, data);
-    }
+    var end = Math.min(start + PAGE_SIZE, data.count);
+    var range = element('p', 'tst-google-reviews-range', 'Reviews ' + (start + 1) + '–' + end + ' of ' + data.count + ' · newest first');
+    range.setAttribute('role', 'status');
+    range.setAttribute('aria-live', 'polite');
+    container.appendChild(range);
+    if (page > 1) updateArchiveDetails(page, start, end, data);
     var grid = element('div', 'tst-google-reviews-grid');
     for (var index = start; index < end; index++) grid.appendChild(reviewCard(data.reviews[index], data.sourceUrl));
     container.appendChild(grid);
-    if (!limited && totalPages > 1) container.appendChild(pagination(page, totalPages));
-    if (limited && data.count > end) {
-      var all = element('a', 'tst-google-reviews-more', 'See all ' + data.count + ' reviews');
-      all.href = pageUrl(1);
-      container.appendChild(all);
-    }
+    if (totalPages > 1) container.appendChild(pagination(page, totalPages));
   }
 
   function photoDeadline(data) {
@@ -369,7 +362,7 @@
   }
 
   function expireArchivePhotos(data) {
-    if (!home && window.location.pathname !== '/reviews.html') return;
+    if (!archive) return;
     window.clearTimeout(archivePhotoTimer);
     var remaining = photoDeadline(data) - Date.now();
     function remove() {
@@ -601,12 +594,12 @@
       var source = snapshot ? snapshot.sourceUrl : defaultSource;
       if (source) container.appendChild(sourceLink(source, 'See the current reviews on Google'));
     });
-    status(snapshot ? 'Last successful Google check: ' + formattedDate(snapshot.fetchedAt, false) + '. Please check Google for the current reviews.' : 'Please check Google for the current rating and reviews.');
+    status('Please check Google for the current rating and reviews.');
   }
 
   function updateStatus(data) {
     var stale = Date.now() - Date.parse(data.fetchedAt) > 36 * HOUR;
-    status((stale ? 'Last successful Google check: ' : 'Checked on Google: ') + formattedDate(data.fetchedAt, false) + '. Reviews sync daily.' + (stale ? ' The next update is delayed; see Google for the current reviews.' : ''));
+    status(stale ? delayedMessage : '');
   }
 
   function expireAt(value) {
@@ -626,37 +619,10 @@
       return false;
     }
     serverSnapshot = { fetchedAt: marker.dataset.reviewFetchedAt, expiresAt: marker.dataset.reviewExpiresAt };
+    updateStatus(serverSnapshot);
     expireAt(serverSnapshot.expiresAt);
     expireArchivePhotos(serverSnapshot);
     return true;
-  }
-
-  // Replace only the homepage review feed and its rating labels. Visitors may
-  // be editing a tour inquiry or using a different gallery when the tab wakes.
-  function updateHomeFromHtml(page, feed) {
-    var current = document.querySelector('[data-google-review-feed]');
-    current.replaceWith(document.importNode(feed, true));
-    each('.tst-google-review-text', prepareDisclosure);
-    var labels = '[data-google-rating-score], [data-google-rating-stars], [data-google-review-count-label], [data-google-review-check-note]';
-    var currentLabels = document.querySelectorAll(labels);
-    page.querySelectorAll(labels).forEach(function (node, index) {
-      var target = currentLabels[index];
-      if (!target) return;
-      target.textContent = node.textContent;
-      target.hidden = node.hidden;
-      if (node.hasAttribute('aria-label')) target.setAttribute('aria-label', node.getAttribute('aria-label'));
-    });
-    var source = page.querySelector('[data-google-review-link]');
-    if (source && googleUrl(source.getAttribute('href'))) {
-      each('[data-google-review-link]', function (link) {
-        link.href = source.getAttribute('href');
-        if (source.hasAttribute('aria-label')) link.setAttribute('aria-label', source.getAttribute('aria-label'));
-      });
-    }
-    serverSnapshot = { fetchedAt: feed.dataset.reviewFetchedAt, expiresAt: feed.dataset.reviewExpiresAt };
-    expireAt(serverSnapshot.expiresAt);
-    expireArchivePhotos(serverSnapshot);
-    updateStatus(serverSnapshot);
   }
 
   function render(data) {
@@ -716,8 +682,7 @@
     lastAttempt = Date.now();
     try {
       if (serverPhotoPage) {
-        const page = home ? await fetchReviewHtml(window.location.pathname + window.location.search) :
-          await fetchArchivePage(requestedReviewPage());
+        const page = await fetchArchivePage(requestedReviewPage());
         const feed = page.querySelector('[data-google-review-feed]');
         const checked = timestamp(feed?.dataset.reviewFetchedAt);
         const expires = timestamp(feed?.dataset.reviewExpiresAt);
@@ -732,18 +697,14 @@
         const photoKeys = root => Array.from(root.querySelectorAll('[data-review-gallery] a[data-photo-key]'), a => a.dataset.photoKey).join(',');
         if (feed.dataset.reviewFetchedAt !== serverSnapshot?.fetchedAt || feed.dataset.reviewExpiresAt !== serverSnapshot?.expiresAt ||
             photoKeys(page) !== photoKeys(document)) {
-          if (home) {
-            updateHomeFromHtml(page, feed);
-            return;
-          }
           const shared = /^#review-([a-f0-9]{64})$/.exec(window.location.hash);
           if (shared) window.location.replace('/reviews.html?review=' + shared[1]);
           else window.location.reload();
-        }
+        } else updateStatus(serverSnapshot);
         return;
       }
       var next = validate(await fetchJson(config.endpoint, MAX_BYTES));
-      if (window.location.pathname === '/reviews.html' && timestamp(next.fetchedAt) <
+      if ((home || archive) && timestamp(next.fetchedAt) <
           timestamp((snapshot || serverSnapshot)?.fetchedAt)) throw new Error('Older review snapshot');
       var changed = !snapshot || next.fetchedAt !== snapshot.fetchedAt;
       snapshot = next;
@@ -756,7 +717,7 @@
       var available = snapshot || serverSnapshot;
       if (!available || Date.parse(available.expiresAt) <= Date.now()) renderUnavailable();
       else {
-        status('Last successful Google check: ' + formattedDate(available.fetchedAt, false) + '. The next update is delayed; see Google for the current reviews.');
+        status(delayedMessage);
         if (!serverPhotoPage) recheckArchivePhotos();
       }
     } finally {
@@ -767,6 +728,13 @@
   }
 
   async function start() {
+    if (home) {
+      if (routeLegacyReviewHash()) return;
+      window.addEventListener('hashchange', routeLegacyReviewHash);
+    }
+    // A stale origin template must not reintroduce a second feed or a checked date.
+    if (!archive) each('[data-google-review-feed]', function (node) { node.remove(); });
+    each('[data-google-review-checked], [data-google-review-check-note]', function (node) { node.remove(); });
     // Keep the edge's missing-page or temporary-error response intact, even if the API recovers.
     if (window.location.pathname === '/reviews.html' && requestedReviewPage() !== 1) {
       var marker = document.querySelector('[data-review-rendered="true"]');
@@ -776,7 +744,7 @@
     var sourceAnchor = document.querySelector('[data-google-review-link]');
     defaultSource = sourceAnchor ? googleUrl(sourceAnchor.getAttribute('href')) : null;
     var hasServerContent = prepareServerContent();
-    serverPhotoPage = (home || window.location.pathname === '/reviews.html') &&
+    serverPhotoPage = archive &&
       !!document.querySelector('[data-google-review-feed][data-review-photo-policy="snapshot"]');
     if (serverPhotoPage) {
       // The Worker has already delivered this page, including approvals, photos and text.
@@ -798,7 +766,7 @@
     }
     var settings;
     try { settings = await fetchJson('/assets/google-reviews-config.json', 8192); } catch (_) { return; }
-    // A disabled or missing config preserves the dated, manually checked HTML exactly.
+    // A disabled or missing config preserves the server-rendered rating.
     if (!settings || settings.enabled !== true || typeof settings.endpoint !== 'string') return;
     try {
       var endpoint = new URL(settings.endpoint, window.location.href);
@@ -811,10 +779,16 @@
       updateSummary(null);
       status('Checking Google reviews…');
     }
-    await refresh();
-    routeLegacyReviewHash();
-    window.addEventListener('hashchange', routeLegacyReviewHash);
-    if (document.readyState !== 'complete') window.addEventListener('load', routeLegacyReviewHash, { once: true });
+    // A fresh server summary needs no full review payload during the first paint.
+    if (home && serverSnapshot && Date.now() - timestamp(serverSnapshot.fetchedAt) <= 36 * HOUR) {
+      lastAttempt = Date.now();
+      refreshTimer = window.setTimeout(refresh, HOUR);
+    } else await refresh();
+    if (!home) {
+      routeLegacyReviewHash();
+      window.addEventListener('hashchange', routeLegacyReviewHash);
+      if (document.readyState !== 'complete') window.addEventListener('load', routeLegacyReviewHash, { once: true });
+    }
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible') return;
       var available = snapshot || serverSnapshot;
