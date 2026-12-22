@@ -97,13 +97,13 @@
   }
 
   function selectionFor(link, location) {
-    if (location !== 'booking' && location !== 'sticky') return null;
-    // General inquiries in the booking section (for example, 7+ guests) do not use its selected price.
+    // Rewritten inquiry links share one confirmed selection, including the Contact page.
     var selectionFlag = link.getAttribute('data-contact-selection');
     if (selectionFlag === 'false') return null;
-    if (selectionFlag !== 'true' && selectionLinkIds.indexOf(link.getAttribute('id')) === -1) return null;
-    // Price context requires an actual booking module, not merely a general inquiry bar.
-    var booking = link.closest('#booking, .booking-shell');
+    if (selectionFlag !== 'true' && (['booking','sticky'].indexOf(location) === -1 ||
+        selectionLinkIds.indexOf(link.getAttribute('id')) === -1)) return null;
+    var booking = selectionFlag === 'true' ? document.querySelector('#booking, #inquiry-selection') :
+      link.closest('#booking, .booking-shell');
     if (!booking && location === 'sticky') booking = document.querySelector('#booking');
     if (!booking) return null;
 
@@ -111,7 +111,7 @@
     var guests = numericAttribute(booking, 'data-group-size');
     if (duration === null) duration = numericAttribute(booking.querySelector('[data-duration][aria-pressed="true"]'), 'data-duration');
     if (guests === null) guests = numericAttribute(booking.querySelector('[data-guests][aria-pressed="true"]'), 'data-guests');
-    if ([4, 6, 8].indexOf(duration) === -1 || !Number.isInteger(guests) || guests < 1 || guests > 6) return null;
+    if ([4, 6, 8].indexOf(duration) === -1 || !Number.isInteger(guests) || guests < 1 || guests > 8) return null;
 
     var selection = { tour_duration: duration, group_size: guests };
     var total = numericAttribute(booking, 'data-total-price-usd');
@@ -190,10 +190,13 @@
       total_price_usd: undefined,
       price_per_person_usd: undefined
     };
+    const detail = document.getElementById('tour-preferences')?.dataset;
+    payload.inquiry_type = ['tokyo','day_trip','group','multi_day'].includes(detail?.inquiryType) ? detail.inquiryType : undefined;
+    payload.inquiry_details = ['date_and_party','date_only','party_only','none'].includes(detail?.inquiryDetails) ? detail.inquiryDetails : undefined;
     const style = document.getElementById('review-trip-style')?.value;
     payload.travel_style = styles.includes(style) ? style : undefined;
     if (payload.travel_style) trackReview('contact_click',style,method);
-    var selection = selectionFor(link, location);
+    var selection = ['group','day_trip'].includes(payload.inquiry_type) ? null : selectionFor(link, location);
     if (selection) {
       Object.keys(selection).forEach(function (key) { payload[key] = selection[key]; });
     }

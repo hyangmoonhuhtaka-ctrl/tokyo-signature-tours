@@ -1,4 +1,25 @@
-/* The same duration and group controls are available in the calculator below. */
+/* Show all three totals together where the itinerary cards have to stack. */
+#choose-duration .quick-prices { display:none }
+@media (max-width:759px) {
+  #choose-duration .quick-prices:not([hidden]) {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px;
+    margin:0 0 18px; font-variant-numeric:tabular-nums;
+  }
+  #quick-price-label { grid-column:1/-1; color:#4b5360; font:600 14px/1.45 var(--sans) }
+  #choose-duration .quick-prices button {
+    display:flex; flex-direction:column; gap:3px; justify-content:center; align-items:center;
+    padding:9px 2px; border-radius:12px; min-height:70px; background:#fff;
+    font:600 14px/1.25 var(--sans); color:#242a34; border:1px solid #ce9caf;
+  }
+  #choose-duration .quick-prices button strong { font-size:19px; color:#94254d }
+  #choose-duration .quick-prices button:is(:hover,[aria-pressed=true]) {
+    background:#fbe9f0; box-shadow:inset 0 0 0 1px #972650; border-color:#972650;
+  }
+  #choose-duration .quick-prices button[aria-pressed=true]::before { content:none }
+  #choose-duration .quick-prices button[aria-pressed=true] span::before { content:"✓ " / "" }
+  #choose-duration .plan-heading p { display:none }
+  #choose-duration .plan-heading .section-eyebrow { display:none }
+}
 #choose-duration .plan-heading {
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
   gap:8px 20px; margin-bottom:18px;
@@ -60,6 +81,17 @@
 #choose-duration :is(select, button, a) { scroll-margin-block:95px 135px }
 #choose-duration :is(select, button, a):focus-visible { outline:3px solid #273852; outline-offset:3px }
 #choose-duration .source-note { font:400 14px/1.6 var(--sans) }
+/* Price stays above the photo even on a short laptop viewport. */
+@media (min-width:760px) {
+  #choose-duration .plan-option { display:flex; flex-direction:column }
+  #choose-duration .plan-description { display:contents }
+  #choose-duration .plan-rate { order:-1; margin:0; padding:7px 16px }
+  #choose-duration .plan-picture { border-radius:0 }
+  #choose-duration .plan-description > :not(.plan-rate) { margin-inline:16px }
+  #choose-duration .plan-route { margin-top:14px }
+  #choose-duration .plan-stops { margin-bottom:16px }
+  #choose-duration .plan-actions { margin-top:auto }
+}
 @media (min-width:760px) and (max-width:980px) {
   #choose-duration .plan-actions { flex-direction:column; align-items:stretch; text-align:center }
   #choose-duration .plan-actions a { justify-content:center }

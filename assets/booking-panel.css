@@ -49,7 +49,7 @@
   background:#fff; border-radius:30px; padding:4px 8px; white-space:normal; text-transform:none;
 }
 #booking .seg-desc { display:block; align-self:start; font:400 14px/1.42 var(--ui); margin:5px 0 0; color:var(--copy) }
-#booking .guest-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin:12px 0 0; padding:0; gap:10px }
+#booking .guest-grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); margin:12px 0 0; padding:0; gap:10px }
 #booking .guest-btn { width:100%; min-width:0; min-height:72px; padding:10px 3px; text-align:center; border-radius:14px }
 #booking .guest-num { display:block; font:650 23px/1.1 var(--ui); color:var(--ink) }
 #booking .guest-lbl { display:block; font:600 11px/1.4 var(--ui); color:var(--copy); text-transform:uppercase; letter-spacing:.12em; margin-top:5px }
@@ -118,6 +118,13 @@
   #booking .seg { gap:8px }
   #booking .seg-desc { margin-top:2px }
 }
+#booking .day-trip-note { margin:12px 0; color:var(--copy); font:400 15px/1.55 var(--ui) }
+#booking :is(.day-trip-note,.plan-table) a { display:inline-block; color:#842349; text-decoration:underline; text-underline-offset:3px; padding-block:10px; min-height:44px; font-weight:600 }
+#booking .day-trip-note a { display:block; width:fit-content }
+#booking .plan-table td[colspan] { padding-block:0 }
+@media(max-width:799px) {
+  #booking .guest-grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
 @media(max-width:639px) {
   #booking.tst-plan { --inset:13px; border-radius:18px }
   #booking .plan-intro { padding:16px var(--inset) }
@@ -127,7 +134,7 @@
   #booking .step-label { font-size:11px; padding:4px 8px }
   #booking .step-hint { font-size:17px }
   #booking .duration-wrap { margin-bottom:18px }
-  #booking .guest-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px }
+  #booking .guest-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px }
   #booking .guest-btn { min-height:68px; padding:8px 2px }
   #booking .plan-help { --help-gap:8px; margin-bottom:12px }
   #booking .plan-help > a, #booking .plan-child > summary { font-size:14px; padding:8px 5px; gap:5px; min-height:54px }
@@ -142,6 +149,10 @@
   #booking .plan-table table { font-size:14px }
   #booking .plan-table :is(th,td) { padding:9px 2px }
   #booking .plan-contact a { padding-inline:9px; font-size:15px }
+}
+@media(max-width:390px) {
+  #booking .guest-grid { gap:6px }
+  #booking .guest-lbl { letter-spacing:0; text-transform:none; font-size:12px }
 }
 @media(max-width:359px) {
   #booking #durationScroll .seg-btn { grid-template-columns:58px minmax(0,1fr); gap:0 8px; padding:7px }

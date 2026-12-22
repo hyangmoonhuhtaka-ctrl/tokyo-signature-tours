@@ -25,7 +25,7 @@ test('pricing CTA opens Tours and all contact templates omit the optional referr
   const home=read('index.html');
   assert.match(home, /href="\/tours.html" class="cta">See Tour Prices &amp; Check Availability/);
   assert.match(home, /href="\/tours.html">See Prices &amp; Check Availability/);
-  assert.equal((home.match(/data-price-total="\d+"/g)||[]).length,18);
+  assert.equal((home.match(/data-price-total="\d+"/g)||[]).length,24);
   assert.deepEqual(home.match(/data-price-total="\d+"/g),read('tours.html').match(/data-price-total="\d+"/g));
   for(const path of [...pages,'assets/tour-inquiry.js','tools/render-footer.mjs']){
     assert.doesNotMatch(read(path),/How(?:%20|\s|\+)I(?:%20|\s|\+)found/i,path);

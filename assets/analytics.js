@@ -133,7 +133,7 @@
     if (button.matches('.dur-arrow')) return 'duration';
     const { duration, guests } = button.dataset;
     if (duration) return ['4', '6', '8'].includes(duration) ? 'duration_' + duration : 'duration';
-    if (guests) return /^[1-6]$/.test(guests) ? 'guests_' + guests : 'guests';
+    if (guests) return /^[1-8]$/.test(guests) ? 'guests_' + guests : 'guests';
     return 'button';
   }
 

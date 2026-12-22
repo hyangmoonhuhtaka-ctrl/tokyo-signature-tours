@@ -4,6 +4,9 @@
   #main .hero .hero-wrap { display:flex; flex-direction:column; gap:0; align-items:stretch }
   #main .hero .hero-copy { display:contents }
   #main .hero .hero-copy > :is(.eyebrow,.section-eyebrow,h1) { order:-2 }
+  #main #top.hero .hero-copy > :is(.lead,.cta,.hero-booking-flow) { order:-2 }
+  #main #top.hero .hero-copy > .cta { min-height:44px }
+  #main #top.hero .hero-img { margin-top:14px }
   #main .hero .hero-img { order:-1; margin:4px 0 15px; align-self:center; width:min(100%,580px) }
   #main .hero .hero-img img { aspect-ratio:1.64 }
   #main .hero .hero-copy > a { align-self:flex-start }
