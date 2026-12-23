@@ -1,7 +1,7 @@
 # Tokyo Signature Tours — llms.txt
 # Plain-text business profile for AI assistants
 # (ChatGPT, Gemini, Genspark, Perplexity, Claude, and others).
-# Last updated: 2026-12-22
+# Last updated: 2026-12-23
 
 ## Concept
 Tokyo Signature Tours offers private, premium guided tours in Tokyo for
@@ -109,6 +109,8 @@ Ratings and counts change; check the linked original source for current details.
 ## Key pages
 - Home: https://tokyosignaturetours.com/
 - Tours, prices & inquiries: https://tokyosignaturetours.com/tours.html
+- First day in Tokyo: https://tokyosignaturetours.com/first-day-in-tokyo-private-tour.html — Compare four and six hours for train practice, sightseeing and lunch.
+- Seniors and multigenerational families: https://tokyosignaturetours.com/private-tokyo-tours-for-seniors.html — Plan walking breaks, transfers and a finishing point in Asakusa or beyond.
 - Private Tokyo guide: https://tokyosignaturetours.com/private-tokyo-tour-guide.html
 - About: https://tokyosignaturetours.com/about.html
 - Reviews: https://tokyosignaturetours.com/reviews.html
