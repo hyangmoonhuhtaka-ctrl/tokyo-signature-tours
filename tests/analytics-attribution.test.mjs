@@ -10,17 +10,62 @@ const gbp = 'utm_source=google&utm_medium=business_profile&utm_campaign=gbp';
 function visit({ query = '', referrer = '', navigator = {}, consent = null, url = landing } = {}) {
   const window = {};
   const scripts = [];
+  const listeners = {};
+  class Element {}
   runInNewContext(analytics, {
-    window, navigator, URL, URLSearchParams,
+    window, navigator, URL, URLSearchParams, Element,
     location: new URL(url + '?' + query),
     localStorage: { getItem: () => JSON.stringify(consent) },
     document: {
-      referrer, createElement: () => ({}), addEventListener() {},
+      referrer, createElement: () => ({}),
+      addEventListener(type, fn) { (listeners[type] ??= []).push(fn); },
       head: { appendChild: script => scripts.push(script) }
     }
   });
-  return { scripts, queue: window.dataLayer || [] };
+  function click(href, { area = 'hero', type = 'click', button = 0, isTrusted = true } = {}) {
+    const link = Object.assign(new URL(href), { dataset: { ctaLocation: area } });
+    const target = new Element();
+    target.closest = selector => ['a[href]', '[data-cta-location]'].includes(selector) ? link : null;
+    for (const listener of listeners[type] || []) listener({ target, type, button, isTrusted });
+  }
+  return { scripts, queue: window.dataLayer || [], click };
 }
+
+test('review destinations produce one site_click per trusted interaction without sending the URL', () => {
+  const { queue, click } = visit();
+  for (const [href, id, options] of [
+    ['https://www.tripadvisor.ca/Attraction_Review-d34862508?x=private', 'tripadvisor', {}],
+    ['https://tripadvisor.com/', 'tripadvisor', { type: 'auxclick', button: 1, area: 'footer' }],
+    ['https://www.google.com/maps/search/', 'google_maps', {}],
+    ['https://maps.app.goo.gl/example', 'google_maps', {}],
+    ['https://tripadvisor.ca.example.org/', 'external', {}],
+    ['https://nottripadvisor.com/', 'external', {}]
+  ]) {
+    const before = queue.length;
+    click(href, options);
+    const names = id === 'tripadvisor' ? ['site_click', 'tripadvisor_click'] : ['site_click'];
+    assert.deepEqual(Array.from(queue.slice(before), entry => entry[1]), names);
+    const [kind, name, params] = queue[before];
+    assert.equal(kind, 'event');
+    assert.equal(name, 'site_click');
+    assert.deepEqual({ ...params }, {
+      send_to: 'G-2P5MT76792', link_id: id, cta_location: options.area || 'hero', page_type: 'tours'
+    });
+    if (id === 'tripadvisor') assert.deepEqual({ ...queue.at(-1)[2] }, { ...params });
+  }
+});
+
+test('Tripadvisor links respect privacy and ignore synthetic and right clicks', () => {
+  const href = 'https://www.tripadvisor.ca/';
+  for (const options of [{}, { navigator: { globalPrivacyControl: true } }, { url: 'https://tokyosignaturetours.com/booking-success.html' }]) {
+    const { queue, click } = visit(options);
+    const before = queue.length;
+    click(href, { isTrusted: false });
+    click(href, { type: 'auxclick', button: 2 });
+    if (options.navigator || options.url) click(href);
+    assert.equal(queue.length, before);
+  }
+});
 
 function settings(options) {
   const { scripts, queue } = visit(options);

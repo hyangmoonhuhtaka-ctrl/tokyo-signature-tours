@@ -77,13 +77,15 @@
   document.head.appendChild(tag);
   window.__tstAnalyticsActive = true;
 
-  // One event per interaction. The historical contact and story events remain
-  // separate conversion indicators and should not be added to this total.
+  // Count each interaction once in site_click. Destination-specific events
+  // (including GTM's google_maps_click) are separate views of the same clicks.
   function count(action, area) {
-    gtag('event', 'site_click', {
+    const params = {
       send_to: stream, link_id: action, cta_location: area,
       page_type: page === 'private_guide' ? 'private_tokyo_tour_guide' : page
-    });
+    };
+    gtag('event', 'site_click', params);
+    if (action === 'tripadvisor') gtag('event', 'tripadvisor_click', { ...params });
   }
 
   function areaOf(target) {
@@ -109,6 +111,7 @@
     if (link.origin !== location.origin) {
       if (/(^|\.)instagram\.com$/.test(link.hostname)) return 'instagram';
       if (/(^|\.)facebook\.com$/.test(link.hostname)) return 'facebook';
+      if (/(^|\.)tripadvisor\.(ca|com)$/.test(link.hostname)) return 'tripadvisor';
       if (link.hostname === 'maps.app.goo.gl' ||
           (/(^|\.)google\.com$/.test(link.hostname) && link.pathname.startsWith('/maps'))) return 'google_maps';
       return 'external';
