@@ -116,9 +116,13 @@ async function openHome(hash, server = false) {
   const location = new URL(site + hash);
   const requests = [], redirects = [], timers = [];
   const marker = server ? { dataset: { reviewFetchedAt: iso(now), reviewExpiresAt: iso(now + 72*hour) } } : null;
-  const link = makeNode(), status = makeNode(), score = makeNode();
+  const link = makeNode(), status = makeNode(), score = makeNode(), asOf = makeNode();
+  if (server) score.textContent = '5.0';
+  asOf.closest = selector => selector === '[data-google-review-link]' ? link : null;
+  link.querySelector = selector => selector === '[data-google-rating-score]' ? score : null;
   link.setAttribute('href', SOURCE_URL);
   const nodes = new Map([['[data-review-rendered="true"]', marker], ['[data-google-review-link]', link],
+    ['[data-source-date]', asOf],
     ['[data-google-rating-score]', score], ['[data-google-review-status]', status]]);
   location.replace = href => redirects.push(href);
   const window = {
@@ -135,8 +139,20 @@ async function openHome(hash, server = false) {
   };
   runInNewContext(client, {window, document, URL, AbortController, TextDecoder, Date:class extends Date { static now() { return now; } }});
   await new Promise(resolve => setImmediate(resolve));
-  return { requests, redirects, timers, link, score, status };
+  return { requests, redirects, timers, link, score, status, asOf };
 }
+
+test('the source link dates both edge and browser ratings and removes the date on expiry', async () => {
+  for (const server of [true, false]) {
+    const {link, asOf, timers} = await openHome('', server);
+    assert.equal(asOf.textContent, 'As of 9 Dec 2026');
+    assert.equal(asOf.dateTime, iso(now));
+    assert.equal(link.attrs['data-dated'], '');
+    timers.find(timer => timer.delay === 72 * hour).fn();
+    assert.equal(asOf.textContent, '');
+    assert.equal(link.attrs['data-dated'], undefined);
+  }
+});
 
 test('home bookmarks route to the archive and reject malformed review keys', async () => {
   const key = 'a'.repeat(64);

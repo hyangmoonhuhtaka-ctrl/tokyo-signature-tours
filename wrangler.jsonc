@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tst-google-reviews",
-  "main": "worker/google-reviews.mjs",
+  "main": "worker/reviews-auto.mjs",
   "compatibility_date": "2026-10-11",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
@@ -10,7 +10,7 @@
     "GOOGLE_REVIEWS_SYNC_ENABLED": "true"
   },
   "triggers": {
-    "crons": ["17 0 * * *"]
+    "crons": ["17 0 * * *", "23 0 * * *"]
   },
   "observability": {
     "enabled": false

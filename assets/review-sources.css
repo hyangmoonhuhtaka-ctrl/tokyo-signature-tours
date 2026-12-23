@@ -1,0 +1,51 @@
+/* Isolated replacement for the Google-only review line on both pages. */
+#main .tst-review-sources {
+  container-type:inline-size; width:100%; min-width:0; order:1; margin:16px 0 0;
+  text-align:left; color:#171c27; font-family:var(--sans,system-ui,sans-serif);
+  font-variant-numeric:tabular-nums;
+}
+#main .tst-review-sources [hidden] { display:none!important }
+#main .tst-review-sources .source-pair { display:grid; align-items:center; grid-template-columns:minmax(0,1fr); gap:0; max-width:490px }
+#main .tst-review-sources .source-item {
+  display:grid; grid-template-columns:36px 100px minmax(0,1fr); align-items:center;
+  column-gap:12px; min-height:44px; padding:0; line-height:1.4; text-decoration:none;
+  background:none; border:0; color:inherit; font-size:16px; width:100%; box-sizing:border-box;
+}
+#main .tst-review-sources .source-brand { display:flex; align-items:center; justify-content:center; background:#fff; width:36px; height:36px;
+  border-radius:50%; box-sizing:border-box; border:1px solid #17132012; box-shadow:0 2px 9px #30213210; }
+#main .tst-review-sources .source-brand img { display:block; flex:none; height:auto; border:0; box-shadow:none; border-radius:0; margin:0; max-width:none }
+#main .tst-review-sources .source-g { width:21px }
+#main .tst-review-sources .source-ollie { width:31.9px }
+#main .tst-review-sources .source-meter { display:flex; align-items:center; justify-content:space-between; min-width:0; color:#f7a400 }
+#main .tst-review-sources .source-meter i { display:block; flex:none; width:19%; aspect-ratio:1; background:linear-gradient(to right,currentColor 0 var(--fill,0%),#e4dfe1 var(--fill,0%) 100%) }
+#main .tst-review-sources .source-google .source-meter i { clip-path:polygon(50% 0,61.8% 36.3%,100% 36.3%,69.1% 58.8%,80.9% 95.1%,50% 72.6%,19.1% 95.1%,30.9% 58.8%,0 36.3%,38.2% 36.3%) }
+#main .tst-review-sources .source-tripadvisor .source-meter { color:#00a86b; padding:0 2px }
+#main .tst-review-sources .source-tripadvisor .source-meter i { width:16.6%; border-radius:50% }
+#main .tst-review-sources .source-metrics { display:flex; gap:0; flex-wrap:wrap; align-items:baseline; color:#282e39; font-weight:400 }
+#main .tst-review-sources .source-metrics strong, #main .tst-review-sources .source-metrics b { font:inherit; font-weight:700; letter-spacing:-.012em; color:#171c27; white-space:nowrap }
+#main .tst-review-sources .source-count,#main .tst-review-sources .source-fallback { white-space:nowrap }
+#main .tst-review-sources :is(.source-count,.source-fallback)::before { content:"·"; margin-inline:.36em; color:#5a5862 }
+#main .tst-review-sources .source-item:not([data-dated]) :is(.source-score,.source-count,.source-meter),
+#main .tst-review-sources .source-item[data-dated] .source-fallback { display:none }
+#main .tst-review-sources .source-item:not([data-dated]) .source-metrics { grid-column:2/-1 }
+#main .tst-review-sources a:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:3px }
+#main .tst-review-sources a:focus-visible { outline:2px solid #882143; outline-offset:1px }
+@container(max-width:445px){
+  #main .tst-review-sources .source-item { grid-template-columns:35px 86px minmax(0,1fr); column-gap:10px; font-size:15px }
+  #main .tst-review-sources .source-brand { width:35px; height:35px }
+  #main .tst-review-sources .source-g { width:20px }
+}
+@container(max-width:380px){
+  #main .tst-review-sources .source-item { grid-template-columns:34px 82px minmax(0,1fr); column-gap:8px; font-size:14px }
+  #main .tst-review-sources .source-brand { width:34px; height:34px }
+}
+@container(max-width:342px){
+  #main .tst-review-sources .source-item { grid-template-columns:34px 74px minmax(0,1fr); column-gap:7px; font-size:13.5px }
+}
+@container(max-width:314px){
+  #main .tst-review-sources .source-item { grid-template-columns:34px 73px minmax(0,1fr); column-gap:9px; line-height:1.3; padding:4px 0 }
+  #main .tst-review-sources .source-metrics { flex-direction:column }
+  #main .tst-review-sources :is(.source-count,.source-fallback)::before { content:none }
+  #main .tst-review-sources .source-count { color:#434b5b; font-size:13px }
+}
+@media(max-width:719px){#main .tst-review-sources {margin-top:12px}}
