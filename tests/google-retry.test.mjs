@@ -25,7 +25,7 @@ function snapshot(count, at = start) {
 }
 
 // No real network calls. Frozen tabs can skip any number of timer deadlines.
-async function visit({ origin = site, config = [enabled], server = false, archive = false } = {}) {
+async function visit({ origin = site, config = [enabled], server = false, archive = false, path = '/' } = {}) {
   let now = start, timerId = 0, reloads = 0;
   const timers = new Map(), handlers = new Map(), requests = [];
   const controls = { next:snapshot(2) };
@@ -65,7 +65,7 @@ async function visit({ origin = site, config = [enabled], server = false, archiv
       return {content:{querySelector:() => feed, querySelectorAll:() => []}};
     }
   };
-  const location = new URL(archive ? '/reviews.html' : '/', origin);
+  const location = new URL(archive ? '/reviews.html' : path, origin);
   location.reload = () => reloads++;
   const window = {
     location, addEventListener,
@@ -101,6 +101,18 @@ async function visit({ origin = site, config = [enabled], server = false, archiv
     }
   };
 }
+
+test('all summary pages show the current edge score without fetching the archive on load', async () => {
+  for (const path of ['/', '/about.html', '/contact.html', '/private-tokyo-tour-guide.html', '/tours.html']) {
+    const v = await visit({server:true, path});
+    assert.deepEqual(v.urls(), [settings], path);
+    assert.equal(v.count.textContent,'1');
+    assert.equal(v.date.dateTime,iso(start));
+    v.controls.next=snapshot(3,start+hour);
+    await v.tick(hour);
+    assert.equal(v.count.textContent,'3');
+  }
+});
 
 test('config failure retains edge numbers and retries without duplicating handlers', async () => {
   const v = await visit({ server:true, config:[new Error('offline'), new Error('offline'), enabled] });

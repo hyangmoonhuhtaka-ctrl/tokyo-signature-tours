@@ -37,6 +37,10 @@ test('homepage displays the summary only, FAQ stays focused on Q&A, archive reta
   for (const path of pages){
     const page = read(path);
     assert.equal((page.match(/data-google-review-link/g)||[]).length,Number(rated.has(path)),path);
+    for (const marker of ['class="tst-review-sources"', 'data-company-id="34862508"', 'data-tripadvisor-rating-score', '/assets/tripadvisor-score.js?', '/assets/review-meters.js?', '/assets/review-sources.css?']) {
+      assert.equal(page.split(marker).length - 1, Number(rated.has(path)),path+' '+marker);
+    }
+    assert.doesNotMatch(page, /data-review-(sum|total)\b|class="hero-trust"/, path);
     assert.equal(page.includes('data-google-review-feed'),path==='reviews.html',path);
     assert.doesNotMatch(page,/data-google-review-check-note|Google rating checked on/i,path);
     for(const m of page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);

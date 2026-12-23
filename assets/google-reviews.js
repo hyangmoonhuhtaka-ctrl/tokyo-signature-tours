@@ -731,7 +731,7 @@
         return;
       }
       var next = validate(await fetchJson(config.endpoint, MAX_BYTES));
-      if ((home || archive) && timestamp(next.fetchedAt) <
+      if (timestamp(next.fetchedAt) <
           timestamp((snapshot || serverSnapshot)?.fetchedAt)) throw new Error('Older review snapshot');
       var changed = !snapshot || next.fetchedAt !== snapshot.fetchedAt;
       snapshot = next;
@@ -787,8 +787,8 @@
       updateSummary(null);
       status('Checking Google reviews…');
     }
-    // Only defer the full JSON download on the initial, fresh home page.
-    if (!retry && home && serverSnapshot && Date.now() - timestamp(serverSnapshot.fetchedAt) <= 36 * HOUR) {
+    // A fresh edge rating is enough on every summary-only page.
+    if (!retry && !archive && serverSnapshot && Date.now() - timestamp(serverSnapshot.fetchedAt) <= 36 * HOUR) {
       lastAttempt = Date.now();
       refreshTimer = window.setTimeout(refresh, HOUR);
     } else await refresh();
