@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<link rel="preload" as="font" type="font/woff2" href="/fonts/stix-two-text-400.1f581af44b.woff2" crossorigin>
+<style>
+@font-face{font-family:"STIX Two Text";src:url("/fonts/stix-two-text-400.1f581af44b.woff2") format("woff2");font-weight:400;font-style:normal;font-display:optional}
+body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):not(.tst-google-review-author),
+body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):not(.tst-google-review-author) :is(a,span,em,strong) {
+  font-family:"STIX Two Text",Georgia,"Times New Roman",serif !important;
+  font-weight:400 !important;
+}
+</style>
 <script src="/assets/analytics.js?v=20261223-plan" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Private Tokyo Tour FAQ | Tokyo Signature Tours</title>
