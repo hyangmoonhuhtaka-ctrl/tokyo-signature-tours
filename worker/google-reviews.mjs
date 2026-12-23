@@ -66,7 +66,10 @@ const SITE_PREVIEW_ORIGIN = 'https://tokyo-signature-tours.vercel.app';
 // Keep this Pages hostname DNS-only. The public hosts stay behind the Worker.
 const SITE_PAGES_ORIGIN = 'https://origin.tokyosignaturetours.com';
 const SITE_PUBLIC_HOSTS = new Set(['tokyosignaturetours.com', 'www.tokyosignaturetours.com']);
-const SITE_HTML_PATHS = new Set(['/', '/index.html', '/reviews.html', '/tours.html', '/about.html', '/contact.html', '/faq.html', '/private-tokyo-tour-guide.html']);
+const SITE_RATED_PATHS = new Set(['/', '/index.html', '/reviews.html', '/tours.html', '/about.html',
+  '/contact.html', '/private-tokyo-tour-guide.html']);
+const SITE_HTML_PATHS = new Set([...SITE_RATED_PATHS, '/faq.html',
+  '/first-day-in-tokyo-private-tour.html', '/private-tokyo-tours-for-seniors.html']);
 const SITE_DOCUMENTS = new Set([...SITE_HTML_PATHS, '/terms.html', '/terms-ja.html', '/privacy.html',
   '/privacy-ja.html', '/legal.html', '/legal-ja.html', '/booking-success.html']);
 
@@ -181,8 +184,8 @@ export function createWorker({ fetchImpl = (...args) => globalThis.fetch(...args
       return new Response(request.method === 'HEAD' ? null : origin.body, { status: origin.status, headers });
     }
     let snapshot = null;
-    // The FAQ has no rating or feed. Keep its existing routing and preview protection.
-    if (url.pathname !== '/faq.html') {
+    // Unrated pages still get canonical URLs and preview protection without a cache read.
+    if (SITE_RATED_PATHS.has(url.pathname)) {
       try { snapshot = await readSnapshot(redis ?? createRedis(env, fetchImpl), now()); } catch { /* Preserve the page with an unavailable review slot. */ }
     }
     const model = createReviewPageModel(snapshot, request.url, now());

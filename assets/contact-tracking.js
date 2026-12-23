@@ -14,6 +14,8 @@
     '/index': 'home',
     '/tours': 'tours',
     '/private-tokyo-tour-guide': 'private_tokyo_tour_guide',
+    '/first-day-in-tokyo-private-tour': 'first_day',
+    '/private-tokyo-tours-for-seniors': 'seniors',
     '/about': 'about',
     '/contact': 'contact',
     '/faq': 'faq',

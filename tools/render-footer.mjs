@@ -128,7 +128,8 @@ const steps = `<h3><a href="/contact.html#booking-steps">How Booking Works <span
     </ol>`;
 const plans = {
   index: 'contact-title', tours: 'plan-title', 'private-tokyo-tour-guide': 'contact-title',
-  about: 'section-6-title', reviews: 'review-planning-title', faq: 'plan-title'
+  about: 'section-6-title', reviews: 'review-planning-title', faq: 'plan-title',
+  'first-day-in-tokyo-private-tour': 'plan-title', 'private-tokyo-tours-for-seniors': 'plan-title'
 };
 const related = {
   about: [['/contact.html', 'Check Availability'], ['/faq.html', 'Read Tour FAQs']],
@@ -165,7 +166,7 @@ for (const file of files) {
   const source = read(file), original = source.replaceAll('\r\n','\n');
   const links = contacts(page, original);
   let out = render(original, 'footer', footer(links));
-  if (['faq','about','reviews','contact'].includes(page)) out = render(out, 'inquiry-bar', inquiryBar(links));
+  if (['faq','about','reviews','contact','first-day-in-tokyo-private-tour','private-tokyo-tours-for-seniors'].includes(page)) out = render(out, 'inquiry-bar', inquiryBar(links));
   if (Object.hasOwn(plans, page)) out = render(out, 'plan', plan(page, links));
   if (original !== out) changes.push([file, source.includes('\r\n') ? out.replaceAll('\n','\r\n') : out]);
 }

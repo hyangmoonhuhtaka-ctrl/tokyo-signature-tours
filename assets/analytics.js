@@ -9,6 +9,8 @@
     ['', 'home'], ['/index', 'home'], ['/about', 'about'], ['/contact', 'contact'],
     ['/tours', 'tours'], ['/faq', 'faq'], ['/reviews', 'reviews'],
     ['/private-tokyo-tour-guide', 'private_guide'],
+    ['/first-day-in-tokyo-private-tour', 'first_day'],
+    ['/private-tokyo-tours-for-seniors', 'seniors'],
     ['/terms', 'terms'], ['/legal', 'legal'], ['/privacy', 'privacy'],
     ['/terms-ja', 'terms_ja'], ['/legal-ja', 'legal_ja'], ['/privacy-ja', 'privacy_ja']
   ]);
@@ -101,7 +103,9 @@
     return 'body';
   }
 
-  const destinations = new Set(['home', 'about', 'contact', 'faq', 'tours', 'reviews', 'private_guide']);
+  const destinations = new Set([
+    'home', 'about', 'contact', 'faq', 'tours', 'reviews', 'private_guide', 'first_day', 'seniors'
+  ]);
   function linkAction(link) {
     if (link.protocol === 'mailto:') return 'email';
     if (link.protocol === 'tel:') return 'phone';

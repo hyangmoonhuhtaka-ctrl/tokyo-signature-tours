@@ -37,7 +37,8 @@ function fixture(status = 526, backup = 200) {
 }
 
 const documents = ['/', '/index.html', '/tours.html', '/reviews.html',
-  '/private-tokyo-tour-guide.html', '/about.html', '/contact.html', '/faq.html'];
+  '/private-tokyo-tour-guide.html', '/about.html', '/contact.html', '/faq.html',
+  '/first-day-in-tokyo-private-tour.html', '/private-tokyo-tours-for-seniors.html'];
 const otherDocuments = ['/terms.html', '/terms-ja.html', '/privacy.html', '/privacy-ja.html',
   '/legal.html', '/legal-ja.html', '/booking-success.html'];
 const assets = ['/assets/getyourguide-approved-supplier.png', '/assets/site-footer.css',
@@ -165,7 +166,9 @@ test('a mirror redirect or network error returns 502 without exposing a redirect
 });
 
 test('extensionless document aliases remain on the public host and retain query parameters', async () => {
-  for (const host of [apex, www]) for (const path of ['/tours', '/reviews/', '/privacy-ja', '/contact']) {
+  for (const host of [apex, www]) for (const path of ['/tours', '/reviews/', '/privacy-ja', '/contact',
+      '/first-day-in-tokyo-private-tour', '/first-day-in-tokyo-private-tour/',
+      '/private-tokyo-tours-for-seniors', '/private-tokyo-tours-for-seniors/']) {
     const {get, calls} = fixture(200);
     const res = await get(host + path + '?page=2');
     assert.equal(res.status, 302);

@@ -61,7 +61,7 @@ test('the primary header keeps Contact and the menu without duplicating WhatsApp
 });
 
 test('only trip planning pages have a single bottom inquiry bar after the footer', () => {
-  const tripPages = new Set(['index','tours','private-tokyo-tour-guide','about','faq','reviews','contact']);
+  const tripPages = new Set(['index','tours','private-tokyo-tour-guide','about','faq','reviews','contact','first-day-in-tokyo-private-tour','private-tokyo-tours-for-seniors']);
   for (const path of pages) {
     const page = read(path);
     const expected = tripPages.has(path.slice(0,-5));
