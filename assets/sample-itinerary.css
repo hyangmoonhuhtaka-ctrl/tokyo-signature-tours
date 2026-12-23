@@ -49,3 +49,42 @@
 .sample-route-duration{font-weight:750;color:#a22e58}
 .sample-route-action{margin-top:auto;padding-top:8px;font-weight:750;color:#a22e58;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:800px){.sample-route-links{grid-template-columns:1fr}.sample-route-links a{gap:6px}}
+
+/* The two planning links below the introduction on Home and the quote on Tours. */
+#main .planning-links {
+  --plan-rule: 1px solid rgba(145,60,81,.20);
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  margin:20px 0 0; padding:12px 0;
+  border-block:var(--plan-rule);
+}
+#main .planning-links a {
+  display:grid; grid-template-columns:44px minmax(0,1fr) 22px;
+  align-items:center; gap:16px; min-height:48px; padding:5px 28px;
+  scroll-margin-block:96px 126px; color:#812042;
+  font-size:16px; font-weight:600; line-height:1.45;
+  text-decoration:none; text-wrap:balance;
+}
+#main .planning-links a + a { border-left:var(--plan-rule) }
+#main .planning-links span span, #main .duration-difference strong {
+  display:inline-block; max-width:100%;
+}
+#main .planning-links svg {
+  fill:none; stroke:#a22e58; stroke-width:1.55; stroke-linecap:round;
+  stroke-linejoin:round; width:100%; height:auto; pointer-events:none;
+}
+#main .planning-links a:is(:hover,:focus-visible) {
+  text-decoration:underline; text-underline-offset:4px;
+}
+#main .planning-links a:focus-visible { outline:2px solid #a22e58; outline-offset:2px }
+@media(max-width:900px) {
+  #main .planning-links { grid-template-columns:1fr; padding:0 }
+  #main .planning-links a {
+    grid-template-columns:36px minmax(0,1fr) 19px;
+    padding:12px 5px; min-height:58px; gap:13px; font-size:15px;
+  }
+  #main .planning-links a + a { border-left:0; border-top:var(--plan-rule) }
+}
+@media(forced-colors:active) {
+  #main .planning-links svg { stroke:LinkText }
+  #main .planning-links a { text-decoration:underline }
+}

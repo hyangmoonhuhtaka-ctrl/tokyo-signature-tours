@@ -35,7 +35,22 @@
 
 <meta name="article:section" content="Travel / Private Tours / Tokyo" />
 
+<script>
+// Keep the static fallback in sync with the Worker while archive data is pending.
+(() => {
+  const pages = new URLSearchParams(location.search).getAll('page');
+  if (pages.length === 1 && /^[1-9]\d{0,5}$/.test(pages[0]) && Number(pages[0]) > 1) {
+    document.documentElement.classList.add('review-archive');
+  }
+})();
+</script>
 <style>
+.review-archive #main [data-review-overview-only] { display:none!important }
+#guest-stories .story-planning-link {
+  display:inline-flex; align-items:center; min-height:44px; margin-top:5px;
+  font:600 15px/1.5 var(--sans); text-decoration:underline; text-underline-offset:4px;
+  text-wrap:balance; scroll-margin-block:calc(var(--header-height) + var(--filters-height) + 14px) 126px;
+}
 /* =========================================================
    Tokyo Signature Tours — v4.0 Stylesheet
    Sakura foundation · Senior-friendly readability · Refined
@@ -850,6 +865,7 @@ blockquote.review p.quote{
             <h4>A gentle morning in Asakusa</h4>
             <p>Explore Senso-ji and the shops along Nakamise, then sit down for tea. Finish in Asakusa for a shorter walk, or follow the Sumida River toward Tokyo Skytree. The full route covers about 3–4 km (1.9–2.5 miles) on foot.</p>
             <p class="route-tip">How long do you like to walk before sitting down for a break? Let us know if you’d like us to check for stairs along the way.</p>
+            <a class="story-planning-link" href="/private-tokyo-tours-for-seniors.html">See how your finishing point can change the walk</a>
           </div>
           <div class="route-choices">
             <a class="story-plan" href="/tours.html?style=seniors#booking">Plan a tour at my pace <span aria-hidden="true">→</span></a>
@@ -888,6 +904,7 @@ blockquote.review p.quote{
             <h4>A first train ride and two sides of Tokyo</h4>
             <p>Start at Meiji Shrine and walk to Harajuku. Ride the train to Asakusa with your guide. At Senso-ji, ask how the way people pray at a Buddhist temple differs from what you saw at the Shinto shrine.</p>
             <p class="route-tip">Planning to explore on your own tomorrow? Pick a place you want to revisit and practice finding the right platform and exit with your guide.</p>
+            <a class="story-planning-link" href="/first-day-in-tokyo-private-tour.html">Compare four- and six-hour options for your first day</a>
           </div>
           <div class="route-choices">
             <a class="story-plan" href="/tours.html?style=first-visit#booking">Design my first day <span aria-hidden="true">→</span></a>

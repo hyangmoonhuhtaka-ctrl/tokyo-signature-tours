@@ -1906,7 +1906,7 @@
 <link rel="stylesheet" href="/assets/faq-search.css" />
 <script src="/assets/faq-search.js?v=20261222d" defer></script>
 <script src="/assets/contact-tracking.js?v=20261223-plan" defer></script>
-<link rel="stylesheet" href="/assets/sample-itinerary.css?v=20261005-itineraries" />
+<link rel="stylesheet" href="/assets/sample-itinerary.css?v=20261223-planning2" />
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
 <script src="/assets/google-reviews.js?v=compact-20261223b" defer></script>
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
@@ -2039,6 +2039,45 @@
 
 </style>
 <link rel="stylesheet" href="/assets/review-sources.css?v=compact-20261223b">
+<style>
+  /* Home only. Swap the prompt and the numbers instead of moving the same
+     text across the row when the rating marks become available. */
+  #main #top .source-prompt { grid-column:2/-1; color:#505563 }
+  #main #top .source-prompt strong { font-weight:600; color:#252936 }
+  #main #top .source-item[data-dated] .source-prompt,
+  #main #top .source-item:not([data-dated]) .source-metrics { display:none }
+
+  /* The live region occupies the Google row while there is no dated score.
+     The original Google Maps link remains clickable through the message. */
+  #main #top .source-pair [data-google-review-status] { margin:0; line-height:1.32; text-wrap:balance }
+  #main #top .source-pair:has(.source-google:not([data-dated])) .source-google,
+  #main #top .source-pair:has(.source-google:not([data-dated])) [data-google-review-status] {
+    grid-area:1 / 1;
+  }
+  #main #top .source-pair:has(.source-google:not([data-dated])) [data-google-review-status] {
+    margin-inline-start:35px; pointer-events:none;
+  }
+  #main #top .source-pair:has([data-google-review-status]:not([hidden])) .source-google .source-prompt {
+    display:none;
+  }
+  /* A valid older score and its warning must both remain readable. Use the
+     space between the two marks, letting enlarged text grow the rows. */
+  #main #top .source-pair:has(.source-google[data-dated]):has([data-google-review-status]:not([hidden])) {
+    max-width:none; min-height:70px; grid-template-rows:1fr auto 1fr;
+    & [data-google-review-status] { grid-row:2; z-index:1 }
+    & .source-item { min-height:26px; max-width:348px }
+    @container(max-width:288px) {
+      & .source-metrics { flex-direction:row; column-gap:.35em }
+    }
+    @media(max-width:719px),(pointer:coarse) {
+      & [data-google-review-status] { margin-inline-start:35px }
+      min-height:88px;
+      & .source-item { min-height:44px }
+      & .source-google { margin-block:-10px -8px; padding-block:10px 8px }
+      & .source-tripadvisor { margin-block:-8px -10px; padding-block:8px 10px }
+    }
+  }
+</style>
 <script defer src="/assets/tripadvisor-score.js?v=20261223-auto1"></script>
 <script defer src="/assets/review-meters.js?v=20261223-rows"></script>
 </head>
@@ -2111,25 +2150,25 @@
             <div class="source-pair">
               <a class="source-item source-google" href="https://www.google.com/maps/search/?api=1&amp;query=Tokyo%20Signature%20Tours&amp;query_place_id=ChIJg_xaZIlt5yoR4SWajdB3iJY" target="_blank" rel="noopener noreferrer" aria-label="Read guest reviews on Google Maps (opens in a new tab)" data-google-review-link aria-describedby="source-date">
                 <span class="source-brand"><img class="source-g" src="/assets/google-g.svg" width="20" height="20" alt=""></span><span class="source-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="source-prompt"><strong>Google</strong> · Read reviews</span>
                 <span class="source-metrics">
                   <strong><span class="source-score"><b data-google-rating-score>—</b> on </span>Google</strong>
                   <span class="source-count"><span data-google-review-count>—</span> <span data-review-unit>reviews</span></span>
-                  <span class="source-fallback">Read reviews</span>
                 </span>
                 <time id="source-date" data-source-date hidden></time>
               </a>
               <a class="source-item source-tripadvisor" href="https://www.tripadvisor.ca/Attraction_Review-g1066854-d34862508-Reviews-Tokyo_Signature_Tours-Shinagawa_Tokyo_Tokyo_Prefecture_Kanto.html" target="_blank" rel="noopener noreferrer" aria-label="Read guest reviews on Tripadvisor (opens in a new tab)" data-company-id="34862508" aria-describedby="ta-date">
                 <span class="source-brand"><img class="source-ollie" src="/assets/tripadvisor-ollie-trip-pine.png" width="32" height="20" alt=""></span><span class="source-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="source-prompt" data-nosnippet><strong>Tripadvisor</strong> · Read reviews</span>
                 <span class="source-metrics" data-nosnippet>
                   <strong><span class="source-score"><b data-tripadvisor-rating-score>—</b> on </span>Tripadvisor</strong>
                   <span class="source-count" data-tripadvisor-review-count-label></span>
-                  <span class="source-fallback">Read reviews</span>
                 </span>
                 <time id="ta-date" data-tripadvisor-date hidden></time>
               </a>
+              <p data-google-review-status hidden aria-live="polite"></p>
             </div>
           </div>
-          <p data-google-review-status hidden aria-live="polite"></p>
           <ul class="hero-points">
             <li><strong>100% private</strong> — just your group and your guide</li>
             <li>A carefully matched <strong>English-speaking local guide</strong> and a route planned before you arrive</li>
@@ -2362,6 +2401,27 @@
           <a class="sample-button" href="/tours.html#sample-itineraries">Compare routes &amp; budgets</a>
         </aside>
 
+        <p class="planning-links">
+          <a href="/first-day-in-tokyo-private-tour.html">
+            <svg class="plan-sketch" viewBox="0 0 48 42" width="44" height="39" aria-hidden="true" focusable="false">
+              <circle cx="33" cy="11" r="8" fill="#e6b789" stroke="none"/>
+              <path d="M3 8q21 5.5 42 0l-3.5 4q-17.5 4.2-35 0zM6 20h36M6 22.5h36M12 13l-2 24h3l2-23m18 0 2 23h3l-2-24M22 14v6m4-6v6M7 37h9m16 0h9"/>
+            </svg>
+            <span>Planning your first day in Tokyo?</span>
+            <svg class="plan-arrow" viewBox="0 0 24 16" width="22" height="16" aria-hidden="true" focusable="false"><path d="M2 8h19m-6-6 6 6-6 6"/></svg>
+          </a>
+          <a href="/private-tokyo-tours-for-seniors.html">
+            <svg class="plan-sketch" viewBox="0 0 48 42" width="44" height="39" aria-hidden="true" focusable="false">
+              <path d="M4 35q19 5.5 38 0M8 20c.5 7 4 12 10.5 13.5h9C34 32 37 27 38 20M18 33.5v2h10v-2"/>
+              <ellipse cx="23" cy="20" rx="15" ry="3.4"/>
+              <path d="M17 14c3-4-4-5 0-9m6 8c4-4-4-6 0-11m6 12c3-3-4-5 0-8"/>
+              <path d="M34 14c0-5 3.5-9 10-9-.5 6-4 9-10 9" fill="#e6b789" stroke="none"/>
+              <path d="m35 14 6-6" stroke="#b57e47"/>
+            </svg>
+            <span><span>Prefer shorter walks</span> <span>and more time for breaks?</span></span>
+            <svg class="plan-arrow" viewBox="0 0 24 16" width="22" height="16" aria-hidden="true" focusable="false"><path d="M2 8h19m-6-6 6 6-6 6"/></svg>
+          </a>
+        </p>
         <p style="font-size:15px;margin-top:16px;"><a href="/tours.html#before-you-book" style="text-decoration:underline;text-underline-offset:3px;">Before you book: walking, meeting points, children and cancellation</a></p>
         <div class="grid" style="margin-top:16px;">
           <div class="card">

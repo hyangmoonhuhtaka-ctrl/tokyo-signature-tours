@@ -1274,7 +1274,7 @@ body.menu-open .sticky-buy{display:none !important}
 </script>
 
 <link rel="stylesheet" href="/assets/subpages.css" />
-<link rel="stylesheet" href="/assets/sample-itinerary.css?v=20261005-itineraries" />
+<link rel="stylesheet" href="/assets/sample-itinerary.css?v=20261223-planning2" />
 <noscript><style>#booking .duration-wrap,#booking .step,#booking .guest-btn,.menu-toggle,.sticky-buy{display:none!important}</style></noscript>
 <script src="/assets/contact-tracking.js?v=20261223-plan" defer></script>
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
@@ -1297,6 +1297,16 @@ body.menu-open .sticky-buy{display:none !important}
 <link rel="stylesheet" href="/assets/review-sources.css?v=compact-20261223b">
 <script defer src="/assets/tripadvisor-score.js?v=20261223-auto1"></script>
 <script defer src="/assets/review-meters.js?v=20261223-rows"></script>
+<style>
+#main .duration-links a, #before-you-book .planning-link {
+  display:inline-flex; align-items:center; min-height:44px; font-size:16px; line-height:1.5;
+  text-wrap:balance; scroll-margin-block:96px 126px;
+}
+#main .duration-difference { border-top:1px solid var(--line); margin-top:20px; padding-top:20px }
+#main .duration-difference p { max-width:76ch; margin-bottom:8px }
+#main .duration-difference .duration-label { font-size:15px; color:var(--accent-dark); font-weight:600 }
+#main .duration-difference .duration-links { display:flex; flex-wrap:wrap; gap:0 24px; margin:0 }
+</style>
 </head>
 <body id="tst-page-top" tabindex="-1" class="subpage">
 
@@ -1604,6 +1614,28 @@ body.menu-open .sticky-buy{display:none !important}
   </div>
 </div>
 
+    <p class="planning-links">
+      <a href="/first-day-in-tokyo-private-tour.html">
+        <svg class="plan-sketch" viewBox="0 0 48 42" width="44" height="39" aria-hidden="true" focusable="false">
+          <circle cx="33" cy="11" r="8" fill="#e6b789" stroke="none"/>
+          <path d="M3 8q21 5.5 42 0l-3.5 4q-17.5 4.2-35 0zM6 20h36M6 22.5h36M12 13l-2 24h3l2-23m18 0 2 23h3l-2-24M22 14v6m4-6v6M7 37h9m16 0h9"/>
+        </svg>
+        <span><span>First day in Tokyo?</span> <span>Compare four and six hours.</span></span>
+        <svg class="plan-arrow" viewBox="0 0 24 16" width="22" height="16" aria-hidden="true" focusable="false"><path d="M2 8h19m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a href="/private-tokyo-tours-for-seniors.html">
+        <svg class="plan-sketch" viewBox="0 0 48 42" width="44" height="39" aria-hidden="true" focusable="false">
+          <path d="M4 35q19 5.5 38 0M8 20c.5 7 4 12 10.5 13.5h9C34 32 37 27 38 20M18 33.5v2h10v-2"/>
+          <ellipse cx="23" cy="20" rx="15" ry="3.4"/>
+          <path d="M17 14c3-4-4-5 0-9m6 8c4-4-4-6 0-11m6 12c3-3-4-5 0-8"/>
+          <path d="M34 14c0-5 3.5-9 10-9-.5 6-4 9-10 9" fill="#e6b789" stroke="none"/>
+          <path d="m35 14 6-6" stroke="#b57e47"/>
+        </svg>
+        <span>Planning for different walking abilities?</span>
+        <svg class="plan-arrow" viewBox="0 0 24 16" width="22" height="16" aria-hidden="true" focusable="false"><path d="M2 8h19m-6-6 6 6-6 6"/></svg>
+      </a>
+    </p>
+
     <div class="grid" id="tour-options" style="margin-top:36px;">
       <article class="card" id="half-day">
         <span class="tag">4 Hours</span>
@@ -1673,6 +1705,18 @@ body.menu-open .sticky-buy{display:none !important}
         <a href="#sample-itinerary-8h"><img class="tst-route-photo" width="768" height="1024" src="/images/tokyo/tokyo-market-counter-768.webp" srcset="/images/tokyo/tokyo-market-counter-480.webp 480w, /images/tokyo/tokyo-market-counter-768.webp 768w" sizes="(max-width: 800px) 76vw, 270px" loading="lazy" fetchpriority="low" decoding="async" alt="Two guests stopping at a market counter"><span class="sample-route-duration">8 hours · 09:00–17:00</span><strong>Tsukiji, Asakusa &amp; Ginza</strong><span>Market, temple culture &amp; city life</span><span>About 3.1–4.3 miles (5–7 km)</span><span class="sample-route-action">See route &amp; budget →</span></a>
       </nav>
       <p class="sample-note">All times are Japan Standard Time (JST). These are alternative examples, not a fixed group route. Distances and local spending are planning estimates; your guide confirms a suitable plan for your date and hotel.</p>
+      <div class="duration-difference">
+        <h3>What do the extra two hours give you?</h3>
+        <p class="duration-label">Example for two adults · Guide fees only</p>
+        <p>For two adults, the total guide fee rises by US$150 from four to six hours and by US$100 from six to eight.</p>
+        <p>The six-hour example leaves time for a sit-down lunch. The eight-hour example connects three areas by subway, with time for breaks.</p>
+        <p>Both the six- and eight-hour examples include about <strong>3.1–4.3 miles (5–7 km)</strong> of sightseeing on foot. This estimate excludes walking from your hotel and inside stations.</p>
+        <p>Meals, fares and admission tickets cost extra.</p>
+        <p class="duration-links">
+          <a href="#group-prices">See prices for your group</a>
+          <a href="#booking">Check availability</a>
+        </p>
+      </div>
     </section>
 
     <section class="sample-route" id="sample-itinerary-4h" aria-labelledby="sample-itinerary-4h-title">
@@ -1876,6 +1920,7 @@ body.menu-open .sticky-buy{display:none !important}
         <div>
           <h3>Children &amp; guest count</h3>
           <p>Unless specified otherwise, ages 0–1 are free and not counted; ages 6 and above count as adults. For ages 2–5, guest counting and any fee are decided case by case and disclosed for your agreement. Ages are measured on the tour date. <a class="text-link" href="/faq.html#faq-families-children">Child pricing and booking details</a>.</p>
+          <a class="text-link planning-link" href="/reviews.html#families">How families spent their day in Tokyo</a>
         </div>
         <div>
           <h3>Cancellations &amp; refunds</h3>
