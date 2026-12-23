@@ -56,3 +56,32 @@
 @media (max-width:480px) {
   .planning-guide .guide-action { width:100% }
 }
+
+/* Tour photographs sit beside the example they illustrate, or within the text on small screens. */
+.planning-guide .guide-moment figure { margin:16px auto 20px; max-width:560px }
+.planning-guide .guide-moment img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px }
+.planning-guide .moment-portrait img { aspect-ratio:1.18; object-position:50% 70% }
+.planning-guide .guide-moment p + h3 { padding-top:6px }
+.planning-guide .moment-street img { object-position:50% 82% }
+.planning-guide .guide-moment figcaption {
+  display:flex; align-items:center; gap:10px; margin-top:10px;
+  color:var(--text-soft); font-size:14px; line-height:1.45;
+}
+.planning-guide .guide-moment figcaption::before {
+  content:""; flex:none; width:24px; height:1px; background:#a22e58;
+}
+@media (min-width:800px) {
+  .planning-guide .guide-moment {
+    display:grid; grid-template-columns:40% minmax(0,1fr); grid-template-rows:1fr auto auto 1fr;
+    grid-template-areas:"photo ." "photo intro" "photo detail" "photo ."; column-gap:5%;
+    padding-block:38px;
+  }
+  .planning-guide .guide-moment-reverse {
+    grid-template-columns:minmax(0,1fr) 40%;
+    grid-template-areas:". photo" "intro photo" "detail photo" ". photo";
+  }
+  .planning-guide .guide-moment > div:first-child { grid-area:intro }
+  .planning-guide .guide-moment > div:last-child { grid-area:detail }
+  .planning-guide .guide-moment figure { grid-area:photo; align-self:center; margin:0 }
+  .planning-guide .moment-portrait img { aspect-ratio:1 }
+}
