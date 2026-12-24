@@ -1,4 +1,4 @@
-/* Keep the original Workspace PNG intact. Its artwork sits at x=29..302, y=23..105. */
+/* The tight WebP needs no cropping. Keep the artwork aligned with the previous logo. */
 #tst-header .nav {
   min-height: 64px;
   padding-block: 8px;
@@ -16,10 +16,11 @@
 }
 #tst-header .brand img {
   display: block;
-  width: 116%;
+  width: 99%;
   height: auto;
-  max-width: none;
-  margin: -8% 0 -8% -10%;
+  margin: 0 0 0 .3%;
+  position: relative;
+  top: -1px;
   flex: none;
 }
 #tst-header .brand:focus-visible,
@@ -29,6 +30,7 @@
   outline-offset: 3px;
 }
 @media (min-width: 900px) {
+  #tst-header .brand { min-height: 48px }
   #tst-header .nav > nav {
     margin-left: auto;
     gap: clamp(8px, 6vw - 46px, 26px);
@@ -74,11 +76,12 @@
     align-items: center;
   }
   #mobile-menu .side-menu-title img {
-    width: 156px;
-    max-width: none;
+    width: 98%;
     flex: none;
     height: auto;
-    margin-left: -13px;
+    margin-left: .6%;
+    position: relative;
+    top: -1px;
   }
   #mobile-menu .side-menu-close {
     display: grid;

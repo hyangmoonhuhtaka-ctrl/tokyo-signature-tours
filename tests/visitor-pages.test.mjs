@@ -7,12 +7,17 @@ const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root),'utf8');
 const pages = readdirSync(root).filter(name => name.endsWith('.html'));
 
-test('every template has the Workspace v6 logo and an accessible labelled menu', () => {
+test('every header and mobile menu uses the high-resolution logo and retains accessible labels', () => {
+  const webp = readFileSync(new URL('assets/tst-logo-red-2048.webp',root));
+  assert.equal(createHash('sha256').update(webp).digest('hex'),'e0b9df00c1d45fba5d42ef0b3bc064add91b524656ca0ca1083b23ae637913ca');
+  const logo = '<img src="/assets/tst-logo-red-2048.webp" width="2048" height="614" alt="Tokyo Signature Tours">';
+  // Keep the original PNG available at its existing LocalBusiness.logo URL.
   const png = readFileSync(new URL('assets/tst-workspace-v6.png',root));
   assert.equal(createHash('sha256').update(png).digest('hex'),'c3ddafd6c10eb4dd4e333ba28714cb8e2127cade63d06c03eef751882b06fdf0');
   for(const path of pages){
     const page=read(path);
-    assert.match(page, /class="brand"[^>]*><img src="\/assets\/tst-workspace-v6.png"[^>]+alt="Tokyo Signature Tours">/,path);
+    assert.equal(page.match(/class="brand"[^>]*>(<img [^>]*>)/)?.[1],logo,path);
+    assert.ok(page.includes('<div class="side-menu-title">'+logo+'</div>'),path);
     assert.match(page, /<button class="menu-toggle"[^>]+aria-controls="mobile-menu"[^>]+aria-expanded="false"[^>]*>.*<\/svg>Menu<\/button>/,path);
     assert.equal((page.match(/id="mobile-menu"/g)||[]).length,1,path);
     assert.equal((page.match(/>About Us<\/a>/g)||[]).length,3,path);
