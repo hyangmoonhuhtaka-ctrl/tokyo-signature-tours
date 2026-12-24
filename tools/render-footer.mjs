@@ -10,7 +10,7 @@ const business = {
   name: 'Tokyo Signature Tours', phone: '+81-90-8435-0822', email: 'info@tokyosignaturetours.com',
   instagram: 'https://www.instagram.com/tokyosignaturetours/',
   facebook: 'https://www.facebook.com/profile.php?id=61580978236755',
-  tripadvisor: 'https://www.tripadvisor.ca/Attraction_Review-g1066854-d34862508-Reviews-Tokyo_Signature_Tours-Shinagawa_Tokyo_Tokyo_Prefecture_Kanto.html',
+  tripadvisor: 'https://www.tripadvisor.com/Attraction_Review-g1066854-d34862508-Reviews-Tokyo_Signature_Tours-Shinagawa_Tokyo_Tokyo_Prefecture_Kanto.html',
   getYourGuide: 'https://www.getyourguide.com/-s699859',
   viatorTour: 'https://www.viator.com/tours/Tokyo/Private-Tokyo-Tour-with-a-Handpicked-Guide-and-Custom-Itinerary/d334-5720888P1',
   maps: SOURCE_URL.replaceAll('&','&amp;')
