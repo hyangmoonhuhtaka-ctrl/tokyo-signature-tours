@@ -47,9 +47,11 @@ const stories = first.match(/<article class="story" [^>]*>[\s\S]*?<\/article>/g)
 if (!legacy) {
   const intro = first.match(/<section class="first reviews-intro"[\s\S]*?<\/section>/)?.[0] || '';
   check(count(first, /<h1\b/g) === 1 && intro.includes('id="section-1-title"') &&
-    intro.includes('class="reviews-cover"') && intro.includes('href="#guest-stories"') &&
-    intro.includes('href="#guest-story-title"') && first.includes('id="guest-story-title"') &&
-    nav.includes('href="#guest-stories"'), 'Review cover, guest stories, all styles and journal links');
+    intro.includes('class="reviews-cover"') && intro.includes('href="/tours.html#group-prices">See Tour Prices') &&
+    intro.includes('href="/contact.html">Check Availability') &&
+    !intro.includes('href="#guest-stories"') && !intro.includes('href="#guest-story-title"') &&
+    first.includes('id="guest-stories"') && first.includes('id="guest-story-title"') &&
+    nav.includes('href="#guest-stories"'), 'Review cover, pricing, availability, guest stories and journal');
 }
 let rendered = 0, photos = 0, controls = 0, complete = 0;
 const expected = topics.length * slotsPerTopic;

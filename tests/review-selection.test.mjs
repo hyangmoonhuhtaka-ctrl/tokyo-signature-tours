@@ -37,8 +37,14 @@ test('Review header, travel style navigation and independent journal remain reac
   assert.equal(html.match(/<h1\b/g)?.length,1);
   assert.match(intro,/<h1 id="section-1-title">[^<]+/);
   assert.match(intro,/<figure[^>]*class="reviews-cover"[^>]*>\s*<img [^>]*alt="[^"]+"/);
+  const actions = intro.match(/<div class="review-jumps" data-review-overview-only>([\s\S]*?)<\/div>/)?.[1] || '';
+  assert.deepEqual([...actions.matchAll(/<a href="([^"]+)">([^<]+)/g)].map(m => [m[1],m[2].trim()]), [
+    ['/tours.html#group-prices','See Tour Prices'],
+    ['/contact.html','Check Availability']
+  ]);
+  assert.ok(intro.includes('class="tst-review-sources"') && intro.indexOf(actions) > intro.indexOf('class="tst-review-sources"'));
   for (const id of ['guest-stories','guest-story-title']) {
-    assert.ok(intro.includes('href="#' + id + '"'), id);
+    assert.ok(!intro.includes('href="#' + id + '"'), id);
     assert.equal(html.split(' id="' + id + '"').length,2,id);
   }
   const nav = html.match(/<nav\b[^>]*class="story-topics"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';

@@ -45,3 +45,15 @@ for (const [file, review, guide, ...examples] of articles) {
     assert.doesNotMatch(JSON.stringify(nodes), /aggregateRating|reviewCount|ratingValue|Offer|TouristTrip|LocalBusiness/);
   });
 }
+
+test('First-day estimates match the two-guest rates and explain extra costs', () => {
+  const options = read('first-day-in-tokyo-private-tour.html').match(/<section id="options">([\s\S]*?)<\/section>/)[1];
+  const rates = read('tours.html');
+  for (const hours of [4,6]) {
+    const field = 'data-price-duration="' + hours + '" data-price-guests="2" data-price-total="';
+    const price = rates.split(field)[1].split('"')[0];
+    const choice = options.split('<h3>' + hours + ' hours</h3>')[1].split('</div>')[0];
+    assert.ok(choice.includes('US$' + price + ' total for two guests'));
+  }
+  assert.match(options,/Transportation, meals and admission tickets are extra/);
+});
