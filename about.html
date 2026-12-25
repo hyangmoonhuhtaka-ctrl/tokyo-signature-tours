@@ -585,6 +585,32 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
 .founder-story .source-note{margin:0 0 16px}
 @media (min-width:900px){.founder-profile{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:32px 44px}.founder-portrait{margin:0}.founder-story{grid-column:1/-1}}
 
+/* Japan Pro feature */
+#main .tst-journal{grid-column:1/-1;scroll-margin-top:100px;background:#fff;display:grid;grid-template-columns:minmax(0,30%) 1fr;gap:0;align-items:center;border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 0 0 1px #32111b12,0 5px 18px rgba(90,38,51,.035)}
+#main .journal-copy{padding:18px 30px;min-width:0}
+#main .journal-meta{display:flex;align-items:center;gap:12px;font:600 11px/1.55 var(--sans);letter-spacing:.123em;color:#903249;text-transform:uppercase}
+#main .journal-meta span{width:26px;height:1px;background:#b99377}
+body #main .journal-copy #journal-title{font-size:27px;line-height:1.18;letter-spacing:-.02em;margin:8px 0}
+body #main .journal-copy p{font:400 16px/1.65 var(--sans);color:#313945;margin:0 0 10px;max-width:66ch;text-wrap:pretty}
+#main .journal-copy a{font:620 15px/1.55 var(--sans);text-underline-offset:4px;text-decoration-thickness:1px;display:inline-block;padding:4px 0}
+#main .journal-copy a span{display:inline-block;margin-left:3px;font-weight:500;font-size:16px}
+#main .journal-copy a:focus-visible{outline:2px solid var(--accent-dark);outline-offset:4px}
+#main .journal-photo{padding:0;margin:0;display:flex;align-items:center}
+#main .journal-photo img{width:100%;height:auto;display:block;box-shadow:none;border-radius:0;}
+@media (min-width:701px) and (max-width:1020px){
+ #main .tst-journal{grid-template-columns:minmax(0,34%) 1fr}
+ #main .journal-copy{padding:18px 22px}
+ #main .journal-photo{margin-left:18px;border-radius:9px;overflow:hidden}
+}
+@media (max-width:700px){
+ #main .tst-journal{grid-template-columns:1fr}
+ #main .journal-copy{padding:19px 21px 16px}
+ #main .journal-meta{font-size:10px;gap:10px}
+ body #main .journal-copy #journal-title{font-size:25px;margin:8px 0}
+ body #main .journal-copy p{font-size:15px;line-height:1.62;margin-bottom:5px}
+ #main .journal-copy a{padding-block:10px;min-height:44px;font-size:14px}
+}
+
 
 @media (max-width:600px) {
   header.site .nav { padding:12px 16px; gap:10px; }
@@ -848,6 +874,21 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
         <p>In <cite>Have Time Will Travel</cite>, Don and Linda recall cooking dinner at Taka’s family restaurant after their tour. It was an optional evening outside their itinerary. They say they paid the full tour price and received no sponsorship.</p>
         <p class="source-note">Their route was planned for their group. Your guide will plan yours around your interests and pace.</p>
         <a class="text-link" href="https://havetimewilltravel.com/private-tokyo-tour-with-taka/" target="_blank" rel="noopener" data-guest-story-link="external_story" aria-label="Read Don and Linda’s account of touring with Taka (opens in a new tab)">Read Don and Linda’s account of touring with Taka <span aria-hidden="true">↗</span></a>
+      </aside>
+      <aside class="tst-journal" id="japan-pro" aria-labelledby="journal-title">
+        <div class="journal-photo">
+          <img src="/assets/taka-japan-pro-1080.webp"
+               srcset="/assets/taka-japan-pro-480.webp 480w, /assets/taka-japan-pro-1080.webp 1080w"
+               sizes="auto, (max-width: 700px) calc(100vw - 32px), (max-width: 1020px) calc(34vw - 30px), (max-width: 1080px) calc(30vw - 12px), 312px"
+               alt="Taka, founder of Tokyo Signature Tours, with Tokyo Tower behind him"
+               width="1080" height="721" loading="lazy" decoding="async" />
+        </div>
+        <div class="journal-copy">
+          <div class="journal-meta"><time datetime="2026-12-25">December 2026</time><span aria-hidden="true"></span>8 languages</div>
+          <h3 id="journal-title">Featured in Japan Pro</h3>
+          <p>Japan Pro introduces Taka and our local guides through three sample itineraries. See how we tailor 4, 6 or 8 hours in Tokyo to your interests and pace.</p>
+          <a class="text-link" href="https://www.thejapanpro.com/blog/private-tokyo-tour-local-guide-tokyo-signature-tours/" target="_blank" rel="noopener noreferrer" aria-label="Read the feature on Japan Pro (opens in a new tab)">Read the feature on Japan Pro <span aria-hidden="true">↗</span></a>
+        </div>
       </aside>
     </div>
   </div>
