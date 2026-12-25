@@ -585,6 +585,15 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
 .founder-story .source-note{margin:0 0 16px}
 @media (min-width:900px){.founder-profile{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:32px 44px}.founder-portrait{margin:0}.founder-story{grid-column:1/-1}}
 
+@media (max-width: 899px), (pointer: coarse) and (max-height: 500px) and (orientation: landscape){
+  /* The inquiry bar stylesheet already reserves headroom for section links. */
+  #taka{scroll-margin-top:0}
+  .founder-portrait{max-width:clamp(180px,calc((100svh - 292px - env(safe-area-inset-bottom,0px)) * 8 / 9),360px)}
+}
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+  .founder-portrait{max-width:clamp(180px,calc((100svh - 194px) * 8 / 9),360px)}
+}
+
 /* Japan Pro feature */
 #main .tst-journal{grid-column:1/-1;scroll-margin-top:100px;background:#fff;display:grid;grid-template-columns:minmax(0,30%) 1fr;gap:0;align-items:center;border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 0 0 1px #32111b12,0 5px 18px rgba(90,38,51,.035)}
 #main .journal-copy{padding:18px 30px;min-width:0}
@@ -863,6 +872,11 @@ body #main .journal-copy p{font:400 16px/1.65 var(--sans);color:#313945;margin:0
       <figure class="founder-portrait">
         <a href="/assets/taka-founder-4128.webp" target="_blank" rel="noopener" aria-label="View Taka's full-size portrait (opens in a new tab)">
           <picture>
+            <source media="(max-width: 899px), (pointer: coarse) and (max-height: 500px) and (orientation: landscape)" type="image/webp"
+                    srcset="/assets/taka-founder-4128-mobile-360.webp 360w, /assets/taka-founder-4128-mobile-720.webp 720w, /assets/taka-founder-4128-mobile-1080.webp 1080w"
+                    sizes="(max-width: 391px) calc(100vw - 32px), 360px" width="1080" height="1215" />
+            <source media="(max-width: 899px), (pointer: coarse) and (max-height: 500px) and (orientation: landscape)" type="image/jpeg"
+                    srcset="/assets/taka-founder-4128-portrait-share.jpg" width="1200" height="1350" />
             <source type="image/webp" srcset="/assets/taka-founder-4128-360.webp 360w, /assets/taka-founder-4128-720.webp 720w, /assets/taka-founder-4128.webp 1366w" sizes="(max-width: 391px) calc(100vw - 32px), 360px" />
             <img src="/assets/taka-founder-4128.jpg" alt="Taka, founder and local guide at Tokyo Signature Tours" width="720" height="1079" loading="lazy" decoding="async" />
           </picture>
