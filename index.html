@@ -289,7 +289,7 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
       "mainEntity": {
         "@id": "https://tokyosignaturetours.com/#private-tokyo-tour-service"
       },
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-27",
       "hasPart": {
         "@id": "https://tokyosignaturetours.com/#faq"
       },
@@ -1592,26 +1592,6 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
     .icon-btn:hover{background:#fff}
     .icon{width:18px;height:18px;fill:currentColor}
 
-    #instagram{padding-top:30px;padding-bottom:24px}
-    .instagram-card{
-      border:1px solid var(--line);
-      border-radius:18px;
-      background:rgba(255,255,255,.92);
-      box-shadow:0 10px 24px rgba(0,0,0,.05);
-      padding:16px 14px 18px;
-      max-width:560px;
-      margin:0 auto;
-    }
-    .instagram-header{
-      display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;
-    }
-    .instagram-header h3{margin:0;font-size:18px}
-    .instagram-header a{
-      display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent);
-    }
-    .instagram-header svg{width:16px;height:16px;fill:currentColor}
-    .instagram-intro{font-size:13px;color:var(--muted);margin-bottom:10px}
-    .instagram-embed{border-radius:14px;overflow:hidden;position:relative}
 
 
     @media (min-width:900px){
@@ -1919,8 +1899,6 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
 <script src="/assets/google-reviews.js?v=compact-20261223b" defer></script>
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
-<link rel="stylesheet" href="/assets/instagram.css?v=20261207auto" />
-<script defer src="/assets/instagram.js?v=20261207auto"></script>
 <link rel="stylesheet" href="/assets/tour-inquiry.css?v=20261222d" />
 <script src="/assets/tour-inquiry.js?v=20261222e" defer></script>
 <link rel="stylesheet" href="/assets/tour-photos.css?v=20261222d" />
@@ -1958,8 +1936,8 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
   #details .features-list { margin: 0 0 19px; padding-top: 7px; font-size: 16px; color: #38404d }
   #details .features-list li { padding-left: 23px; margin: 0 0 9px }
   #details .features-list .excluded::before { color: #8c3251 }
-  #details .cost-note { padding: 16px 2px 19px; margin: 0; font-size: 15px; line-height: 1.55; color: #4b5260 }
-  #details .cost-note strong { font-weight: 650; color: #252c39 }
+
+
   @media(max-width: 359px) {
     #details summary h2 { font-size: 18px }
   }
@@ -2089,6 +2067,25 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
 </style>
 <script defer src="/assets/tripadvisor-score.js?v=20261223-auto1"></script>
 <script defer src="/assets/review-meters.js?v=20261223-rows"></script>
+<style>
+#about .founder-links { display:flex; flex-wrap:wrap; column-gap:24px; margin-top:8px }
+#about .founder-links a { text-decoration:underline; text-underline-offset:3px; color:#822444; font-weight:600 }
+#about .founder-links a,#gallery .tst-photos-footer a { display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box; font-size:15px; line-height:1.45 }
+#about .founder-links a {font-size:14px; padding:6px 0}
+#about .founder-links a:focus-visible { outline:3px solid #913154; outline-offset:3px }
+#gallery .tst-photos-footer { column-gap:20px; row-gap:0 }
+#gallery .tst-photos-footer a {font-size:14px;gap:5px}
+#gallery .tst-photos-footer [data-position] {order:3; margin-left:auto}
+#gallery #instagram { color:#87284b; font-weight:500 }
+@media(max-width:800px){
+  #gallery .tst-photos-footer [data-position]{order:1}
+  #gallery #instagram{order:2;flex-basis:100%;margin:0}
+}
+
+#main #why-choose-us{scroll-margin-top:90px} #main #about,#main #details,#main #guest-story, #main #faq, #main #gallery{scroll-margin-top:90px}
+
+#instagram{scroll-margin-top:104px}
+</style>
 </head>
 
 <body id="tst-page-top" tabindex="-1">
@@ -2120,7 +2117,6 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
       <a href="#details">Highlights &amp; Inclusions</a>
       <a href="#gallery">Photo Gallery</a>
       <a href="#faq">Common Questions</a>
-      <a href="#instagram">Instagram Overview</a>
       <a href="#contact">How to Inquire</a>
     </nav>
 
@@ -2153,7 +2149,7 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
         <div class="hero-copy">
           <h1 id="top-title">Private Tokyo Tours</h1>
           <p class="lead">
-            Discover Tokyo’s iconic landmarks and hidden neighborhoods with a private English-speaking local guide. Every tour is tailored to your interests and pace, with walking, public transit, or taxis as needed.
+            Explore Tokyo’s landmarks and quieter neighborhoods with a private English-speaking guide. Travel at your pace on foot, by train or by taxi.
           </p>
           <div class="tst-review-sources" role="group" aria-label="Google and Tripadvisor guest reviews">
             <div class="source-pair">
@@ -2180,7 +2176,7 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
           </div>
           <ul class="hero-points">
             <li><strong>100% private</strong> — just your group and your guide</li>
-            <li>A carefully matched <strong>English-speaking local guide</strong> and a route planned before you arrive</li>
+            <li>A route planned with your <strong>local guide</strong> before you arrive</li>
             <li>We can usually meet you at <strong>your hotel in central Tokyo</strong></li>
           </ul>
         </div>
@@ -2192,8 +2188,8 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
         <div class="tour-intro-price">
           <a href="/tours.html" class="cta">See Tour Prices &amp; Check Availability</a>
           <p class="hero-booking-flow">
-            <span><strong>US$349 total for two guests on a 4-hour Tokyo tour.</strong></span>
-            <span>Choose 4, 6 or 8 hours. Send your date and group size by WhatsApp or email. We’ll confirm availability and price before payment.</span>
+            <span><strong>Estimated guide fee including tax</strong> · US$349 total for two guests on a 4-hour Tokyo tour.</span>
+            <span>Choose 4, 6 or 8 hours. We confirm availability and price before payment.</span>
           </p>
         </div>
       </div>
@@ -2202,13 +2198,11 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
     <section id="about" aria-labelledby="about-title">
       <div class="container">
         <h2 id="about-title">Private Tours in Tokyo, Designed Around Your Trip</h2>
-        <p>
-          Tokyo Signature Tours offers customized private tours led by carefully selected English-speaking bilingual local guides. Explore landmarks, neighborhoods, food and culture at your pace, with a route planned around your hotel and travel style. First-time visitors also get help with local customs and navigation for the rest of their stay.
-        </p>
-        <p style="font-size:14px;color:var(--muted);margin-top:8px;">
-          Founded in Tokyo by Taka, Tokyo Signature Tours makes each day feel personal and easy, like being hosted by a trusted local.
-        </p>
-        <p style="font-size:15px;margin-top:16px;"><a href="/about.html#taka" style="text-decoration:underline;text-underline-offset:3px;">Meet Taka, our founder and private guide</a> · <a href="/private-tokyo-tour-guide.html#guide-matching" style="text-decoration:underline;text-underline-offset:3px;">How we match you with a private guide in Tokyo</a></p>
+        <p>Founded by Taka, Tokyo Signature Tours pairs you with an English-speaking local guide for a custom private tour of Tokyo. If it’s your first visit, your guide can show you how to change trains, order a meal and follow local customs.</p>
+        <div class="founder-links">
+          <a href="/about.html#taka">Meet Taka, our founder and private guide</a>
+          <a href="/private-tokyo-tour-guide.html#guide-matching">How we match you with a private guide in Tokyo</a>
+        </div>
       </div>
     </section>
 
@@ -2218,15 +2212,15 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
         <div>
           <div class="reason">
             <h3>A guide chosen especially for you</h3>
-            <p>We take the time to understand what draws you to Tokyo and how you love to travel. When selecting your private guide, we give as much thought to personality as we do to local expertise. After all, who you explore Tokyo with is just as important as what you discover.</p>
+            <p>We choose your guide with your interests and travel style in mind, giving as much thought to personality as to local expertise.</p>
           </div>
           <div class="reason">
             <h3>Your guide plans the day with you</h3>
-            <p>Once you’ve booked, you’ll work directly with your guide to shape your day in Tokyo. Whether you’d love to spend an entire morning exploring one neighborhood or linger over a leisurely lunch, your guide will thoughtfully plan the details around you.</p>
+            <p>Once you’ve booked, you’ll plan directly with your guide, whether you’d love to explore one neighborhood all morning or linger over lunch.</p>
           </div>
           <div class="reason">
             <h3>The Tokyo you’ll remember</h3>
-            <p>Your private guide knows Tokyo intimately and takes the time to get to know you. Something you mention in passing can inspire a detour that becomes the highlight of your trip. That personal attention is our signature.</p>
+            <p>Your guide takes the time to get to know you. Something you mention in passing can inspire a detour that becomes the highlight of your trip. That personal attention is our signature.</p>
           </div>
         </div>
       </div>
@@ -2403,9 +2397,8 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
 
         <aside class="sample-teaser" aria-labelledby="sample-teaser-title">
           <div>
-            <p class="sample-eyebrow">Picture your day</p>
-            <h3 id="sample-teaser-title">Picture your Tokyo day: 4, 6 or 8 hours</h3>
-            <p>Asakusa and the Skytree area in 4 hours; Harajuku to Shibuya in 6; or Tsukiji, Asakusa and Ginza in 8. Compare timed routes, walking distances in miles and kilometers, and budgets for two, with hotel meeting and breaks included in the tour time.</p>
+            <h3 id="sample-teaser-title">Tokyo in 4, 6 or 8 hours</h3>
+            <p>Explore Asakusa and the Skytree area in 4 hours, Harajuku to Shibuya in 6, or Tsukiji, Asakusa and Ginza in 8. Compare walking distances and budgets for two. Meeting time and breaks count toward your tour.</p>
           </div>
           <a class="sample-button" href="/tours.html#sample-itineraries">Compare routes &amp; budgets</a>
         </aside>
@@ -2525,7 +2518,6 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
               <li class="excluded">Gratuities (optional, always appreciated but never expected)</li>
             </ul>
           </details>
-          <p class="cost-note"><strong>Additional costs</strong> include transportation, meals, drinks and admission tickets. Tips are optional.</p>
         </div>
       </div>
     </section>
@@ -2552,7 +2544,7 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
         <li><img width="768" height="1024" src="/images/tokyo/tokyo-market-counter-768.webp" srcset="/images/tokyo/tokyo-market-counter-480.webp 480w, /images/tokyo/tokyo-market-counter-768.webp 768w" sizes="(max-width: 599px) 82vw, (max-width: 859px) 47vw, (max-width: 1099px) 31vw, 340px" loading="lazy" fetchpriority="low" decoding="async" alt="Two guests stopping at a market counter"></li>
         <li><img width="768" height="1024" src="/images/tokyo/skytree-from-below-768.webp" srcset="/images/tokyo/skytree-from-below-480.webp 480w, /images/tokyo/skytree-from-below-768.webp 768w" sizes="(max-width: 599px) 82vw, (max-width: 859px) 47vw, (max-width: 1099px) 31vw, 340px" loading="lazy" fetchpriority="low" decoding="async" alt="Three visitors looking up at Tokyo Skytree from its base"></li>
     </ul>
-    <div class="tst-photos-footer"><a href="#booking">See prices for your group <span aria-hidden="true">→</span></a><span data-position></span></div>
+    <div class="tst-photos-footer"><a href="#booking">See prices for your group <span aria-hidden="true">→</span></a><span data-position></span><a id="instagram" href="https://www.instagram.com/tokyosignaturetours/" target="_blank" rel="noopener noreferrer" aria-label="View more on Instagram (opens in a new tab)">View more on Instagram <span aria-hidden="true"><svg width="14" height="14" style="display:inline-block;vertical-align:middle;margin-left:3px" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"></path></svg></span></a></div>
   </div>
 </section>
 
@@ -2705,34 +2697,7 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
 </div>
 </section>
 
-    <section id="instagram" aria-labelledby="instagram-title">
-      <div class="container">
-        <h2 id="instagram-title">Instagram Overview</h2>
-
-        <div class="instagram-card">
-          <div class="instagram-header">
-            <h3>@tokyosignaturetours</h3>
-            <a href="https://www.instagram.com/tokyosignaturetours/" target="_blank" rel="noopener">
-              View on Instagram
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.5-.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>
-              </svg>
-            </a>
-          </div>
-
-          <p class="instagram-intro">
-            See recent tour photos and behind-the-scenes stories on Instagram.
-          </p>
-          <div class="instagram-embed">
-            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DR5uvPaE1JJ/" data-instgrm-version="14">
-              <a href="https://www.instagram.com/p/DR5uvPaE1JJ/" target="_blank" rel="noopener">View this post on Instagram</a>
-            </blockquote>
-          </div>
-        </div>
-      </div>
-    </section>
-
-<!-- shared:plan -->
+    <!-- shared:plan -->
 <section class="tst-plan" id="contact" aria-labelledby="contact-title" data-cta-location="contact">
   <div class="tst-plan-inner">
     <h2 id="contact-title">Plan Your Private Tour</h2>
