@@ -59,7 +59,14 @@
 }
 #choose-duration .plan-rate a { text-decoration-color:#bda7b0 }
 #choose-duration .plan-option a:hover { color:#8e2148; text-decoration-color:currentColor }
-#choose-duration .plan-route { display:block; line-height:1.45 }
+#choose-duration .plan-route {
+  display:block;
+  font:400 19px/1.32 "STIX Two Text", Georgia, "Times New Roman", serif;
+  color:#211e28; letter-spacing:0; text-wrap:balance;
+}
+@media (max-width:760px) {
+  #choose-duration .plan-route { font-size:18px }
+}
 #choose-duration .plan-distance, #choose-duration .plan-stops {
   display:block; font-size:15px; line-height:1.48; color:#505967; margin:5px 0 0;
 }

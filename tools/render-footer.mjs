@@ -148,7 +148,7 @@ function plan(page, { whatsapp, email }) {
       ${whatsappLink(whatsapp, icon('whatsapp') + 'Contact Us on WhatsApp', ' class="tst-message"')}
       ${emailLink(email, icon('email') + 'Email Us', ' class="tst-email"')}
     </div>${home ? '' : `
-    <a class="tst-steps-link" href="/#contact">How booking works <span aria-hidden="true">→</span></a>`}${resources.length ? `
+    <a class="tst-steps-link" href="/#contact">How Booking Works <span aria-hidden="true">→</span></a>`}${resources.length ? `
     <div class="tst-plan-related">${resources.join(' ')}</div>` : ''}
   </div>
 </section>`;
