@@ -1016,51 +1016,72 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
 .tour-details > summary::-webkit-details-marker{display:none}
 .toggle:hover{background:var(--accent);color:#fff}
 
-    .faq-list{
-      display:grid;
-      gap:10px;
-    }
-    .faq-item{
-      border:1px solid var(--line);
-      border-radius:16px;
+    #faq-title{margin-bottom:18px;text-wrap:balance}
+    #faq .faq-list{
       background:rgba(255,255,255,.94);
-      box-shadow:0 6px 18px rgba(0,0,0,.04);
+      border:1px solid #eadde2;
+      border-radius:16px;
       overflow:hidden;
+      padding-inline:24px;
     }
-    .faq-item summary{
+    #faq .faq-item + .faq-item{border-top:1px solid #e9dfe2}
+    #faq .faq-item summary{
       list-style:none;
       cursor:pointer;
-      padding:16px 44px 16px 16px;
       position:relative;
-      font-size:17px;
-      font-weight:650;
-      line-height:1.5;
-      color:var(--ink);
+      margin-inline:-8px;
+      min-height:52px;
+      padding:16px 48px 16px 8px;
+      font:400 21px/1.35 "STIX Two Text",Georgia,"Times New Roman",serif;
+      color:#211e28;
+      text-wrap:pretty;
+      transition:color .17s ease;
     }
-    .faq-item summary::-webkit-details-marker{display:none}
-    .faq-item summary::after{
-      content:"+";
+    #faq .faq-item summary::-webkit-details-marker{display:none}
+    #faq .faq-item summary::after{
+      content:"";
+      display:block;
       position:absolute;
-      right:16px;
+      right:11px;
       top:50%;
       transform:translateY(-50%);
-      width:24px;
-      height:24px;
-      border-radius:50%;
-      display:grid;
-      place-items:center;
-      background:rgba(232,91,140,.10);
-      color:var(--accent);
-      font-weight:850;
-      line-height:1;
+      width:16px;
+      height:16px;
+      background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,
+                 linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;
+      color:#862444;
+      pointer-events:none;
     }
-    .faq-item[open] summary::after{content:"-"}
-    .faq-item p{
+    #faq .faq-item[open] summary::after{background-size:100% 1.5px,0 0}
+    #faq .faq-item[open] summary{color:#802444}
+    #faq .faq-item p{
+      max-width:82ch;
       margin:0;
-      padding:0 16px 16px;
-      color:var(--muted);
-      font-size:15px;
-      line-height:1.75;
+      padding:0 0 20px;
+      line-height:1.65;
+      font-size:16px;
+      color:#434451;
+      text-wrap:pretty;
+    }
+    #faq .faq-item p a{display:inline-block;max-width:100%}
+    #faq .faq-item summary:focus-visible{outline:3px solid #913154;outline-offset:-4px;border-radius:4px}
+    #faq .faq-item:focus-within{position:relative;z-index:1}
+    @media(hover:hover){
+      #faq .faq-item summary:hover{color:#862444}
+    }
+    @media(max-width:759px){
+      #faq-title{margin-bottom:14px}
+      #faq .faq-list{padding-inline:16px;border-radius:14px}
+      #faq .faq-item summary{font-size:18px;line-height:1.36;padding:14px 37px 14px 8px;text-wrap:balance}
+      #faq .faq-item summary::after{width:14px;height:14px;right:9px}
+      #faq .faq-item p{font-size:15px;padding-bottom:16px}
+    }
+    @media(forced-colors:active){
+      #faq .faq-item summary::after{content:"+";background:none;line-height:1;display:grid;place-content:center}
+      #faq .faq-item[open] summary::after{content:"−"}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #faq .faq-item summary{transition:none}
     }
 
     /* ==========================================================
@@ -2003,11 +2024,8 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
 #gallery .tst-photos-footer a {font-size:14px;gap:5px}
 #gallery .tst-photos-footer [data-position] {order:3; margin-left:auto}
 #gallery #instagram { color:#87284b; font-weight:500 }
-#faq .faq-item summary:focus-visible{outline:3px solid #913154;outline-offset:-4px;border-radius:14px}
-#faq .faq-item summary::after{color:#862444}
 #faq .faq-item,#instagram,#home-faq-5,.old-link,#home-faq-15 {scroll-margin-block:104px 130px}
 #faq .old-link {position:absolute;top:0;left:0;pointer-events:none}
-#faq .faq-item summary {min-height:44px;box-sizing:border-box}
 #faq .source-note {margin:8px 0 0}
 @media(max-width:800px){
   #gallery .tst-photos-footer [data-position]{order:1}
@@ -2128,7 +2146,7 @@ body:is(.subpage,.legal-page,:has(:where(#top-title))) :is(h1,h2,h3,h4,h5,h6):no
     <section id="about" aria-labelledby="about-title">
       <div class="container">
         <h2 id="about-title">Private Tours in Tokyo, Designed Around Your Trip</h2>
-        <p>Founded by Taka, Tokyo Signature Tours pairs you with an English-speaking local guide for a custom private tour of Tokyo. If it’s your first visit, your guide can show you how to change trains, order a meal and follow local customs.</p>
+        <p>Tokyo Signature Tours is a Tokyo-based private tour company offering personalized experiences with carefully selected English-speaking local guides. We combine local expertise, authentic cultural experiences and thoughtful hospitality to create a day tailored to your interests and pace.</p>
         <div class="founder-links">
           <a href="/about.html#taka">Meet Taka, our founder and private guide</a>
           <a href="/private-tokyo-tour-guide.html#guide-matching">How we match you with a private guide in Tokyo</a>
