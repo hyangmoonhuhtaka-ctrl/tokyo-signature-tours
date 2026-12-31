@@ -192,10 +192,12 @@
       total_price_usd: undefined,
       price_per_person_usd: undefined
     };
-    const detail = document.getElementById('tour-preferences')?.dataset;
+    // A separate advisor inquiry does not describe the guest form's current selection.
+    const fixedInquiry = link.dataset.fixedInquiry !== undefined;
+    const detail = fixedInquiry ? null : document.getElementById('tour-preferences')?.dataset;
     payload.inquiry_type = ['tokyo','day_trip','group','multi_day'].includes(detail?.inquiryType) ? detail.inquiryType : undefined;
     payload.inquiry_details = ['date_and_party','date_only','party_only','none'].includes(detail?.inquiryDetails) ? detail.inquiryDetails : undefined;
-    const style = document.getElementById('review-trip-style')?.value;
+    const style = fixedInquiry ? null : document.getElementById('review-trip-style')?.value;
     payload.travel_style = styles.includes(style) ? style : undefined;
     if (payload.travel_style) trackReview('contact_click',style,method);
     var selection = ['group','day_trip'].includes(payload.inquiry_type) ? null : selectionFor(link, location);

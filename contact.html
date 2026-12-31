@@ -464,6 +464,9 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
   margin:0 0 8px;font-weight:700;
 }
 .notice-box p{margin:0;font-size:16px;line-height:1.75;color:var(--text)}
+@media (max-width:480px) {
+  #travel-advisors-title{letter-spacing:.08em}
+}
 
 /* ============== ICON BUTTONS ============== */
 .icon-btn{
@@ -541,8 +544,8 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
   header.site .menu-toggle { flex:0 0 44px; margin-left:0; }
 }
 
-/* Leave the quote instructions visible below the sticky header on arrival. */
-#group-quotes, #booking-steps{scroll-margin-top:100px}
+/* Keep linked sections visible below the sticky header on arrival. */
+#group-quotes, #booking-steps, #travel-advisors{scroll-margin-top:100px}
 #booking-steps .grid .card > .tag {
   border:0; border-radius:0; padding:0; background:transparent;
   font:600 14px/1.4 var(--sans,system-ui); color:#8b2748; letter-spacing:.07em;
@@ -638,7 +641,7 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
       "mainEntity": {
         "@id": "https://tokyosignaturetours.com/#organization"
       },
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-31",
       "breadcrumb": {
         "@id": "https://tokyosignaturetours.com/contact.html#breadcrumb"
       },
@@ -662,7 +665,7 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
 
 <link rel="stylesheet" href="/assets/subpages.css" />
 <noscript><style>.menu-toggle,.sticky-buy{display:none!important}</style></noscript>
-<script src="/assets/contact-tracking.js?v=20261223-plan" defer></script>
+<script src="/assets/contact-tracking.js?v=20261231-advisors" defer></script>
 <link rel="stylesheet" href="/assets/google-reviews.css?v=20261011-mobile" />
 <script src="/assets/google-reviews.js?v=compact-20261223b" defer></script>
 <link rel="stylesheet" href="/assets/responsive.css?v=20261119-accessibility" />
@@ -670,7 +673,7 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
 <link rel="stylesheet" href="/assets/home-style.css?v=20261222b" />
 <link rel="stylesheet" href="/assets/tour-inquiry.css?v=20261222d" />
 <link rel="stylesheet" href="/assets/review-trip.css?v=20261207premium" />
-<script src="/assets/tour-inquiry.js?v=20261222e" defer></script>
+<script src="/assets/tour-inquiry.js?v=20261231-advisors" defer></script>
 <link rel="stylesheet" href="/assets/tour-photos.css?v=20261222d" />
 <link rel="stylesheet" href="/assets/back-to-top.css">
 <script defer src="/assets/back-to-top.js"></script>
@@ -896,6 +899,12 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
     <div class="notice-box" style="margin-top:32px;" role="region" aria-label="When to book">
       <h2>When to Book</h2>
       <p>Booking 2–4 weeks ahead is recommended, especially during cherry blossom season, autumn and holidays. For questions about transport, meeting points or cancellations, visit our <a class="text-link" href="/faq.html">private Tokyo tour FAQ</a>.</p>
+    </div>
+
+    <div class="notice-box" id="travel-advisors" style="margin-top:32px;" role="region" aria-labelledby="travel-advisors-title">
+      <h2 id="travel-advisors-title">Travel Advisors &amp; Hotel Concierges</h2>
+      <p>We’d be happy to share a one-page overview of our private Tokyo tours. For availability and a quote, please send your guests’ preferred date, group size and hotel area.</p>
+      <p style="margin-top:12px;"><!--email_off--><a class="text-link" data-fixed-inquiry href="mailto:info@tokyosignaturetours.com?subject=Travel%20Advisor%20%2F%20Hotel%20Concierge%20Inquiry"><strong>Email our Tokyo team <span aria-hidden="true">→</span></strong></a><!--/email_off--></p>
     </div>
 
   </div>

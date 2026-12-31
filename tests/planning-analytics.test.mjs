@@ -12,7 +12,7 @@ const scripts = ['analytics', 'contact-tracking'].map(name =>
   readFileSync(new URL('../assets/' + name + '.js', import.meta.url), 'utf8'));
 
 // Exercise both capture listeners on the same click. No network or tag loader.
-function visit(path, { navigator = {}, consent, referrer = '' } = {}) {
+function visit(path, { navigator = {}, consent, referrer = '', elements = {} } = {}) {
   const location = new URL(path, origin);
   const window = { location, dataLayer: [] };
   const tags = [], clicks = [];
@@ -30,7 +30,7 @@ function visit(path, { navigator = {}, consent, referrer = '' } = {}) {
   }
   const document = {
     referrer, createElement: () => ({}), head: { appendChild: tag => tags.push(tag) },
-    getElementById: () => null,
+    getElementById: id => elements[id] ?? null,
     addEventListener(type, handler) { if (type === 'click') clicks.push(handler); }
   };
   const context = { window, document, navigator, location, Element: Link, URL, URLSearchParams,
@@ -67,6 +67,24 @@ test('planning links in either direction and plain booking links only count as s
       checkSiteClick(click('/tours.html#group-prices'), id, 'price');
     }
   }
+});
+
+test('advisor email is independent of the guest quote and review selection', () => {
+  const { click } = visit('/contact.html', { elements: {
+    'tour-preferences': { dataset: { inquiryType: 'day_trip', inquiryDetails: 'date_and_party' } },
+    'review-trip-style': { value: 'families' }
+  } });
+  const email = 'mailto:info@tokyosignaturetours.com';
+  const guest = click(email).find(e => e.event === 'contact_click');
+  assert.equal(guest.inquiry_type, 'day_trip');
+  assert.equal(guest.travel_style, 'families');
+  const events = click(email, { dataset: { fixedInquiry: '' } });
+  const advisor = events.find(e => e.event === 'contact_click');
+  assert.equal(advisor.contact_method, 'email');
+  assert.equal(advisor.inquiry_type, undefined);
+  assert.equal(advisor.inquiry_details, undefined);
+  assert.equal(advisor.travel_style, undefined);
+  assert.ok(!events.some(e => e.event === 'review_engagement'));
 });
 
 test('review booking CTAs still report the correct travel style and placement', () => {

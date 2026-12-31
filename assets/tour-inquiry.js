@@ -63,7 +63,7 @@
   // If measurement is off, retain direct native links (including copy link).
   const tracking = Boolean(window.__tstAnalyticsActive);
   const contactLinks = new Set(document.querySelectorAll(
-    'a[href^="https://wa.me/819084350822"], a[href^="mailto:info@tokyosignaturetours.com"]'
+    'a[href^="https://wa.me/819084350822"], a[href^="mailto:info@tokyosignaturetours.com"]:not([data-fixed-inquiry])'
   ));
   function recipient(link) {
     return link.protocol === 'mailto:' ? 'mailto:info@tokyosignaturetours.com' : 'https://wa.me/819084350822';

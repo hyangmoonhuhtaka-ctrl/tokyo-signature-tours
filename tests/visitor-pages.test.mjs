@@ -37,6 +37,22 @@ test('pricing CTA opens Tours and all contact templates omit the optional referr
   }
 });
 
+test('Contact ends with a separate advisor email after When to Book', () => {
+  const html = read('contact.html');
+  const block = html.match(/<div [^>]*id="travel-advisors"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(block && html.includes('<h2>When to Book</h2>'));
+  assert.ok(html.indexOf('<h2>When to Book</h2>') < html.indexOf(block));
+  assert.ok(html.indexOf(block) < html.indexOf('</main>'));
+  assert.match(block, /Travel Advisors &amp; Hotel Concierges/);
+  const links = [...block.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
+  assert.equal(links.length, 1);
+  assert.match(links[0][0], /\bdata-fixed-inquiry\b/);
+  const mail = new URL(links[0][1]);
+  assert.equal(mail.protocol, 'mailto:');
+  assert.equal(mail.pathname, 'info@tokyosignaturetours.com');
+  assert.deepEqual([...mail.searchParams], [['subject', 'Travel Advisor / Hotel Concierge Inquiry']]);
+});
+
 test('homepage displays the summary only, FAQ stays focused on Q&A, archive retains the feed',()=>{
   const rated = new Set(['index.html','reviews.html','tours.html','contact.html','private-tokyo-tour-guide.html','about.html']);
   for (const path of pages){
