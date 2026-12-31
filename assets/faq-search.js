@@ -45,7 +45,9 @@
     const items = Array.from(root.querySelectorAll('[data-faq-item]'));
     if (!form || !input || !clear || !count || !empty || !items.length) return;
 
-    const searchable = items.map((item) => normalize(item.textContent));
+    const searchable = items.map((item) => normalize(
+      item.textContent + ' ' + (item.dataset.faqKeywords || '')
+    ));
     let savedOpenStates = null;
 
     const filter = () => {

@@ -8,14 +8,17 @@ const html = read('faq.html');
 const script = read('assets/faq-search.js');
 const text = s => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const answers = Array.from(html.matchAll(/<details[^>]*id="([^"]+)" data-faq-item([^>]*)>\s*<summary>(.*?)<\/summary>([\s\S]*?)<\/details>/g),
-  ([, id, attrs, title, body]) => ({ id, open: attrs.includes('open'), title: text(title), body: text(body) }));
+  ([, id, attrs, title, body]) => ({
+    id, open: attrs.includes('open'), title: text(title), body: text(body),
+    dataset: { faqKeywords: attrs.match(/data-faq-keywords="([^"]*)"/)?.[1] }
+  }));
 
-test('all 24 FAQ entries keep their visible questions, answers and anchors in JSON-LD', () => {
+test('all 25 FAQ entries keep their visible questions, answers and anchors in JSON-LD', () => {
   const page = Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))
     .flatMap(match => JSON.parse(match[1])['@graph']).find(node => node['@type'] === 'FAQPage');
-  assert.equal(page.mainEntity.length, 24);
-  assert.equal(answers.length, 24);
-  assert.equal(new Set(answers.map(item => item.id)).size, 24);
+  assert.equal(page.mainEntity.length, answers.length);
+  assert.equal(answers.length, 25);
+  assert.equal(new Set(answers.map(item => item.id)).size, answers.length);
   for (const [i, { id, title, body }] of answers.entries()) {
     const question = page.mainEntity[i];
     assert.equal(question['@id'], page.url + '#' + id);
@@ -52,7 +55,8 @@ test('common US trip-planning searches find relevant answers', () => {
   const { search } = setup();
   for (const [id, phrases] of Object.entries({
     'faq-families-children': ['kids', 'Can I bring my kids?', 'How much do kids cost?'],
-    'faq-hotel-meeting': ['hotel pickup', 'Is hotel pick-up included?', 'Can you pick us up at our hotel?'],
+    'faq-bonvoy-points': ['Bonvoy', 'Marriott points', 'Can I earn Marriott Bonvoy points?'],
+    'faq-hotel-meeting': ['luxury hotel', 'hotel pickup', 'Is hotel pick-up included?', 'Can you pick us up at our hotel?'],
     'faq-tour-prices': ['7 guests', 'seven people', 'eight guests', '8 guests', 'nine people', '9+ guests', 'large groups', 'Can we book for 7 guests?'],
     'faq-transportation': ['subway', 'Can we take the metro?', 'taxi fare'],
     'faq-mobility-accessibility': ['miles', 'How many miles do we walk?', 'wheelchair accessible', 'older travelers'],

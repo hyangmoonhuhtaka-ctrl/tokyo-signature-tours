@@ -629,7 +629,7 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
       "about": {
         "@id": "https://tokyosignaturetours.com/#organization"
       },
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-31",
       "mainEntity": [
         {
           "@type": "Question",
@@ -705,6 +705,15 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
         },
         {
           "@type": "Question",
+          "name": "Can I earn Marriott Bonvoy points on this tour?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Our Premium Tokyo Private Custom Tour with a Local Expert is also available through Marriott Bonvoy Tours & Activities. Eligible Marriott Bonvoy members may earn points when booking through the platform, subject to its terms and availability. For personalized itinerary requests, multi-day tours, or special arrangements, please feel free to contact us directly."
+          },
+          "@id": "https://tokyosignaturetours.com/faq.html#faq-bonvoy-points"
+        },
+        {
+          "@type": "Question",
           "name": "When are we introduced to our guide and when is the itinerary finalized?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -726,7 +735,7 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
           "name": "Can our private tour start at our Tokyo hotel?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "In most cases, your guide can meet you in the lobby of your central Tokyo hotel. We confirm the meeting point in advance and may suggest a station or landmark if it suits your route better. The meeting and travel time count toward your tour. The guiding fee does not include hotel pickup by car or transportation fares."
+            "text": "Absolutely. In most cases, your private guide will be happy to meet you in the lobby of your hotel in central Tokyo. We confirm your meeting point in advance and may suggest a nearby station or landmark if it better suits your itinerary. Whether you're staying at a luxury hotel or a boutique property, we'll thoughtfully plan your day around your location, interests, and preferred pace. Meeting and travel time are included in your booked tour duration. Transportation fares and private vehicles are not included in the guiding fee. Private vehicle arrangements are also available upon request for an additional fee, subject to availability. Explore our private Tokyo tours and pricing →"
           },
           "@id": "https://tokyosignaturetours.com/faq.html#faq-hotel-meeting"
         },
@@ -874,7 +883,7 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
 <style>
   .section-head:has(#faq-search-input:not(:placeholder-shown)) :is(.faq-search-help, .section-lead, .section-lead + p) { display:none }
 </style>
-<script src="/assets/faq-search.js?v=20261222d" defer></script>
+<script src="/assets/faq-search.js?v=20261231a" defer></script>
 <link rel="stylesheet" href="/assets/subpages.css" />
 <noscript><style>.menu-toggle,.sticky-buy{display:none!important}</style></noscript>
 <script src="/assets/contact-tracking.js?v=20261223-plan" defer></script>
@@ -986,6 +995,12 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
         <p>Send your date, group size and preferred tour length by <a href="/contact.html">WhatsApp or email</a>. Include your interests and hotel if you know it. An inquiry is free and does not reserve a tour.</p>
         <p>We check guide availability and confirm the final price with you. When you’re ready to book, we send a secure Stripe link so you can pay by credit card in advance. After booking confirmation, we introduce your guide to finalize the itinerary together.</p>
       </details>
+      <details class="faq-card" id="faq-bonvoy-points" data-faq-item>
+        <summary>Can I earn Marriott Bonvoy points on this tour?</summary>
+        <p>Our Premium Tokyo Private Custom Tour with a Local Expert is also available through Marriott Bonvoy Tours &amp; Activities.</p>
+        <p>Eligible Marriott Bonvoy members may earn points when booking through the platform, subject to its terms and availability.</p>
+        <p>For personalized itinerary requests, multi-day tours, or special arrangements, please feel free to <a href="/contact.html">contact us directly</a>.</p>
+      </details>
       <details class="faq-card" id="faq-guide-introduction" data-faq-item>
         <summary>When are we introduced to our guide and when is the itinerary finalized?</summary>
         <p>After booking confirmation, Tokyo Signature Tours introduces your guide so you can communicate directly and finalize your personalized itinerary before the tour. Share your interests, desired pace and existing reservations during your inquiry; the guide then helps refine the route and practical details with you.</p>
@@ -994,9 +1009,14 @@ blockquote.review p.quote strong{font-weight:600;color:var(--ink);font-family:va
         <summary>How far in advance should we reserve a private Tokyo tour?</summary>
         <p>We recommend booking 2–4 weeks ahead, especially during cherry blossom season, autumn and holidays. This gives us time to check guide availability and plan your itinerary. For a closer date, contact us to ask about availability; a particular date or guide is not guaranteed until confirmed.</p>
       </details>
-      <details class="faq-card" id="faq-hotel-meeting" data-faq-item>
+      <details class="faq-card" id="faq-hotel-meeting" data-faq-item data-faq-keywords="pickup">
         <summary>Can our private tour start at our Tokyo hotel?</summary>
-        <p>In most cases, your guide can meet you in the lobby of your central Tokyo hotel. We confirm the meeting point in advance and may suggest a station or landmark if it suits your route better. The meeting and travel time count toward your tour. The guiding fee does not include hotel pickup by car or transportation fares.</p>
+        <p>Absolutely. In most cases, your private guide will be happy to meet you in the lobby of your hotel in central Tokyo.</p>
+        <p>We confirm your meeting point in advance and may suggest a nearby station or landmark if it better suits your itinerary.</p>
+        <p>Whether you're staying at a luxury hotel or a boutique property, we'll thoughtfully plan your day around your location, interests, and preferred pace.</p>
+        <p>Meeting and travel time are included in your booked tour duration. Transportation fares and private vehicles are not included in the guiding fee.</p>
+        <p>Private vehicle arrangements are also available upon request for an additional fee, subject to availability.</p>
+        <p><a href="/tours.html">Explore our private Tokyo tours and pricing →</a></p>
       </details>
       <details class="faq-card" id="faq-transportation" data-faq-item>
         <summary>Is a private car or driver included, and how do we get around Tokyo?</summary>

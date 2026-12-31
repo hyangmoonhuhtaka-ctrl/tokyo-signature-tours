@@ -52,7 +52,7 @@ test('homepage displays the summary only, FAQ stays focused on Q&A, archive reta
   }
   assert.doesNotMatch(read('index.html'),/archive-review-photos|#testimonials/);
   assert.doesNotMatch(read('faq.html'),/\/assets\/google-reviews\.|data-google-rating-/);
-  assert.equal((read('faq.html').match(/<details\b[^>]*\bdata-faq-item\b/g)||[]).length,24);
+  assert.equal((read('faq.html').match(/<details\b[^>]*\bdata-faq-item\b/g)||[]).length,25);
 });
 
 test('the primary header keeps Contact and the menu without duplicating WhatsApp', () => {
